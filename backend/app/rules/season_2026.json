@@ -1,0 +1,62 @@
+{
+  "season": 2026,
+  "version": "2026.1",
+  "source": {
+    "url": "https://fantasy.formula1.com/en/game-rules",
+    "retrieved_on": "2026-07-20"
+  },
+  "team": {
+    "driver_count": 5,
+    "constructor_count": 2,
+    "budget_tenths": 1000
+  },
+  "transfers": {
+    "free_per_round": 2,
+    "maximum_carryover": 1,
+    "extra_transfer_penalty": -10
+  },
+  "pricing": {
+    "minimum_tenths": 30,
+    "maximum_tenths": 340,
+    "rolling_rounds": 3
+  },
+  "qualifying": {
+    "result_points": {"1": 10, "2": 9, "3": 8, "4": 7, "5": 6, "6": 5, "7": 4, "8": 3, "9": 2, "10": 1},
+    "unclassified_points": -5
+  },
+  "sprint": {
+    "result_points": {"1": 8, "2": 7, "3": 6, "4": 5, "5": 4, "6": 3, "7": 2, "8": 1},
+    "position_gain_points": 1,
+    "position_loss_points": -1,
+    "maximum_position_loss": -10,
+    "overtake_points": 1,
+    "fastest_lap_points": 5,
+    "unclassified_points": -10
+  },
+  "race": {
+    "result_points": {"1": 25, "2": 18, "3": 15, "4": 12, "5": 10, "6": 8, "7": 6, "8": 4, "9": 2, "10": 1},
+    "position_gain_points": 1,
+    "position_loss_points": -1,
+    "overtake_points": 1,
+    "fastest_lap_points": 10,
+    "driver_of_the_day_points": 10,
+    "unclassified_points": -20
+  },
+  "constructor": {
+    "qualifying_stage_points": {"neither_q2": -1, "one_q2": 1, "both_q2": 3, "one_q3": 5, "both_q3": 10},
+    "qualifying_dsq_points": -5,
+    "sprint_dsq_points": -10,
+    "race_dsq_points": -20,
+    "pit_stops": {
+      "under_2000_ms": 20,
+      "up_to_2199_ms": 10,
+      "up_to_2499_ms": 5,
+      "up_to_2999_ms": 2,
+      "over_3000_ms": 0,
+      "fastest_bonus": 5,
+      "world_record_bonus": 15,
+      "current_world_record_ms": 1800
+    }
+  },
+  "chips": ["autopilot", "x3_boost", "no_negative", "wildcard", "limitless", "final_fix"]
+}
