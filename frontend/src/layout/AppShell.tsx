@@ -5,6 +5,8 @@ const navigation = [
   ["/", "总览"],
   ["/assets", "车手与车队"],
   ["/compare", "对比"],
+  ["/forecast", "预测"],
+  ["/my-teams", "我的阵容"],
   ["/rules", "规则"],
 ];
 

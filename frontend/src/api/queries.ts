@@ -1,6 +1,16 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { request } from "./client";
+import type {
+  CreatePersonalTeam,
+  ForecastCollection,
+  ForecastStrategy,
+  OptimizeRequest,
+  PersonalAdvice,
+  PersonalTeam,
+  PersonalTeamCollection,
+  RecommendationSet,
+} from "./intelligenceTypes";
 import type { AssetCollection, AssetDetail, AssetKind, RuleSet, SeasonStatus } from "./types";
 
 const season = 2026;
@@ -31,5 +41,62 @@ export function useRules() {
   return useQuery({
     queryKey: ["rules", season],
     queryFn: () => request<RuleSet>(`/api/rules/${season}`),
+  });
+}
+
+export function useForecast(strategy: ForecastStrategy) {
+  return useQuery({
+    queryKey: ["forecast", season, strategy],
+    queryFn: () =>
+      request<ForecastCollection>(`/api/forecasts/next?strategy=${strategy}`),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useOptimizeLineup() {
+  return useMutation({
+    mutationFn: (input: OptimizeRequest) =>
+      request<RecommendationSet>("/api/recommendations/optimize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      }),
+  });
+}
+
+export function usePersonalTeams() {
+  return useQuery({
+    queryKey: ["personal-teams"],
+    queryFn: () => request<PersonalTeamCollection>("/api/personal-teams"),
+  });
+}
+
+export function useCreatePersonalTeam() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreatePersonalTeam) =>
+      request<PersonalTeam>("/api/personal-teams", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(input),
+      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["personal-teams"] }),
+  });
+}
+
+export function useDeletePersonalTeam() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (teamId: number) =>
+      request<void>(`/api/personal-teams/${teamId}`, { method: "DELETE" }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["personal-teams"] }),
+  });
+}
+
+export function usePersonalAdvice(teamId: number | null) {
+  return useQuery({
+    queryKey: ["personal-team-advice", teamId],
+    queryFn: () => request<PersonalAdvice>(`/api/personal-teams/${teamId}/advice`),
+    enabled: teamId !== null,
   });
 }

@@ -23,7 +23,7 @@
   .app-shell { grid-template-columns: 1fr; padding-bottom: 68px; }
   .sidebar { position: fixed; z-index: 20; top: auto; bottom: 0; width: 100%; height: 68px; padding: 0 10px; border-top: 1px solid var(--line); border-right: 0; }
   .brand, .sidebar__foot { display: none; }
-  .sidebar nav { grid-template-columns: repeat(4, 1fr); height: 100%; }
+  .sidebar nav { grid-template-columns: repeat(6, 1fr); height: 100%; }
   .sidebar nav a { justify-content: center; flex-direction: column; gap: 3px; padding: 5px; border-left: 0; border-top: 2px solid transparent; font-size: .72rem; }
   .page { width: min(100% - 30px, 680px); padding-top: 28px; }
   .page-header--split { display: block; }

@@ -1,0 +1,131 @@
+import { useState } from "react";
+
+import type { ForecastItem, ForecastStrategy } from "../api/intelligenceTypes";
+import { useForecast, useOptimizeLineup } from "../api/queries";
+import { DataFreshness } from "../components/DataFreshness";
+import { ExplanationList } from "../components/ExplanationList";
+import { ForecastInterval } from "../components/ForecastInterval";
+import { LineupCard } from "../components/LineupCard";
+import { LoadState } from "../components/LoadState";
+
+const strategies: Array<[ForecastStrategy, string]> = [
+  ["stable", "稳健"], ["balanced", "均衡"], ["aggressive", "激进"],
+];
+
+export function ForecastPage() {
+  const [strategy, setStrategy] = useState<ForecastStrategy>("balanced");
+  const [lockedIds, setLockedIds] = useState<number[]>([]);
+  const [excludedIds, setExcludedIds] = useState<number[]>([]);
+  const forecast = useForecast(strategy);
+  const optimize = useOptimizeLineup();
+  if (forecast.isLoading || forecast.error) {
+    return <LoadState loading={forecast.isLoading} error={forecast.error as Error | null} />;
+  }
+  if (!forecast.data) return <LoadState loading={false} error={null} empty />;
+  const constraints = { lockedIds, excludedIds, setLockedIds, setExcludedIds };
+  const generate = () => optimize.mutate({ strategy, budgetTenths: 1000, lockedIds, excludedIds });
+  return (
+    <div className="page forecast-page">
+      <ForecastHeader forecast={forecast.data} />
+      <ForecastToolbar strategy={strategy} pending={optimize.isPending} onStrategy={setStrategy} onGenerate={generate} />
+      <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
+      <section className="forecast-grid" aria-label="重点资产预测">
+        {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}
+      </section>
+      {optimize.error ? <LoadState loading={false} error={optimize.error} /> : null}
+      {optimize.data?.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />)}
+      <footer className="model-note">模型 {forecast.data.modelVersion} · 固定随机种子 {forecast.data.seed} · 价格方向为概率估计，官方价格公式未公开。</footer>
+    </div>
+  );
+}
+
+type ForecastData = NonNullable<ReturnType<typeof useForecast>["data"]>;
+
+function ForecastHeader({ forecast }: { forecast: ForecastData }) {
+  return (
+    <header className="page-header page-header--split">
+      <div><p className="kicker">NEXT RACE · ROUND {forecast.targetRound}</p><h1>下一站预测</h1><p><span>{forecast.eventName}</span> · 可解释基准模型</p></div>
+      <DataFreshness source={forecast.source} />
+    </header>
+  );
+}
+
+interface ToolbarProps {
+  strategy: ForecastStrategy;
+  pending: boolean;
+  onStrategy: (value: ForecastStrategy) => void;
+  onGenerate: () => void;
+}
+
+function ForecastToolbar({ strategy, pending, onStrategy, onGenerate }: ToolbarProps) {
+  return (
+    <section className="forecast-toolbar panel">
+      <div><span>策略偏好</span><div className="segmented">{strategies.map(([value, label]) => <button key={value} className={strategy === value ? "active" : ""} onClick={() => onStrategy(value)}>{label}</button>)}</div></div>
+      <button className="primary-button" onClick={onGenerate} disabled={pending}>{pending ? "正在搜索…" : "生成推荐阵容"}</button>
+    </section>
+  );
+}
+
+interface ConstraintState {
+  lockedIds: number[];
+  excludedIds: number[];
+  setLockedIds: (ids: number[]) => void;
+  setExcludedIds: (ids: number[]) => void;
+}
+
+function ConstraintPanel({ assets, state }: { assets: ForecastItem[]; state: ConstraintState }) {
+  const select = (id: number, kind: "lock" | "exclude") => {
+    state.setLockedIds(kind === "lock" ? toggle(state.lockedIds, id) : remove(state.lockedIds, id));
+    state.setExcludedIds(kind === "exclude" ? toggle(state.excludedIds, id) : remove(state.excludedIds, id));
+  };
+  return (
+    <section className="panel forecast-locks">
+      <div className="panel__heading"><div><span>CONSTRAINTS</span><h2>锁定与排除</h2></div><small>锁定 {state.lockedIds.length} · 排除 {state.excludedIds.length}</small></div>
+      <div className="constraint-list">{assets.map((asset) => <ConstraintRow key={asset.assetId} asset={asset} locked={state.lockedIds.includes(asset.assetId)} excluded={state.excludedIds.includes(asset.assetId)} onLock={() => select(asset.assetId, "lock")} onExclude={() => select(asset.assetId, "exclude")} />)}</div>
+    </section>
+  );
+}
+
+interface ConstraintRowProps {
+  asset: ForecastItem;
+  locked: boolean;
+  excluded: boolean;
+  onLock: () => void;
+  onExclude: () => void;
+}
+
+function ConstraintRow({ asset, locked, excluded, onLock, onExclude }: ConstraintRowProps) {
+  return (
+    <div className="constraint-row">
+      <span><strong>{asset.name}</strong><small>{asset.kind === "driver" ? "车手" : "车队"} · {(asset.priceTenths / 10).toFixed(1)}M</small></span>
+      <button className={locked ? "selected" : ""} onClick={onLock}>锁定</button>
+      <button className={excluded ? "selected selected--danger" : ""} onClick={onExclude}>排除</button>
+    </div>
+  );
+}
+
+function ForecastAssetCard({ asset }: { asset: ForecastItem }) {
+  const direction = asset.priceDirection;
+  return (
+    <article className="forecast-card">
+      <header><span>{asset.name}</span><small className={`confidence confidence--${asset.confidence}`}>{riskLabel(asset)}</small></header>
+      <ForecastInterval expected={asset.expected} p10={asset.p10} p90={asset.p90} />
+      <div className="price-direction">上涨 {(direction.upProbability * 100).toFixed(0)}%<span>持平 {(direction.stayProbability * 100).toFixed(0)}% · 下跌 {(direction.downProbability * 100).toFixed(0)}%</span></div>
+      <ExplanationList factors={asset.explanations} />
+    </article>
+  );
+}
+
+function riskLabel(asset: ForecastItem) {
+  if (asset.negativeProbability >= 0.25) return "高风险";
+  if (asset.negativeProbability >= 0.1) return "中风险";
+  return "低风险";
+}
+
+function toggle(values: number[], id: number) {
+  return values.includes(id) ? values.filter((value) => value !== id) : [...values, id];
+}
+
+function remove(values: number[], id: number) {
+  return values.filter((value) => value !== id);
+}

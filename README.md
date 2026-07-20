@@ -4,11 +4,12 @@
 
 ## 当前进度
 
-- 已建立 FastAPI 后端与 React 前端基础框架。
-- 已提供本地健康检查和一键启动脚本。
-- 已加入版本化 2026 规则、SQLite 迁移和 Round 11 的 33 条官方公开资产快照。
+- 已实现总览、资产列表、单项趋势、横向对比、下一站预测、个人阵容和规则页面。
+- 已保存 2026 Round 1–11 的 22 位车手与 11 支车队官方 Fantasy 快照；Round 1–10 为已完赛积分，Round 11 为匈牙利站赛前价格。
+- 已提供逐站积分/价格变化、近三站均值与波动、每百万积分效率等指标。
+- 已实现带固定随机种子的区间预测，以及稳健、均衡、激进三种合法阵容推荐。
+- 最多可保存三套本地阵容，并按免费转会、额外转会扣分和不确定性缓冲给出转会建议。
 - 已接入官方固定 JSON 数据源与受限本地 JSON 导入；刷新前会检查数量、名称、价格和选择率。
-- 趋势、预测与组队模块将按版本化接口逐步接入。
 
 ## 首次安装
 
@@ -23,7 +24,7 @@ Set-Location ..
 
 Set-Location backend
 ..\.venv\Scripts\python.exe -m alembic upgrade head
-..\.venv\Scripts\python.exe -c "from pathlib import Path; from app.db import SessionFactory; from app.seed.load_seed import load_seed; s=SessionFactory(); load_seed(s, Path('app/seed/2026_round_11.json')); s.close()"
+..\.venv\Scripts\python.exe -m app.seed.import_2026 --through-round 11
 Set-Location ..
 ```
 
@@ -43,6 +44,22 @@ Set-Location ..
 
 抓取失败时不修改现有数据；格式错误或记录不完整时只保存原始内容供排查，不会写入资产快照。相同完整数据重复刷新时会复用已有快照。
 
+若要重新校验或回填官方历史，在 `backend` 目录运行：
+
+```powershell
+..\.venv\Scripts\python.exe -m app.seed.import_2026 --validate
+..\.venv\Scripts\python.exe -m app.seed.import_2026 --through-round 11
+```
+
+轮次、日期和来源清单集中在 `backend/app/seed/2026_backfill_manifest.json`。赛季推进时只需更新清单并执行回填，不必改动页面或数据库结构。
+
+## 预测与阵容建议
+
+- 预测使用近期状态、赛季基准和策略偏好，输出期望值、中位数、80% 模拟区间、负分/上行概率与解释因子。
+- 组队器严格检查 5 位车手、2 支车队、预算、锁定和排除条件，返回三套经过二次合法性复核的方案。
+- 价格方向是启发式概率估计；由于官方未公开价格变化公式，不应视为确定结论。
+- 当前模型是可复现的基准版本，不包含天气、练习赛长跑或赛道级历史特征。后续模型可在 `backend/app/forecasting/` 独立迭代，前端接口无需随之重写。
+
 ## 验证
 
 ```powershell
@@ -52,6 +69,7 @@ Set-Location backend
 
 Set-Location ..\frontend
 npm test -- --run
+npm run typecheck
 npm run build
 npm audit
 ```
@@ -61,6 +79,7 @@ npm audit
 - 服务默认只监听本机地址 `127.0.0.1`。
 - 原始网页快照与标准化赛季记录分开保存，数据来源和抓取时间可追溯。
 - 第一版个人阵容由用户手动录入；不会保存 F1 账号密码、Cookie 或访问令牌。
+- 所有个人阵容只保存在本机 SQLite 数据库中，最多三套，可随时删除。
 - 不复制 Formula 1 官方图片、车手照片或页面样式。
 
-详细设计与实施计划位于 `docs/superpowers/`。
+详细设计与实施计划位于 `docs/superpowers/`，官方来源审计记录位于 `docs/data/2026-sources.md`。

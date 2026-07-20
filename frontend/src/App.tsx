@@ -5,6 +5,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "./layout/AppShell";
 import { AssetsPage } from "./pages/AssetsPage";
 import { ComparisonPage } from "./pages/ComparisonPage";
+import { ForecastPage } from "./pages/ForecastPage";
+import { MyTeamsPage } from "./pages/MyTeamsPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { RulesPage } from "./pages/RulesPage";
 import "./styles.css";
@@ -30,6 +32,8 @@ export function App() {
               <Route path="/assets" element={<AssetsPage />} />
               <Route path="/assets/:assetId" element={<AssetDetailPage />} />
               <Route path="/compare" element={<ComparisonPage />} />
+              <Route path="/forecast" element={<ForecastPage />} />
+              <Route path="/my-teams" element={<MyTeamsPage />} />
               <Route path="/rules" element={<RulesPage />} />
             </Routes>
           </Suspense>
