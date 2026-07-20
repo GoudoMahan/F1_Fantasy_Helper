@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -5,7 +7,11 @@ from fastapi import FastAPI, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.assets import build_assets_router
+from app.api.events import build_events_router
 from app.api.ingestion import build_ingestion_router
+from app.api.meta import build_meta_router
+from app.api.rules import build_rules_router
 from app.config import settings
 from app.db import SessionFactory
 
@@ -22,9 +28,14 @@ def create_app(
     *,
     session_factory: sessionmaker[Session] = SessionFactory,
     import_root: Path = IMPORT_ROOT,
+    clock: Callable[[], datetime] | None = None,
 ) -> FastAPI:
     application = FastAPI(title=settings.app_name)
     application.include_router(build_ingestion_router(session_factory, import_root))
+    application.include_router(build_assets_router(session_factory, clock or _utc_now))
+    application.include_router(build_meta_router(session_factory, clock or _utc_now))
+    application.include_router(build_events_router(session_factory, clock or _utc_now))
+    application.include_router(build_rules_router())
 
     @application.get(
         "/api/health",
@@ -35,6 +46,10 @@ def create_app(
         return HealthResponse(status="ok")
 
     return application
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
 
 
 app = create_app()
