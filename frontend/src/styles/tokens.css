@@ -1,0 +1,34 @@
+:root {
+  color: #edf4ff;
+  background: #07101b;
+  font-family: Inter, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --track: #07101b;
+  --surface: #0d1928;
+  --surface-2: #122236;
+  --line: #22354c;
+  --text: #edf4ff;
+  --muted: #8ea0b9;
+  --blue: #4a7dff;
+  --amber: #f7bd4a;
+  --green: #4be0b4;
+  --red: #ff6b79;
+  --condensed: "Bahnschrift Condensed", "Arial Narrow", sans-serif;
+  --mono: "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--track); }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input, select, a { font: inherit; }
+a { color: inherit; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.positive { color: var(--green) !important; }
+.negative { color: var(--red) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}

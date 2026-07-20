@@ -1,19 +1,40 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, Suspense } from "react";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+
+import { AppShell } from "./layout/AppShell";
+import { AssetsPage } from "./pages/AssetsPage";
+import { ComparisonPage } from "./pages/ComparisonPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { RulesPage } from "./pages/RulesPage";
 import "./styles.css";
+
+const AssetDetailPage = lazy(() =>
+  import("./pages/AssetDetailPage").then((module) => ({ default: module.AssetDetailPage })),
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30_000, retry: 1 },
+  },
+});
 
 export function App() {
   return (
-    <main className="app-shell">
-      <div className="sector-rail" aria-hidden="true">
-        <span className="sector sector--blue" />
-        <span className="sector sector--amber" />
-        <span className="sector sector--ice" />
-      </div>
-      <section className="hero" aria-labelledby="app-title">
-        <p className="eyebrow">2026 season · Local analysis</p>
-        <h1 id="app-title">F1 Fantasy Helper</h1>
-        <p className="hero__summary">把每一站的积分、价格与阵容取舍放进同一条分析线。</p>
-      </section>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppShell>
+          <Suspense fallback={<div className="load-state">正在加载页面…</div>}>
+            <Routes>
+              <Route path="/" element={<OverviewPage />} />
+              <Route path="/assets" element={<AssetsPage />} />
+              <Route path="/assets/:assetId" element={<AssetDetailPage />} />
+              <Route path="/compare" element={<ComparisonPage />} />
+              <Route path="/rules" element={<RulesPage />} />
+            </Routes>
+          </Suspense>
+        </AppShell>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }
-

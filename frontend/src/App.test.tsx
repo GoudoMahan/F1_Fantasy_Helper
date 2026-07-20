@@ -1,12 +1,18 @@
 import { render, screen } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { App } from "./App";
+import { mockFoundationApi } from "./test/mockApi";
 
-it("shows the application title", () => {
-  // Arrange and Act
+afterEach(() => vi.unstubAllGlobals());
+
+it("shows the application title", async () => {
+  // Arrange
+  mockFoundationApi();
+
+  // Act
   render(<App />);
 
   // Assert
-  expect(screen.getByRole("heading", { name: "F1 Fantasy Helper" })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: "F1 Fantasy Helper" })).toBeInTheDocument();
 });
