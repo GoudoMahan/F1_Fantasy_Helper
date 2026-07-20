@@ -6,7 +6,8 @@
 
 - 已建立 FastAPI 后端与 React 前端基础框架。
 - 已提供本地健康检查和一键启动脚本。
-- 规则、赛季数据、预测与组队模块将按版本化接口逐步接入。
+- 已加入版本化 2026 规则、SQLite 迁移和 Round 11 的 33 条公开资产快照。
+- 数据刷新、趋势、预测与组队模块将按版本化接口逐步接入。
 
 ## 首次安装
 
@@ -17,6 +18,11 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".\backend[dev]"
 Set-Location frontend
 npm install
+Set-Location ..
+
+Set-Location backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+..\.venv\Scripts\python.exe -c "from pathlib import Path; from app.db import SessionFactory; from app.seed.load_seed import load_seed; s=SessionFactory(); load_seed(s, Path('app/seed/2026_round_11.json')); s.close()"
 Set-Location ..
 ```
 
@@ -51,4 +57,3 @@ npm audit
 - 不复制 Formula 1 官方图片、车手照片或页面样式。
 
 详细设计与实施计划位于 `docs/superpowers/`。
-

@@ -20,4 +20,3 @@ class RuleProvider:
         if version is not None and rules.version != version:
             raise RuleSetNotFound(f"No rule set found for season {season}, version {version}")
         return rules
-

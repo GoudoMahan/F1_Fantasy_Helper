@@ -86,4 +86,3 @@ class RuleSet(FrozenModel):
     race: RaceRules
     constructor: ConstructorRules
     chips: tuple[str, ...]
-
