@@ -2,7 +2,7 @@
   "season": 2026,
   "round_number": 11,
   "event_name": "Hungarian Grand Prix",
-  "source_url": "https://fantasy.formula1.com/en/team/create",
+  "source_url": "https://fantasy.formula1.com/feeds/drivers/11_en.json",
   "fetched_at": "2026-07-20T00:00:00+08:00",
   "timestamp_precision": "day",
   "confidence": "verified_public",

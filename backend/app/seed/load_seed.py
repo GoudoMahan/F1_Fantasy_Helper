@@ -46,6 +46,10 @@ class SeedFile(BaseModel):
 
 def parse_seed(path: Path) -> NormalizedBatch:
     raw_content = path.read_text(encoding="utf-8")
+    return parse_seed_text(raw_content)
+
+
+def parse_seed_text(raw_content: str) -> NormalizedBatch:
     seed = SeedFile.model_validate_json(raw_content, strict=True)
     assets = tuple(NormalizedAssetSnapshot(**asset.model_dump()) for asset in seed.assets)
     return NormalizedBatch(

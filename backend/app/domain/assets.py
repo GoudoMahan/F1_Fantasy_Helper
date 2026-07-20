@@ -62,3 +62,19 @@ class SnapshotSummary:
     snapshot_id: int
     record_count: int
     reused: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class RejectedSourceSnapshot:
+    season: int
+    round_number: int
+    event_name: str
+    source_url: str
+    fetched_at: datetime
+    timestamp_precision: str
+    confidence: DataConfidence
+    raw_content: str
+
+    @property
+    def content_hash(self) -> str:
+        return sha256(self.raw_content.encode("utf-8")).hexdigest()

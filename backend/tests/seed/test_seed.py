@@ -16,7 +16,7 @@ def test_round_11_seed_has_complete_verified_asset_set() -> None:
     assert len(drivers) == 22
     assert len(constructors) == 11
     assert batch.round_number == 11
-    assert batch.source_url == "https://fantasy.formula1.com/en/team/create"
+    assert batch.source_url == "https://fantasy.formula1.com/feeds/drivers/11_en.json"
     assert batch.timestamp_precision == "day"
 
 
