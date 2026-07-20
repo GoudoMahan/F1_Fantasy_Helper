@@ -18,6 +18,7 @@ class ApiModel(BaseModel):
         alias_generator=_to_camel,
         populate_by_name=True,
         from_attributes=True,
+        extra="forbid",
     )
 
 

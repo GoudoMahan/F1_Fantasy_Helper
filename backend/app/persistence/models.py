@@ -171,3 +171,6 @@ class DerivedMetric(Base):
     metric_name: Mapped[str] = mapped_column(String(60), nullable=False)
     metric_value: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     model_version: Mapped[str] = mapped_column(String(30), nullable=False)
+
+
+from app.persistence import personal_team_models as _personal_team_models  # noqa: E402, F401

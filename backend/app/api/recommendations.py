@@ -1,0 +1,46 @@
+from collections.abc import Callable, Iterator
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.api.recommendation_schemas import (
+    OptimizeRequest,
+    RecommendationSetSchema,
+    recommendation_set_schema,
+)
+from app.optimization.models import LineupConstraints
+from app.services.recommendations import RecommendationService
+
+
+def build_recommendations_router(
+    session_factory: sessionmaker[Session],
+    clock: Callable[[], datetime],
+) -> APIRouter:
+    router = APIRouter(prefix="/api/recommendations", tags=["recommendations"])
+
+    def get_session() -> Iterator[Session]:
+        with session_factory() as session:
+            yield session
+
+    @router.post(
+        "/optimize",
+        response_model=RecommendationSetSchema,
+        status_code=status.HTTP_200_OK,
+    )
+    def optimize(
+        request: OptimizeRequest,
+        session: Annotated[Session, Depends(get_session)],
+    ) -> RecommendationSetSchema:
+        constraints = LineupConstraints(
+            budget_tenths=request.budgetTenths,
+            locked_ids=frozenset(request.lockedIds),
+            excluded_ids=frozenset(request.excludedIds),
+        )
+        result = RecommendationService(session, clock).optimize(request.strategy, constraints)
+        if result is None:
+            raise HTTPException(status_code=404, detail="Recommendation data unavailable")
+        return recommendation_set_schema(result)
+
+    return router

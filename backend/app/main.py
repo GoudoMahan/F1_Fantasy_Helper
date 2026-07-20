@@ -9,8 +9,11 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.api.assets import build_assets_router
 from app.api.events import build_events_router
+from app.api.forecasts import build_forecasts_router
 from app.api.ingestion import build_ingestion_router
 from app.api.meta import build_meta_router
+from app.api.personal_teams import build_personal_teams_router
+from app.api.recommendations import build_recommendations_router
 from app.api.rules import build_rules_router
 from app.config import settings
 from app.db import SessionFactory
@@ -35,6 +38,9 @@ def create_app(
     application.include_router(build_assets_router(session_factory, clock or _utc_now))
     application.include_router(build_meta_router(session_factory, clock or _utc_now))
     application.include_router(build_events_router(session_factory, clock or _utc_now))
+    application.include_router(build_forecasts_router(session_factory, clock or _utc_now))
+    application.include_router(build_recommendations_router(session_factory, clock or _utc_now))
+    application.include_router(build_personal_teams_router(session_factory, clock or _utc_now))
     application.include_router(build_rules_router())
 
     @application.get(
