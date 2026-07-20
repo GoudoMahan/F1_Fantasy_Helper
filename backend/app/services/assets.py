@@ -72,7 +72,7 @@ class AssetQueryService:
         return AssetCollection(items=items, source=self._source_status(source))
 
     def detail(self, asset_id: int) -> AssetDetail | None:
-        history = self._repository.history(asset_id)
+        history = _latest_per_round(self._repository.history(asset_id))
         if not history:
             return None
         latest = history[-1]
@@ -87,7 +87,7 @@ class AssetQueryService:
         row: AssetValueRow,
         history: list[AssetValueRow] | None = None,
     ) -> AssetView:
-        values = history if history is not None else self._repository.history(row.asset_id)
+        values = history or _latest_per_round(self._repository.history(row.asset_id))
         return AssetView(
             id=row.asset_id,
             name=row.name,
@@ -113,6 +113,11 @@ def _metric_values(rows: list[AssetValueRow]) -> list[AssetSnapshotValue]:
         )
         for row in rows
     ]
+
+
+def _latest_per_round(rows: list[AssetValueRow]) -> list[AssetValueRow]:
+    latest = {row.round_number: row for row in rows}
+    return [latest[round_number] for round_number in sorted(latest)]
 
 
 def _history_point(row: AssetValueRow) -> AssetHistoryPoint:
