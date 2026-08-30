@@ -16,20 +16,10 @@ SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
 def test_personal_team_create_list_and_delete() -> None:
     # Arrange
     client = _seeded_client()
-    drivers = client.get("/api/assets?season=2026&kind=driver").json()["items"]
-    constructors = client.get("/api/assets?season=2026&kind=constructor").json()["items"]
-    selected = sorted(drivers, key=lambda item: item["priceTenths"])[:5]
-    selected += sorted(constructors, key=lambda item: item["priceTenths"])[:2]
+    selected = _selected_assets(client)
 
     # Act
-    created = client.post(
-        "/api/personal-teams",
-        json={
-            "name": "匈牙利阵容",
-            "assetIds": [item["id"] for item in selected],
-            "budgetTenths": 1000,
-        },
-    )
+    created = _create_team(client, selected)
     listed = client.get("/api/personal-teams")
     advice = client.get(f"/api/personal-teams/{created.json()['id']}/advice")
     deleted = client.delete(f"/api/personal-teams/{created.json()['id']}")
@@ -43,8 +33,69 @@ def test_personal_team_create_list_and_delete() -> None:
     assert advice.json()["eventName"] == "Hungarian Grand Prix"
     assert advice.json()["action"] in {"keep", "transfer"}
     assert "conservativeNetGain" in advice.json()
+    assert advice.json()["transferPenalty"] == max(
+        0, advice.json()["transferCount"] - 3
+    ) * 10
+    assert advice.json()["boostDriver"]["assetId"] in {
+        item["id"] for item in selected[:5]
+    }
+    assert advice.json()["chipRecommendation"] == "limitless"
+    assert "当前策略" in advice.json()["chipReason"]
     assert deleted.status_code == 204
     assert client.get("/api/personal-teams").json()["items"] == []
+
+
+def test_personal_team_update_changes_strategy_state() -> None:
+    # Arrange
+    client = _seeded_client()
+    selected = _selected_assets(client)
+    asset_ids = [item["id"] for item in selected]
+    created = client.post(
+        "/api/personal-teams",
+        json={"name": "策略阵容", "assetIds": asset_ids, "budgetTenths": 1000},
+    ).json()
+
+    # Act
+    response = client.put(
+        f"/api/personal-teams/{created['id']}",
+        json={
+            "name": "意大利策略阵容",
+            "assetIds": asset_ids,
+            "budgetTenths": 1000,
+            "freeTransfers": 3,
+            "boostedDriverId": selected[0]["id"],
+            "activeChip": "limitless",
+            "usedChips": ["wildcard"],
+        },
+    )
+
+    # Assert
+    assert response.status_code == 200
+    assert response.json()["freeTransfers"] == 3
+    assert response.json()["activeChip"] == "limitless"
+    assert response.json()["usedChips"] == ["wildcard"]
+
+
+def _selected_assets(client: TestClient) -> list[dict]:
+    drivers = client.get("/api/assets?season=2026&kind=driver").json()["items"]
+    teams = client.get("/api/assets?season=2026&kind=constructor").json()["items"]
+    selected = sorted(drivers, key=lambda item: item["priceTenths"])[:5]
+    return selected + sorted(teams, key=lambda item: item["priceTenths"])[:2]
+
+
+def _create_team(client: TestClient, selected: list[dict]):
+    return client.post(
+        "/api/personal-teams",
+        json={
+            "name": "匈牙利阵容",
+            "assetIds": [item["id"] for item in selected],
+            "budgetTenths": 1000,
+            "freeTransfers": 3,
+            "boostedDriverId": selected[0]["id"],
+            "activeChip": "limitless",
+            "usedChips": ["wildcard"],
+        },
+    )
 
 
 def _seeded_client() -> TestClient:

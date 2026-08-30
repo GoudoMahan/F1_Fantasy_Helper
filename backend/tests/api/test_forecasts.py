@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base
+from app.domain.assets import NormalizedBatch, SnapshotPhase
 from app.main import create_app
 from app.persistence.repositories import SnapshotRepository
 from app.seed.load_seed import parse_seed
@@ -63,7 +64,52 @@ def test_next_forecast_tracks_current_official_calendar() -> None:
     assert body["eventName"] == "Italian Grand Prix"
 
 
-def _history_factory(through_round: int = 11) -> sessionmaker[Session]:
+def test_generate_forecast_persists_and_reuses_versioned_run() -> None:
+    # Arrange
+    client = TestClient(
+        create_app(
+            session_factory=_history_factory(),
+            clock=lambda: datetime(2026, 7, 20, 12, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    first = client.post("/api/forecasts/next/generate?strategy=balanced")
+    second = client.post("/api/forecasts/next/generate?strategy=balanced")
+
+    # Assert
+    assert first.status_code == 201
+    assert first.json()["forecast"]["targetRound"] == 11
+    assert first.json()["reused"] is False
+    assert second.json()["runId"] == first.json()["runId"]
+    assert second.json()["reused"] is True
+
+
+def test_backtest_uses_only_pre_lock_inputs() -> None:
+    # Arrange
+    client = TestClient(
+        create_app(
+            session_factory=_history_factory(through_round=12, with_round_points=True),
+            clock=lambda: datetime(2026, 8, 30, 12, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    response = client.get("/api/forecasts/backtest?strategy=balanced")
+
+    # Assert
+    body = response.json()
+    assert response.status_code == 200
+    assert body["observationCount"] == 66
+    assert body["targetRounds"] == [11, 12]
+    assert body["latestBiasDirection"] in ("over", "under", "neutral")
+    assert 0 <= body["intervalCoverage"] <= 1
+
+
+def _history_factory(
+    through_round: int = 11,
+    with_round_points: bool = False,
+) -> sessionmaker[Session]:
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -75,19 +121,28 @@ def _history_factory(through_round: int = 11) -> sessionmaker[Session]:
     with factory() as session:
         repository = SnapshotRepository(session)
         for round_number in range(1, through_round + 1):
-            assets = tuple(
-                replace(asset, season_points=int(asset.season_points * min(round_number, 10) / 10))
-                for asset in seed.assets
-            )
-            repository.save_validated(
-                replace(
-                    seed,
-                    round_number=round_number,
-                    event_name=(
-                        "Hungarian Grand Prix" if round_number == 11 else f"Round {round_number}"
-                    ),
-                    raw_content=f"fixture-round-{round_number}",
-                    assets=assets,
-                )
-            )
+            repository.save_validated(_round_seed(seed, round_number, with_round_points))
     return factory
+
+
+def _round_seed(
+    seed: NormalizedBatch,
+    round_number: int,
+    with_round_points: bool,
+) -> NormalizedBatch:
+    assets = tuple(
+        replace(
+            asset,
+            season_points=int(asset.season_points * min(round_number, 10) / 10),
+            round_points=round_number if with_round_points else None,
+        )
+        for asset in seed.assets
+    )
+    return replace(
+        seed,
+        round_number=round_number,
+        event_name="Hungarian Grand Prix" if round_number == 11 else f"Round {round_number}",
+        raw_content=f"fixture-round-{round_number}",
+        snapshot_phase=SnapshotPhase.FINAL if with_round_points else seed.snapshot_phase,
+        assets=assets,
+    )

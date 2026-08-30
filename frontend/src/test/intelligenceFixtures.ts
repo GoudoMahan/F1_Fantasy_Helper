@@ -72,3 +72,12 @@ export const recommendationFixture = {
     },
   ],
 };
+
+export const backtestFixture = {
+  observationCount: 66,
+  mae: 8.4,
+  bias: -1.2,
+  intervalCoverage: 0.78,
+  targetRounds: [11, 12],
+  latestBiasDirection: "under",
+};

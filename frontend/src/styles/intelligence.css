@@ -42,6 +42,16 @@
 .asset-pill small { color: var(--muted); }
 .lineup-reasons { margin: 0; padding: 16px 38px; color: var(--muted); border-top: 1px solid var(--line); }
 .model-note { margin-top: 28px; color: var(--muted); font-size: .72rem; }
+.backtest-panel { display: grid; grid-template-columns: minmax(190px, 1fr) 2fr auto; align-items: center; gap: 24px; margin: 16px 0; padding: 20px 22px; }
+.backtest-panel > div > span, .backtest-panel small { display: block; color: var(--muted); font: .64rem var(--mono); }
+.backtest-panel > div > strong { display: block; margin: 7px 0; font: 700 1.35rem var(--condensed); }
+.backtest-panel dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.backtest-panel dl div { padding-left: 12px; border-left: 1px solid var(--line); }
+.backtest-panel dt { color: var(--muted); font-size: .66rem; }
+.backtest-panel dd { margin: 5px 0 0; font: 700 .85rem var(--mono); }
+.archive-button { padding: 9px 11px; color: var(--amber); border: 1px solid #755b27; background: transparent; cursor: pointer; font-size: .7rem; }
+.archive-button:disabled { opacity: .5; cursor: wait; }
+.backtest-panel > p { grid-column: 1 / -1; margin: 0; color: var(--green); font-size: .72rem; }
 .team-builder { margin-bottom: 34px; }
 .team-form { display: grid; gap: 18px; padding: 24px; }
 .team-form .field input { padding: 12px; color: var(--text); border: 1px solid var(--line); background: #08111d; }
@@ -61,6 +71,15 @@
 .team-actions { display: flex; gap: 8px; }
 .team-actions button { padding: 9px 11px; color: var(--text); border: 1px solid var(--line); background: transparent; cursor: pointer; }
 .team-actions .danger-button { color: var(--red); }
+.strategy-editor { margin: 18px 0; padding: 24px; }
+.strategy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.strategy-grid label { display: grid; gap: 7px; color: var(--muted); font: .72rem var(--mono); }
+.strategy-grid select { padding: 10px; color: var(--text); border: 1px solid var(--line); background: #08111d; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; padding: 14px; border: 1px solid var(--line); }
+.chip-list legend { padding: 0 6px; color: var(--muted); }
+.chip-list label { display: flex; gap: 6px; }
+.strategy-advice { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--line); }
+.strategy-advice p, .strategy-advice small { color: var(--muted); }
 .advice-panel { display: grid; grid-template-columns: 1fr auto; gap: 24px; margin-top: 22px; padding: 24px; }
 .advice-panel h2 { margin: 8px 0; font: 700 2.2rem var(--condensed); }
 .advice-panel p { color: var(--muted); }
@@ -78,7 +97,9 @@
 
 @media (max-width: 620px) {
   .forecast-toolbar, .saved-team, .lineup-card__summary { align-items: stretch; flex-direction: column; }
-  .constraint-list, .forecast-grid, .asset-picker > div, .lineup-assets, .advice-panel { grid-template-columns: 1fr; }
+  .constraint-list, .forecast-grid, .asset-picker > div, .lineup-assets, .advice-panel, .strategy-grid { grid-template-columns: 1fr; }
   .lineup-card__summary > div:last-child, .advice-metrics { text-align: left; }
   .transfer-pairs { grid-column: 1; }
+  .backtest-panel { grid-template-columns: 1fr; }
+  .backtest-panel dl { grid-template-columns: 1fr; }
 }

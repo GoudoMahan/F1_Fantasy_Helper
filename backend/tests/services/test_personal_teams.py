@@ -29,6 +29,43 @@ def test_valid_personal_team_round_trips_with_stable_asset_ids(session: Session)
     assert created.total_cost_tenths <= created.budget_tenths
 
 
+def test_personal_team_round_trips_transfer_boost_and_chip_state(session: Session) -> None:
+    # Arrange
+    asset_ids = _legal_asset_ids(session)
+    request = CreatePersonalTeam(
+        name="策略阵容",
+        asset_ids=asset_ids,
+        free_transfers=3,
+        boosted_driver_id=asset_ids[0],
+        active_chip="limitless",
+        used_chips=("wildcard",),
+    )
+
+    # Act
+    created = PersonalTeamService(session).create(request)
+
+    # Assert
+    assert created.free_transfers == 3
+    assert created.boosted_driver_id == asset_ids[0]
+    assert created.active_chip == "limitless"
+    assert created.used_chips == ("wildcard",)
+
+
+def test_rejects_active_chip_that_was_already_used(session: Session) -> None:
+    # Arrange
+    asset_ids = _legal_asset_ids(session)
+    request = CreatePersonalTeam(
+        name="非法 Chip",
+        asset_ids=asset_ids,
+        active_chip="wildcard",
+        used_chips=("wildcard",),
+    )
+
+    # Act and Assert
+    with pytest.raises(PersonalTeamValidationError, match="already been used"):
+        PersonalTeamService(session).create(request)
+
+
 def test_rejects_duplicate_or_wrong_asset_counts(session: Session) -> None:
     # Arrange
     asset_ids = _legal_asset_ids(session)

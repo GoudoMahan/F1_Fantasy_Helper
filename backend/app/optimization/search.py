@@ -1,6 +1,7 @@
 from itertools import combinations
 
 from app.domain.assets import AssetKind
+from app.forecasting.joint_simulation import simulate_lineup_distribution
 from app.forecasting.models import ForecastStrategy
 from app.optimization.models import (
     CandidateAsset,
@@ -77,18 +78,20 @@ def _build_result(
     legality = validate_lineup(lineup, assets, constraints)
     if not legality.is_legal:
         return None
-    expected = sum(asset.expected for asset in selected)
-    p10 = sum(asset.p10 for asset in selected)
-    p90 = sum(asset.p90 for asset in selected)
+    distribution = simulate_lineup_distribution(selected, _lineup_seed(selected))
     objective = _objective(selected, strategy)
     return OptimizedLineup(
         lineup=lineup,
         total_cost_tenths=legality.total_cost_tenths,
-        expected=round(expected, 2),
-        p10=round(p10, 2),
-        p90=round(p90, 2),
+        expected=round(distribution.expected, 2),
+        p10=round(distribution.p10, 2),
+        p90=round(distribution.p90, 2),
         objective=round(objective, 4),
-        explanations=(f"{strategy.value} 策略得分最高", "已通过预算与阵容合法性复核"),
+        explanations=(
+            f"{strategy.value} 策略得分最高",
+            "区间来自含共同比赛冲击的联合模拟",
+            "已通过预算与阵容合法性复核",
+        ),
     )
 
 
@@ -105,3 +108,7 @@ def _objective(
     if strategy is ForecastStrategy.AGGRESSIVE:
         return expected + 0.20 * upside - 2 * negative_risk
     return expected - 0.15 * volatility - 5 * negative_risk
+
+
+def _lineup_seed(selected: tuple[CandidateAsset, ...]) -> int:
+    return 2026 + sum((index + 1) * asset.asset_id for index, asset in enumerate(selected))

@@ -39,9 +39,25 @@ export interface ForecastCollection {
   modelVersion: string;
   seed: number;
   strategy: ForecastStrategy;
+  inputSnapshotIds: number[];
   drivers: ForecastItem[];
   constructors: ForecastItem[];
   source: SourceStatus;
+}
+
+export interface BacktestReport {
+  observationCount: number;
+  mae: number;
+  bias: number;
+  intervalCoverage: number;
+  targetRounds: number[];
+  latestBiasDirection: "over" | "under" | "neutral";
+}
+
+export interface ForecastGeneration {
+  runId: number;
+  reused: boolean;
+  forecast: ForecastCollection;
 }
 
 export interface RecommendedAsset {
@@ -89,7 +105,10 @@ export interface PersonalTeam {
   assetIds: number[];
   budgetTenths: number;
   totalCostTenths: number;
+  freeTransfers: number;
+  boostedDriverId: number | null;
   activeChip: string | null;
+  usedChips: string[];
 }
 
 export interface PersonalTeamCollection {
@@ -100,6 +119,10 @@ export interface CreatePersonalTeam {
   name: string;
   assetIds: number[];
   budgetTenths: number;
+  freeTransfers?: number;
+  boostedDriverId?: number | null;
+  activeChip?: string | null;
+  usedChips?: string[];
 }
 
 export interface TransferAsset {
@@ -123,4 +146,7 @@ export interface PersonalAdvice {
   conservativeNetGain: number;
   currentExpected: number;
   recommendedExpected: number;
+  boostDriver: TransferAsset;
+  chipRecommendation: string | null;
+  chipReason: string;
 }

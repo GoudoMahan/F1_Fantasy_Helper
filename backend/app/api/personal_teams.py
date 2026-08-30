@@ -12,6 +12,8 @@ from app.forecasting.models import ForecastStrategy
 from app.services.personal_advice import PersonalAdviceService
 from app.services.personal_teams import PersonalTeamService, PersonalTeamValidationError
 
+SessionDependency = Callable[[], Iterator[Session]]
+
 
 class CreateTeamRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -19,7 +21,10 @@ class CreateTeamRequest(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     assetIds: tuple[int, ...]
     budgetTenths: int = Field(default=1000, ge=1, le=2000)
+    freeTransfers: int = Field(default=2, ge=0, le=3)
+    boostedDriverId: int | None = Field(default=None, gt=0)
     activeChip: str | None = Field(default=None, max_length=40)
+    usedChips: tuple[str, ...] = ()
 
 
 class PersonalTeamSchema(ApiModel):
@@ -28,7 +33,10 @@ class PersonalTeamSchema(ApiModel):
     asset_ids: tuple[int, ...]
     budget_tenths: int
     total_cost_tenths: int
+    free_transfers: int
+    boosted_driver_id: int | None
     active_chip: str | None
+    used_chips: tuple[str, ...]
 
 
 class PersonalTeamCollectionSchema(ApiModel):
@@ -56,6 +64,9 @@ class PersonalAdviceSchema(ApiModel):
     conservative_net_gain: float
     current_expected: float
     recommended_expected: float
+    boost_driver: TransferAssetSchema
+    chip_recommendation: str | None
+    chip_reason: str
 
 
 def build_personal_teams_router(
@@ -63,41 +74,73 @@ def build_personal_teams_router(
     clock: Callable[[], datetime],
 ) -> APIRouter:
     router = APIRouter(prefix="/api/personal-teams", tags=["personal-teams"])
+    dependency = _session_dependency(session_factory)
+    _add_list_route(router, dependency)
+    _add_create_route(router, dependency)
+    _add_update_route(router, dependency)
+    _add_advice_route(router, dependency, clock)
+    _add_delete_route(router, dependency)
+    return router
 
+
+def _session_dependency(factory: sessionmaker[Session]) -> SessionDependency:
     def get_session() -> Iterator[Session]:
-        with session_factory() as session:
+        with factory() as session:
             yield session
 
+    return get_session
+
+
+def _add_list_route(router: APIRouter, dependency: SessionDependency) -> None:
     @router.get("", response_model=PersonalTeamCollectionSchema)
     def list_teams(
-        session: Annotated[Session, Depends(get_session)],
+        session: Annotated[Session, Depends(dependency)],
     ) -> PersonalTeamCollectionSchema:
         teams = PersonalTeamService(session).list_all()
         return PersonalTeamCollectionSchema(
             items=tuple(PersonalTeamSchema.model_validate(team) for team in teams)
         )
 
+
+def _add_create_route(router: APIRouter, dependency: SessionDependency) -> None:
     @router.post("", response_model=PersonalTeamSchema, status_code=status.HTTP_201_CREATED)
     def create_team(
         request: CreateTeamRequest,
-        session: Annotated[Session, Depends(get_session)],
+        session: Annotated[Session, Depends(dependency)],
     ) -> PersonalTeamSchema:
-        command = CreatePersonalTeam(
-            name=request.name,
-            asset_ids=request.assetIds,
-            budget_tenths=request.budgetTenths,
-            active_chip=request.activeChip,
-        )
         try:
-            team = PersonalTeamService(session).create(command)
+            team = PersonalTeamService(session).create(_team_command(request))
         except PersonalTeamValidationError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
         return PersonalTeamSchema.model_validate(team)
 
+
+def _add_update_route(router: APIRouter, dependency: SessionDependency) -> None:
+    @router.put("/{team_id}", response_model=PersonalTeamSchema)
+    def update_team(
+        team_id: int,
+        request: CreateTeamRequest,
+        session: Annotated[Session, Depends(dependency)],
+    ) -> PersonalTeamSchema:
+        command = _team_command(request)
+        try:
+            team = PersonalTeamService(session).update(team_id, command)
+        except PersonalTeamValidationError as error:
+            raise HTTPException(status_code=422, detail=str(error)) from error
+        if team is None:
+            raise HTTPException(status_code=404, detail="Personal team not found")
+        return PersonalTeamSchema.model_validate(team)
+
+
+def _add_advice_route(
+    router: APIRouter,
+    dependency: SessionDependency,
+    clock: Callable[[], datetime],
+) -> None:
     @router.get("/{team_id}/advice", response_model=PersonalAdviceSchema)
     def team_advice(
         team_id: int,
-        session: Annotated[Session, Depends(get_session)],
+        session: Annotated[Session, Depends(dependency)],
         strategy: ForecastStrategy = ForecastStrategy.BALANCED,
     ) -> PersonalAdviceSchema:
         advice = PersonalAdviceService(session, clock).get_advice(team_id, strategy)
@@ -105,13 +148,25 @@ def build_personal_teams_router(
             raise HTTPException(status_code=404, detail="Personal team advice unavailable")
         return PersonalAdviceSchema.model_validate(advice)
 
+
+def _add_delete_route(router: APIRouter, dependency: SessionDependency) -> None:
     @router.delete("/{team_id}", status_code=status.HTTP_204_NO_CONTENT)
     def delete_team(
         team_id: int,
-        session: Annotated[Session, Depends(get_session)],
+        session: Annotated[Session, Depends(dependency)],
     ) -> Response:
         if not PersonalTeamService(session).delete(team_id):
             raise HTTPException(status_code=404, detail="Personal team not found")
         return Response(status_code=status.HTTP_204_NO_CONTENT)
 
-    return router
+
+def _team_command(request: CreateTeamRequest) -> CreatePersonalTeam:
+    return CreatePersonalTeam(
+        name=request.name,
+        asset_ids=request.assetIds,
+        budget_tenths=request.budgetTenths,
+        free_transfers=request.freeTransfers,
+        boosted_driver_id=request.boostedDriverId,
+        active_chip=request.activeChip,
+        used_chips=request.usedChips,
+    )

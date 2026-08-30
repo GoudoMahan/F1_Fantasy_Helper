@@ -70,13 +70,18 @@ class AssetQueryRepository:
         return [_to_asset_value(*row) for row in self._session.execute(statement).all()]
 
     def history(self, asset_id: int) -> list[AssetValueRow]:
+        return self.history_for_assets((asset_id,))
+
+    def history_for_assets(self, asset_ids: tuple[int, ...]) -> list[AssetValueRow]:
+        if not asset_ids:
+            return []
         statement = (
             _asset_statement()
             .where(
-                AssetRecord.id == asset_id,
+                AssetRecord.id.in_(asset_ids),
                 SourceSnapshot.parse_status == "complete",
             )
-            .order_by(Event.round_number, SourceSnapshot.fetched_at)
+            .order_by(AssetRecord.id, Event.round_number, SourceSnapshot.fetched_at)
         )
         return [_to_asset_value(*row) for row in self._session.execute(statement).all()]
 

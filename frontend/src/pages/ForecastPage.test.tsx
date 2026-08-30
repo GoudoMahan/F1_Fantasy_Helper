@@ -1,7 +1,11 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { forecastFixture, recommendationFixture } from "../test/intelligenceFixtures";
+import {
+  backtestFixture,
+  forecastFixture,
+  recommendationFixture,
+} from "../test/intelligenceFixtures";
 import { renderWithProviders } from "../test/render";
 import { ForecastPage } from "./ForecastPage";
 
@@ -14,6 +18,7 @@ it("switches strategy and renders a legal explainable lineup", async () => {
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = typeof input === "string" ? input : input.toString();
       if (init?.method === "POST") return Response.json(recommendationFixture);
+      if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
       if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
       return new Response("not found", { status: 404 });
     }),
@@ -31,4 +36,7 @@ it("switches strategy and renders a legal explainable lineup", async () => {
   expect(screen.getByText("56.0 — 210.0 PTS")).toBeVisible();
   expect(screen.getAllByText("近三站状态")[0]).toBeVisible();
   expect(screen.getAllByText("上涨 60%")[0]).toBeVisible();
+  expect(screen.getByText("66 个历史观测")).toBeVisible();
+  expect(screen.getByText("MAE 8.40")).toBeVisible();
+  expect(screen.getByText("区间覆盖 78%")).toBeVisible();
 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { ForecastItem, ForecastStrategy } from "../api/intelligenceTypes";
 import { useForecast, useOptimizeLineup } from "../api/queries";
+import { BacktestPanel } from "../components/BacktestPanel";
 import { DataFreshness } from "../components/DataFreshness";
 import { ExplanationList } from "../components/ExplanationList";
 import { ForecastInterval } from "../components/ForecastInterval";
@@ -28,6 +29,7 @@ export function ForecastPage() {
     <div className="page forecast-page">
       <ForecastHeader forecast={forecast.data} />
       <ForecastToolbar strategy={strategy} pending={optimize.isPending} onStrategy={setStrategy} onGenerate={generate} />
+      <BacktestPanel strategy={strategy} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
         {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}

@@ -4,10 +4,16 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from app.domain.personal_teams import PersonalTeam
 from app.forecasting.models import ForecastStrategy
-from app.optimization.models import CandidateAsset, LineupConstraints
+from app.optimization.models import CandidateAsset, LineupConstraints, OptimizedLineup
 from app.optimization.search import optimize_lineups
 from app.services.forecasting import ForecastCollection, ForecastQueryService, ForecastView
+from app.services.personal_strategy_advice import (
+    StrategyAdvice,
+    StrategyAdviceInput,
+    recommend_strategy,
+)
 from app.services.personal_teams import PersonalTeamService
 from app.services.transfer_advice import TransferAdvice, TransferScenario, evaluate_transfer
 
@@ -35,6 +41,9 @@ class PersonalAdvice:
     conservative_net_gain: float
     current_expected: float
     recommended_expected: float
+    boost_driver: TransferAsset
+    chip_recommendation: str | None
+    chip_reason: str
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -45,6 +54,7 @@ class AdviceBuildContext:
     lookup: dict[int, CandidateAsset]
     current_expected: float
     recommended_expected: float
+    strategy_advice: StrategyAdvice
 
 
 class PersonalAdviceService:
@@ -61,37 +71,53 @@ class PersonalAdviceService:
         forecast = self._forecasts.next_forecast(strategy)
         if team is None or forecast is None:
             return None
-        views = (*forecast.drivers, *forecast.constructors)
-        candidates = tuple(_candidate(view) for view in views)
-        constraints = LineupConstraints(budget_tenths=team.budget_tenths)
-        optimized = optimize_lineups(candidates, constraints, strategy)
-        if not optimized:
-            return None
-        best = optimized[0]
-        current_ids = frozenset(team.asset_ids)
-        recommended_ids = best.lineup.all_ids
-        lookup = {asset.asset_id: asset for asset in candidates}
-        current_expected = sum(lookup[item].expected for item in current_ids)
-        buffer = round(max(2.0, (best.p90 - best.p10) * 0.02), 2)
-        transfer = evaluate_transfer(
-            TransferScenario(
-                current_ids=current_ids,
-                recommended_ids=recommended_ids,
-                current_expected=current_expected,
-                recommended_expected=best.expected,
-                uncertainty_buffer=buffer,
-            )
+        context = _advice_context(team, forecast, strategy)
+        return _personal_advice(context) if context else None
+
+
+def _advice_context(
+    team: PersonalTeam,
+    forecast: ForecastCollection,
+    strategy: ForecastStrategy,
+) -> AdviceBuildContext | None:
+    views = (*forecast.drivers, *forecast.constructors)
+    candidates = tuple(_candidate(view) for view in views)
+    constraints = LineupConstraints(budget_tenths=team.budget_tenths)
+    optimized = optimize_lineups(candidates, constraints, strategy)
+    if not optimized:
+        return None
+    best = optimized[0]
+    current_ids = frozenset(team.asset_ids)
+    lookup = {asset.asset_id: asset for asset in candidates}
+    current_expected = sum(lookup[item].expected for item in current_ids)
+    transfer = _transfer_advice(team, current_expected, best)
+    return AdviceBuildContext(
+        team_id=team.id,
+        forecast=forecast,
+        transfer=transfer,
+        lookup=lookup,
+        current_expected=current_expected,
+        recommended_expected=best.expected,
+        strategy_advice=_strategy_advice(team, candidates, transfer),
+    )
+
+
+def _transfer_advice(
+    team: PersonalTeam,
+    current_expected: float,
+    best: OptimizedLineup,
+) -> TransferAdvice:
+    buffer = round(max(2.0, (best.p90 - best.p10) * 0.02), 2)
+    return evaluate_transfer(
+        TransferScenario(
+            current_ids=frozenset(team.asset_ids),
+            recommended_ids=best.lineup.all_ids,
+            current_expected=current_expected,
+            recommended_expected=best.expected,
+            uncertainty_buffer=buffer,
+            free_transfers=team.free_transfers,
         )
-        return _personal_advice(
-            AdviceBuildContext(
-                team_id=team_id,
-                forecast=forecast,
-                transfer=transfer,
-                lookup=lookup,
-                current_expected=current_expected,
-                recommended_expected=best.expected,
-            )
-        )
+    )
 
 
 def _candidate(view: ForecastView) -> CandidateAsset:
@@ -128,8 +154,35 @@ def _personal_advice(context: AdviceBuildContext) -> PersonalAdvice:
         conservative_net_gain=transfer.conservative_net_gain,
         current_expected=round(context.current_expected, 2),
         recommended_expected=context.recommended_expected,
+        boost_driver=_transfer_asset(
+            context.strategy_advice.boost_driver_id,
+            context.lookup,
+        ),
+        chip_recommendation=context.strategy_advice.chip_recommendation,
+        chip_reason=context.strategy_advice.chip_reason,
     )
 
 
 def _transfer_asset(asset_id: int, lookup: dict[int, CandidateAsset]) -> TransferAsset:
     return TransferAsset(asset_id=asset_id, name=lookup[asset_id].name)
+
+
+def _strategy_advice(
+    team: PersonalTeam,
+    candidates: tuple[CandidateAsset, ...],
+    transfer: TransferAdvice,
+) -> StrategyAdvice:
+    driver_ids = frozenset(
+        item.asset_id
+        for item in candidates
+        if item.asset_id in team.asset_ids and item.kind.value == "driver"
+    )
+    return recommend_strategy(
+        StrategyAdviceInput(
+            selected_driver_ids=driver_ids,
+            active_chip=team.active_chip,
+            used_chips=frozenset(team.used_chips),
+            candidates=candidates,
+            transfer_penalty=transfer.transfer_penalty,
+        )
+    )

@@ -9,7 +9,9 @@
 - 已保存 Round 1–12 的官方排位、Sprint、发车位和正赛结果，并将可计算分项与官方 Fantasy 轮次总分对账。
 - 已提供逐站积分/价格变化、近三站均值与波动、每百万积分效率等指标。
 - 已实现带固定随机种子的区间预测，以及稳健、均衡、激进三种合法阵容推荐。
-- 最多可保存三套本地阵容，并按免费转会、额外转会扣分和不确定性缓冲给出转会建议。
+- 预测版本会保存模型、随机种子和输入快照，可重复生成并自动复用相同版本；滚动回测严格排除目标站及锁定时间后的数据。
+- 阵容区间使用联合 Monte Carlo 模拟，保留同一比赛环境对多项资产的共同冲击，不再简单相加单项分位数。
+- 最多可保存三套本地阵容，可维护免费转会、Boost 与 Chip 状态，并给出转会、Boost 和附理由的 Chip 建议。
 - 已接入官方固定 JSON 数据源与受限本地 JSON 导入；刷新前会检查数量、名称、价格和选择率。
 
 ## 首次安装
@@ -20,6 +22,8 @@
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".\backend[dev]"
 Set-Location frontend
+npm install
+Set-Location ..\e2e
 npm install
 Set-Location ..
 
@@ -63,6 +67,8 @@ Fantasy 来源白名单集中在 `backend/app/seed/2026_backfill_manifest.json`�
 - 预测使用近期状态、赛季基准和策略偏好，输出期望值、中位数、80% 模拟区间、负分/上行概率与解释因子。
 - 组队器严格检查 5 位车手、2 支车队、预算、锁定和排除条件，返回三套经过二次合法性复核的方案。
 - 价格方向是启发式概率估计；由于官方未公开价格变化公式，不应视为确定结论。
+- 预测页可保存当前版本，并显示历史样本数、MAE、偏差和 80% 区间覆盖率；正式赛果写入后会自动生成预测复盘记录。
+- Chip 建议仅用于决策辅助，应用不会替用户在 F1 Fantasy 官方页面提交阵容或 Chip。
 - 当前模型是可复现的基准版本，不包含天气、练习赛长跑或赛道级历史特征。后续模型可在 `backend/app/forecasting/` 独立迭代，前端接口无需随之重写。
 
 ## 验证
@@ -71,19 +77,26 @@ Fantasy 来源白名单集中在 `backend/app/seed/2026_backfill_manifest.json`�
 Set-Location backend
 ..\.venv\Scripts\python.exe -m pytest -v
 ..\.venv\Scripts\python.exe -m ruff check app tests
+..\.venv\Scripts\python.exe -m alembic check
 
 Set-Location ..\frontend
 npm test -- --run
 npm run typecheck
 npm run build
 npm audit
+
+Set-Location ..\e2e
+npm test
 ```
+
+端到端测试使用本机 Microsoft Edge，运行时自动启动并停止前后端服务；测试创建的本地验收阵容会在 `finally` 清理。
 
 ## 数据与隐私边界
 
 - 服务默认只监听本机地址 `127.0.0.1`。
 - 原始网页快照与标准化赛季记录分开保存，数据来源和抓取时间可追溯。
-- 第一版个人阵容由用户手动录入；不会保存 F1 账号密码、Cookie 或访问令牌。
+- 个人阵容由用户手动录入；不会读取或保存 F1 账号密码、Cookie 或访问令牌。
+- 已登录账号的只读同步属于可选第二阶段，必须在操作当次由用户明确授权，并与公开数据采集隔离；当前版本不启用该能力。
 - 所有个人阵容只保存在本机 SQLite 数据库中，最多三套，可随时删除。
 - 不复制 Formula 1 官方图片、车手照片或页面样式。
 

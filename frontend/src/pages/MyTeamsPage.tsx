@@ -7,6 +7,7 @@ import {
   usePersonalAdvice, usePersonalTeams,
 } from "../api/queries";
 import { LoadState } from "../components/LoadState";
+import { formatChip, TeamStrategyEditor } from "../components/TeamStrategyEditor";
 
 export function MyTeamsPage() {
   const drivers = useAssets("driver");
@@ -14,18 +15,24 @@ export function MyTeamsPage() {
   const teams = usePersonalTeams();
   const deleteTeam = useDeletePersonalTeam();
   const [adviceTeamId, setAdviceTeamId] = useState<number | null>(null);
+  const [editTeamId, setEditTeamId] = useState<number | null>(null);
   const advice = usePersonalAdvice(adviceTeamId);
   const loading = drivers.isLoading || constructors.isLoading || teams.isLoading;
   const error = (drivers.error ?? constructors.error ?? teams.error) as Error | null;
   if (loading || error) return <LoadState loading={loading} error={error} />;
+  const editingTeam = teams.data?.items.find((team) => team.id === editTeamId);
   const removeTeam = (id: number) => deleteTeam.mutate(id, {
-    onSuccess: () => setAdviceTeamId((current) => current === id ? null : current),
+    onSuccess: () => {
+      setAdviceTeamId((current) => current === id ? null : current);
+      setEditTeamId((current) => current === id ? null : current);
+    },
   });
   return (
     <div className="page teams-page">
       <header className="page-header"><p className="kicker">LOCAL GARAGE</p><h1>我的阵容</h1><p>最多保存三套本地阵容；不会连接或保存 F1 账号信息。</p></header>
       <TeamBuilder drivers={drivers.data?.items ?? []} constructors={constructors.data?.items ?? []} />
-      <SavedTeams teams={teams.data?.items ?? []} onAdvice={setAdviceTeamId} onDelete={removeTeam} />
+      <SavedTeams teams={teams.data?.items ?? []} onAdvice={setAdviceTeamId} onEdit={setEditTeamId} onDelete={removeTeam} />
+      {editingTeam ? <TeamStrategyEditor team={editingTeam} drivers={drivers.data?.items ?? []} onClose={() => setEditTeamId(null)} /> : null}
       {adviceTeamId !== null ? <AdvicePanel loading={advice.isLoading} error={advice.error as Error | null} advice={advice.data} /> : null}
     </div>
   );
@@ -88,24 +95,25 @@ function AssetChoice({ asset, selected, maximum, onChange }: Omit<AssetPickerPro
 interface SavedTeamsProps {
   teams: PersonalTeam[];
   onAdvice: (id: number) => void;
+  onEdit: (id: number) => void;
   onDelete: (id: number) => void;
 }
 
-function SavedTeams({ teams, onAdvice, onDelete }: SavedTeamsProps) {
+function SavedTeams({ teams, onAdvice, onEdit, onDelete }: SavedTeamsProps) {
   return (
     <section className="saved-teams">
       <div className="section-heading"><div><span className="kicker">SAVED TEAMS</span><h2>已保存阵容</h2></div><small>{teams.length} / 3</small></div>
       {teams.length === 0 ? <div className="load-state">还没有保存的阵容</div> : null}
-      {teams.map((team) => <SavedTeam key={team.id} team={team} onAdvice={onAdvice} onDelete={onDelete} />)}
+      {teams.map((team) => <SavedTeam key={team.id} team={team} onAdvice={onAdvice} onEdit={onEdit} onDelete={onDelete} />)}
     </section>
   );
 }
 
-function SavedTeam({ team, onAdvice, onDelete }: { team: PersonalTeam } & Omit<SavedTeamsProps, "teams">) {
+function SavedTeam({ team, onAdvice, onEdit, onDelete }: { team: PersonalTeam } & Omit<SavedTeamsProps, "teams">) {
   return (
     <article className="saved-team panel">
-      <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M</p></div>
-      <div className="team-actions"><button onClick={() => onAdvice(team.id)}>查看转会建议</button><button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
+      <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M · {team.freeTransfers} 次免费转会</p>{team.activeChip ? <p>当前 Chip · {formatChip(team.activeChip)}</p> : null}{team.usedChips.length ? <p>已用 · {team.usedChips.map(formatChip).join("、")}</p> : null}</div>
+      <div className="team-actions"><button onClick={() => onEdit(team.id)}>编辑策略</button><button onClick={() => onAdvice(team.id)}>查看转会建议</button><button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
     </article>
   );
 }
@@ -118,6 +126,7 @@ function AdvicePanel({ loading, error, advice }: { loading: boolean; error: Erro
       <div><span className="kicker">TRANSFER ADVICE · ROUND {advice.targetRound}</span><h2>{advice.action === "transfer" ? "建议调整阵容" : "建议保持阵容"}</h2><p>{advice.eventName}</p></div>
       <div className="advice-metrics"><strong className={advice.conservativeNetGain >= 0 ? "positive" : "negative"}>保守净收益 {signed(advice.conservativeNetGain)} PTS</strong><span>转会扣分 {advice.transferPenalty} PTS</span><span>不确定性缓冲 {advice.uncertaintyBuffer.toFixed(1)} PTS</span></div>
       <div className="transfer-pairs"><AssetNames title="转出" assets={advice.outgoing} /><AssetNames title="转入" assets={advice.incoming} /></div>
+      <div className="strategy-advice"><h3>Boost · {advice.boostDriver.name}</h3><p>Chip · {advice.chipRecommendation ? formatChip(advice.chipRecommendation) : "保留"}</p><small>{advice.chipReason}</small></div>
     </section>
   );
 }

@@ -24,6 +24,15 @@ it("creates a seven-asset team and shows transfer advice", async () => {
 
   // Assert
   expect(await screen.findByText("匈牙利阵容")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "编辑策略" }));
+  fireEvent.change(screen.getByLabelText("免费转会"), { target: { value: "3" } });
+  fireEvent.change(screen.getByLabelText("Boost 车手"), { target: { value: "1" } });
+  fireEvent.change(screen.getByLabelText("当前 Chip"), { target: { value: "limitless" } });
+  fireEvent.click(screen.getByLabelText("Wildcard 已使用"));
+  fireEvent.click(screen.getByRole("button", { name: "保存策略" }));
+  expect(await screen.findByText(/3 次免费转会/)).toBeVisible();
+  expect(screen.getByText("当前 Chip · Limitless")).toBeVisible();
+  expect(screen.getByText("已用 · Wildcard")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "查看转会建议" }));
   expect(await screen.findByText("保守净收益 +6.0 PTS")).toBeVisible();
   expect(screen.getByText("转会扣分 0 PTS")).toBeVisible();
@@ -40,9 +49,18 @@ function createHandler(getTeams: () => unknown[], setTeams: (teams: unknown[]) =
     if (path.endsWith("/advice")) return Response.json(adviceFixture);
     if (path === "/api/personal-teams" && init?.method === "POST") {
       const body = JSON.parse(String(init.body));
-      const team = { id: 1, ...body, totalCostTenths: 800, activeChip: null };
+      const team = {
+        id: 1, freeTransfers: 2, boostedDriverId: null, activeChip: null,
+        usedChips: [], ...body, totalCostTenths: 800,
+      };
       setTeams([team]);
       return Response.json(team, { status: 201 });
+    }
+    if (path === "/api/personal-teams/1" && init?.method === "PUT") {
+      const body = JSON.parse(String(init.body));
+      const team = { id: 1, ...body, totalCostTenths: 800 };
+      setTeams([team]);
+      return Response.json(team);
     }
     if (path === "/api/personal-teams/1" && init?.method === "DELETE") {
       setTeams([]);
@@ -71,4 +89,6 @@ const adviceFixture = {
   outgoing: [{ assetId: 5, name: "Driver 5" }], incoming: [{ assetId: 6, name: "Driver 6" }],
   transferCount: 1, transferPenalty: 0, rawPointGain: 8, uncertaintyBuffer: 2,
   conservativeNetGain: 6, currentExpected: 120, recommendedExpected: 128,
+  boostDriver: { assetId: 1, name: "Driver 1" }, chipRecommendation: null,
+  chipReason: "本轮没有足够证据使用 Chip，建议保留",
 };

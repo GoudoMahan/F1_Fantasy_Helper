@@ -1,3 +1,4 @@
+from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -35,6 +36,7 @@ class ForecastCollection:
     model_version: str
     seed: int
     strategy: ForecastStrategy
+    input_snapshot_ids: tuple[int, ...]
     drivers: tuple[ForecastView, ...]
     constructors: tuple[ForecastView, ...]
     source: SourceStatus
@@ -51,7 +53,11 @@ class ForecastQueryService:
         if target is None or source is None:
             return None
         rows = self._repository.list_latest(source.id, None)
-        forecasts = tuple(self._forecast_row(row, target, strategy) for row in rows)
+        histories = _group_history(
+            self._repository.history_for_assets(tuple(row.asset_id for row in rows))
+        )
+        context = _ForecastContext(target=target, strategy=strategy, histories=histories)
+        forecasts = tuple(self._forecast_row(row, context) for row in rows)
         drivers = tuple(
             sorted((item for item in forecasts if item.forecast.kind == "driver"), key=_rank)
         )
@@ -65,6 +71,7 @@ class ForecastQueryService:
             model_version=MODEL_VERSION,
             seed=MODEL_SEED,
             strategy=strategy,
+            input_snapshot_ids=_input_ids(source.id, histories, target.round_number),
             drivers=drivers,
             constructors=constructors,
             source=build_source_status(source, self._clock),
@@ -73,11 +80,10 @@ class ForecastQueryService:
     def _forecast_row(
         self,
         row: AssetValueRow,
-        target: CalendarEvent,
-        strategy: ForecastStrategy,
+        context: "_ForecastContext",
     ) -> ForecastView:
-        history = _latest_per_round(self._repository.history(row.asset_id))
-        completed = [item for item in history if item.round_number < target.round_number]
+        history = _latest_per_round(context.histories.get(row.asset_id, []))
+        completed = [item for item in history if item.round_number < context.target.round_number]
         scores = _round_scores(completed)
         price_changes = tuple(item.round_change_tenths for item in history)
         model_input = ForecastInput(
@@ -88,7 +94,7 @@ class ForecastQueryService:
             round_scores=scores,
             price_changes_tenths=price_changes,
         )
-        forecast = forecast_asset(model_input, strategy, MODEL_SEED)
+        forecast = forecast_asset(model_input, context.strategy, MODEL_SEED)
         return ForecastView(
             forecast=forecast,
             price_direction=predict_price_direction(price_changes, _momentum(scores)),
@@ -97,6 +103,31 @@ class ForecastQueryService:
 
 def _next_event(as_of: datetime) -> CalendarEvent | None:
     return select_next_event(load_event_calendar().events, as_of)
+
+
+@dataclass(frozen=True, kw_only=True)
+class _ForecastContext:
+    target: CalendarEvent
+    strategy: ForecastStrategy
+    histories: dict[int, list[AssetValueRow]]
+
+
+def _group_history(rows: list[AssetValueRow]) -> dict[int, list[AssetValueRow]]:
+    grouped: dict[int, list[AssetValueRow]] = defaultdict(list)
+    for row in rows:
+        grouped[row.asset_id].append(row)
+    return grouped
+
+
+def _input_ids(
+    current_source_id: int,
+    histories: dict[int, list[AssetValueRow]],
+    target_round: int,
+) -> tuple[int, ...]:
+    rows = (row for history in histories.values() for row in _latest_per_round(history))
+    ids = {row.source.id for row in rows if row.round_number <= target_round}
+    ids.add(current_source_id)
+    return tuple(sorted(ids))
 
 
 def _latest_per_round(rows: list[AssetValueRow]) -> list[AssetValueRow]:

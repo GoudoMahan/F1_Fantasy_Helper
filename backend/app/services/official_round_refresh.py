@@ -4,6 +4,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from app.persistence.forecast_review_repositories import ForecastReviewRepository
 from app.seed.import_2026 import BackfillEvent, CalendarEvent, load_event_calendar, load_manifest
 from app.services.ingestion import IngestionResult, IngestionService, IngestionStatus
 from app.services.official_results import OfficialResultsIngestionService
@@ -63,6 +64,7 @@ class OfficialRoundRefreshService:
                 self._session, self._adapters.results
             ).refresh(event)
             score_count = ScoreBreakdownService(self._session).rebuild(2026, round_number)
+            ForecastReviewRepository(self._session).review_completed(self._clock())
         except Exception as error:
             return _result(event, fantasy, _RefreshDetails(errors=(str(error),)))
         return _result(

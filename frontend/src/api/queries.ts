@@ -8,8 +8,10 @@ import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 import { request } from "./client";
 import type {
+  BacktestReport,
   CreatePersonalTeam,
   ForecastCollection,
+  ForecastGeneration,
   ForecastStrategy,
   OptimizeRequest,
   PersonalAdvice,
@@ -67,6 +69,32 @@ export function useForecast(strategy: ForecastStrategy) {
   });
 }
 
+export function useBacktest(
+  strategy: ForecastStrategy,
+): UseQueryResult<BacktestReport, Error> {
+  return useQuery({
+    queryKey: ["forecast-backtest", season, strategy],
+    queryFn: () =>
+      request<BacktestReport>(`/api/forecasts/backtest?strategy=${strategy}`),
+  });
+}
+
+export function useGenerateForecast(): UseMutationResult<
+  ForecastGeneration,
+  Error,
+  ForecastStrategy
+> {
+  return useMutation({
+    mutationKey: ["forecast-generate", season],
+    mutationFn: (strategy: ForecastStrategy) =>
+      request<ForecastGeneration>(
+        `/api/forecasts/next/generate?strategy=${strategy}`,
+        { method: "POST" },
+      ),
+    scope: { id: "forecast-generation" },
+  });
+}
+
 export function useOptimizeLineup() {
   return useMutation({
     mutationFn: (input: OptimizeRequest) =>
@@ -103,6 +131,19 @@ export function useDeletePersonalTeam() {
   return useMutation({
     mutationFn: (teamId: number) =>
       request<void>(`/api/personal-teams/${teamId}`, { method: "DELETE" }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["personal-teams"] }),
+  });
+}
+
+export function useUpdatePersonalTeam() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ teamId, team }: { teamId: number; team: CreatePersonalTeam }) =>
+      request<PersonalTeam>(`/api/personal-teams/${teamId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(team),
+      }),
     onSuccess: () => client.invalidateQueries({ queryKey: ["personal-teams"] }),
   });
 }

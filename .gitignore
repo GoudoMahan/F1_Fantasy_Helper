@@ -13,6 +13,10 @@ credentials.json
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+.playwright-mcp/
 *.tsbuildinfo
 backend/htmlcov/
 
