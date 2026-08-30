@@ -4,8 +4,9 @@
 
 ## 当前进度
 
-- 已实现总览、资产列表、单项趋势、横向对比、下一站预测、个人阵容和规则页面。
-- 已保存 2026 Round 1–11 的 22 位车手与 11 支车队官方 Fantasy 快照；Round 1–10 为已完赛积分，Round 11 为匈牙利站赛前价格。
+- 已实现总览、资产列表、单项趋势、横向对比、数据中心、下一站预测、个人阵容和规则页面。
+- 已保存 2026 Round 1–13 的 22 位车手与 11 支车队官方 Fantasy 快照；Round 1–12 为最终积分，Round 13 为意大利站赛前价格。
+- 已保存 Round 1–12 的官方排位、Sprint、发车位和正赛结果，并将可计算分项与官方 Fantasy 轮次总分对账。
 - 已提供逐站积分/价格变化、近三站均值与波动、每百万积分效率等指标。
 - 已实现带固定随机种子的区间预测，以及稳健、均衡、激进三种合法阵容推荐。
 - 最多可保存三套本地阵容，并按免费转会、额外转会扣分和不确定性缓冲给出转会建议。
@@ -24,7 +25,8 @@ Set-Location ..
 
 Set-Location backend
 ..\.venv\Scripts\python.exe -m alembic upgrade head
-..\.venv\Scripts\python.exe -m app.seed.import_2026 --through-round 11
+..\.venv\Scripts\python.exe -m app.seed.import_2026
+..\.venv\Scripts\python.exe -m app.seed.import_results_2026 --through-round 12
 Set-Location ..
 ```
 
@@ -44,14 +46,17 @@ Set-Location ..
 
 抓取失败时不修改现有数据；格式错误或记录不完整时只保存原始内容供排查，不会写入资产快照。相同完整数据重复刷新时会复用已有快照。
 
+数据中心会显示 23 站的 Fantasy 快照、比赛结果和评分拆解覆盖情况。页面中的更新按钮只会出现在已加入官方来源白名单的轮次；更新失败不会覆盖已有成功数据。
+
 若要重新校验或回填官方历史，在 `backend` 目录运行：
 
 ```powershell
 ..\.venv\Scripts\python.exe -m app.seed.import_2026 --validate
-..\.venv\Scripts\python.exe -m app.seed.import_2026 --through-round 11
+..\.venv\Scripts\python.exe -m app.seed.import_2026
+..\.venv\Scripts\python.exe -m app.seed.import_results_2026 --through-round 12
 ```
 
-轮次、日期和来源清单集中在 `backend/app/seed/2026_backfill_manifest.json`。赛季推进时只需更新清单并执行回填，不必改动页面或数据库结构。
+Fantasy 来源白名单集中在 `backend/app/seed/2026_backfill_manifest.json`，完整赛历集中在 `backend/app/seed/2026_events.json`。赛季推进时先核验并更新来源清单，再从数据中心刷新对应轮次。
 
 ## 预测与阵容建议
 

@@ -31,7 +31,9 @@ class _FeedAsset(BaseModel):
     FUllName: str = Field(min_length=1)
     TeamName: str
     OverallPpints: str
+    GamedayPoints: str
     SelectedPercentage: str
+    IsActive: str
 
 
 class _FeedData(BaseModel):
@@ -64,7 +66,7 @@ class FantasyPublicAdapter:
 
     def parse(self, raw: RawSnapshot) -> NormalizedBatch:
         feed = _Feed.model_validate(json.loads(raw.text), strict=True)
-        assets = tuple(_normalize_asset(item) for item in feed.Data.Value)
+        assets = tuple(_normalize_asset(item) for item in feed.Data.Value if item.IsActive == "1")
         context = raw.metadata.context
         return NormalizedBatch(
             season=context.season,
@@ -76,6 +78,7 @@ class FantasyPublicAdapter:
             confidence=DataConfidence.VERIFIED_PUBLIC,
             raw_content=raw.text,
             assets=assets,
+            snapshot_phase=context.snapshot_phase,
         )
 
     def validate(self, batch: NormalizedBatch) -> ValidationReport:
@@ -93,6 +96,7 @@ def _normalize_asset(item: _FeedAsset) -> NormalizedAssetSnapshot:
         season_points=int(Decimal(item.OverallPpints)),
         selection_percent=Decimal(item.SelectedPercentage),
         round_change_tenths=_tenths(item.Value) - _tenths(item.OldPlayerValue),
+        round_points=int(Decimal(item.GamedayPoints)),
     )
 
 

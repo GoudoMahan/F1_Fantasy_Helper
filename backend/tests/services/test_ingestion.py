@@ -79,6 +79,7 @@ def test_incomplete_payload_records_raw_without_normalized_assets(session: Sessi
     assert result.status is IngestionStatus.REJECTED
     assert result.errors == ("unexpected asset counts",)
     assert snapshot is not None and snapshot.parse_status == "rejected"
+    assert snapshot.snapshot_phase == "unknown"
     assert session.scalar(select(func.count(AssetSnapshot.id))) == 0
 
 

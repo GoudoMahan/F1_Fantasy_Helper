@@ -1,5 +1,7 @@
 export type AssetKind = "driver" | "constructor";
 export type MetricStatus = "available" | "insufficient_history" | "no_data";
+export type EventLifecycle = "completed" | "current" | "upcoming";
+export type SnapshotPhase = "unknown" | "pre_event" | "provisional" | "final";
 
 export interface SourceStatus {
   url: string;
@@ -77,4 +79,40 @@ export interface RuleSet {
   race: Record<string, unknown>;
   constructor: Record<string, unknown>;
   chips: string[];
+}
+
+export interface NextEventStatus {
+  roundNumber: number;
+  eventName: string;
+  raceDate: string;
+}
+
+export interface EventCoverage {
+  roundNumber: number;
+  eventName: string;
+  startDate: string;
+  raceDate: string;
+  lifecycle: EventLifecycle;
+  canRefresh: boolean;
+  fantasyPhase: SnapshotPhase | null;
+  fantasyFetchedAt: string | null;
+  hasRaceResult: boolean;
+  hasScoreBreakdown: boolean;
+}
+
+export interface DataCoverageStatus {
+  season: number;
+  checkedAt: string;
+  nextEvent: NextEventStatus | null;
+  events: EventCoverage[];
+}
+
+export interface OfficialRoundRefreshResult {
+  roundNumber: number;
+  eventName: string;
+  fantasyStatus: "imported" | "reused" | "rejected" | "fetch_failed";
+  fantasySnapshotId: number | null;
+  resultSessionCount: number;
+  scoreRowCount: number;
+  errors: string[];
 }

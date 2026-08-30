@@ -1,16 +1,30 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from datetime import datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import Path as PathParam
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.api.ingestion_schemas import (
+    DataCoverageStatusSchema,
+    OfficialRoundRefreshSchema,
+    data_status_schema,
+    official_refresh_schema,
+)
+from app.services.data_status import DataStatusService
 from app.services.ingestion import IngestionResult, IngestionService, IngestionStatus
+from app.services.official_round_refresh import (
+    OfficialRefreshAdapters,
+    OfficialRoundRefreshService,
+)
 from app.sources.base import SourceAdapter, SourceContext
 from app.sources.fantasy_public import FantasyPublicAdapter
 from app.sources.manual_json import ManualJsonAdapter
+from app.sources.official_results import OfficialResultsAdapter
 
 
 class SourceKind(StrEnum):
@@ -46,6 +60,7 @@ class RefreshResponse(BaseModel):
 def build_ingestion_router(
     session_factory: sessionmaker[Session],
     import_root: Path,
+    clock: Callable[[], datetime],
 ) -> APIRouter:
     router = APIRouter(prefix="/api/ingestion", tags=["ingestion"])
 
@@ -70,6 +85,35 @@ def build_ingestion_router(
         )
         result = IngestionService(session).refresh(adapter, context)
         return _to_response(result)
+
+    @router.get(
+        "/status",
+        response_model=DataCoverageStatusSchema,
+        status_code=status.HTTP_200_OK,
+    )
+    def data_status(
+        session: Annotated[Session, Depends(get_session)],
+    ) -> DataCoverageStatusSchema:
+        return data_status_schema(DataStatusService(session, clock).status())
+
+    @router.post(
+        "/official/{round_number}",
+        response_model=OfficialRoundRefreshSchema,
+        status_code=status.HTTP_200_OK,
+    )
+    def refresh_official_round(
+        round_number: Annotated[int, PathParam(ge=1, le=23)],
+        session: Annotated[Session, Depends(get_session)],
+    ) -> OfficialRoundRefreshSchema:
+        adapters = OfficialRefreshAdapters(
+            fantasy=FantasyPublicAdapter(),
+            results=OfficialResultsAdapter(),
+        )
+        try:
+            result = OfficialRoundRefreshService(session, clock, adapters).refresh(round_number)
+        except ValueError as error:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(error)) from error
+        return official_refresh_schema(result)
 
     return router
 

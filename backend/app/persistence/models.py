@@ -62,6 +62,12 @@ class AssetRecord(Base):
 class SourceSnapshot(Base):
     __tablename__ = "source_snapshots"
     __table_args__ = (
+        UniqueConstraint(
+            "event_id",
+            "snapshot_phase",
+            "content_hash",
+            name="uq_source_snapshots_event_phase_hash",
+        ),
         Index("ix_source_snapshots_season_id", "season_id"),
         Index("ix_source_snapshots_event_id", "event_id"),
     )
@@ -76,7 +82,8 @@ class SourceSnapshot(Base):
     source_url: Mapped[str] = mapped_column(String(500), nullable=False)
     fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     timestamp_precision: Mapped[str] = mapped_column(String(20), nullable=False)
-    content_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    content_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    snapshot_phase: Mapped[str] = mapped_column(String(20), nullable=False)
     raw_content: Mapped[str] = mapped_column(Text, nullable=False)
     parse_status: Mapped[str] = mapped_column(String(30), nullable=False)
     confidence: Mapped[str] = mapped_column(String(30), nullable=False)
@@ -109,6 +116,7 @@ class AssetSnapshot(Base):
     season_points: Mapped[int] = mapped_column(Integer, nullable=False)
     selection_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
     round_change_tenths: Mapped[int] = mapped_column(Integer, nullable=False)
+    round_points: Mapped[int | None] = mapped_column(Integer)
     asset: Mapped[AssetRecord] = relationship(lazy="raise")
 
 
@@ -118,6 +126,7 @@ class SessionResult(Base):
         UniqueConstraint("event_id", "asset_id", "session_type"),
         Index("ix_session_results_event_id", "event_id"),
         Index("ix_session_results_asset_id", "asset_id"),
+        Index("ix_session_results_result_source_snapshot_id", "result_source_snapshot_id"),
     )
 
     id: Mapped[int] = mapped_column(PRIMARY_KEY, primary_key=True, autoincrement=True)
@@ -126,6 +135,9 @@ class SessionResult(Base):
     )
     asset_id: Mapped[int] = mapped_column(
         ForeignKey("assets.id", ondelete="RESTRICT"), nullable=False
+    )
+    result_source_snapshot_id: Mapped[int | None] = mapped_column(
+        ForeignKey("result_source_snapshots.id", ondelete="RESTRICT")
     )
     session_type: Mapped[str] = mapped_column(String(20), nullable=False)
     grid_position: Mapped[int | None] = mapped_column(Integer)
@@ -174,3 +186,4 @@ class DerivedMetric(Base):
 
 
 from app.persistence import personal_team_models as _personal_team_models  # noqa: E402, F401
+from app.persistence import result_models as _result_models  # noqa: E402, F401

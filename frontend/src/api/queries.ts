@@ -1,4 +1,10 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 import { request } from "./client";
 import type {
@@ -11,7 +17,15 @@ import type {
   PersonalTeamCollection,
   RecommendationSet,
 } from "./intelligenceTypes";
-import type { AssetCollection, AssetDetail, AssetKind, RuleSet, SeasonStatus } from "./types";
+import type {
+  AssetCollection,
+  AssetDetail,
+  AssetKind,
+  DataCoverageStatus,
+  OfficialRoundRefreshResult,
+  RuleSet,
+  SeasonStatus,
+} from "./types";
 
 const season = 2026;
 
@@ -98,5 +112,29 @@ export function usePersonalAdvice(teamId: number | null) {
     queryKey: ["personal-team-advice", teamId],
     queryFn: () => request<PersonalAdvice>(`/api/personal-teams/${teamId}/advice`),
     enabled: teamId !== null,
+  });
+}
+
+export function useDataStatus(): UseQueryResult<DataCoverageStatus, Error> {
+  return useQuery({
+    queryKey: ["ingestion", "status"],
+    queryFn: () => request<DataCoverageStatus>("/api/ingestion/status"),
+  });
+}
+
+export function useRefreshOfficialRound(): UseMutationResult<
+  OfficialRoundRefreshResult,
+  Error,
+  number
+> {
+  const client = useQueryClient();
+  return useMutation({
+    mutationKey: ["ingestion", "official-refresh"],
+    mutationFn: (roundNumber: number) =>
+      request<OfficialRoundRefreshResult>(`/api/ingestion/official/${roundNumber}`, {
+        method: "POST",
+      }),
+    onSettled: () => client.invalidateQueries({ queryKey: ["ingestion", "status"] }),
+    scope: { id: "official-round-refresh" },
   });
 }

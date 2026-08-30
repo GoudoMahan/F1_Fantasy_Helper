@@ -1,7 +1,7 @@
 import json
 from datetime import UTC, datetime
 
-from app.domain.assets import AssetKind
+from app.domain.assets import AssetKind, SnapshotPhase
 from app.sources.base import RawSnapshot, RawSnapshotMetadata, SourceContext
 from app.sources.fantasy_public import FantasyPublicAdapter
 
@@ -18,7 +18,9 @@ def _player(
         "FUllName": name,
         "TeamName": "Test Team",
         "OverallPpints": "0.00",
+        "GamedayPoints": "0.00",
         "SelectedPercentage": "1",
+        "IsActive": "1",
     }
     player.update(overrides or {})
     return player
@@ -33,6 +35,7 @@ def _complete_feed() -> str:
                 "Value": 25.6,
                 "OldPlayerValue": 25.3,
                 "OverallPpints": "401.00",
+                "GamedayPoints": "28.00",
                 "SelectedPercentage": "37",
                 "TeamName": "Mercedes",
             },
@@ -52,7 +55,12 @@ def _complete_feed() -> str:
 
 def test_parses_complete_official_asset_feed() -> None:
     # Arrange
-    context = SourceContext(season=2026, round_number=11, event_name="Hungarian Grand Prix")
+    context = SourceContext(
+        season=2026,
+        round_number=11,
+        event_name="Hungarian Grand Prix",
+        snapshot_phase=SnapshotPhase.FINAL,
+    )
     raw = RawSnapshot.from_text(
         _complete_feed(),
         RawSnapshotMetadata(
@@ -76,7 +84,9 @@ def test_parses_complete_official_asset_feed() -> None:
     assert kimi.price_tenths == 256
     assert kimi.round_change_tenths == 3
     assert kimi.season_points == 401
+    assert kimi.round_points == 28
     assert kimi.selection_percent == 37
+    assert batch.snapshot_phase is SnapshotPhase.FINAL
 
 
 def test_duplicate_asset_name_fails_validation() -> None:
@@ -98,3 +108,26 @@ def test_duplicate_asset_name_fails_validation() -> None:
     # Assert
     assert not report.is_complete
     assert "duplicate asset names" in report.errors
+
+
+def test_inactive_historical_assets_are_excluded_from_current_snapshot() -> None:
+    # Arrange
+    payload = json.loads(_complete_feed())
+    inactive = _player("Kimi Antonelli", 1, {"IsActive": "0"})
+    payload["Data"]["Value"].append(inactive)
+    raw = RawSnapshot.from_text(
+        json.dumps(payload),
+        RawSnapshotMetadata(
+            source_url="fixture://inactive",
+            fetched_at=datetime(2026, 8, 30, tzinfo=UTC),
+            context=SourceContext(season=2026, round_number=13, event_name="Italy"),
+        ),
+    )
+
+    # Act
+    batch = FantasyPublicAdapter().parse(raw)
+    report = FantasyPublicAdapter().validate(batch)
+
+    # Assert
+    assert report.is_complete
+    assert len(batch.assets) == 33

@@ -34,7 +34,9 @@ def create_app(
     clock: Callable[[], datetime] | None = None,
 ) -> FastAPI:
     application = FastAPI(title=settings.app_name)
-    application.include_router(build_ingestion_router(session_factory, import_root))
+    application.include_router(
+        build_ingestion_router(session_factory, import_root, clock or _utc_now)
+    )
     application.include_router(build_assets_router(session_factory, clock or _utc_now))
     application.include_router(build_meta_router(session_factory, clock or _utc_now))
     application.include_router(build_events_router(session_factory, clock or _utc_now))

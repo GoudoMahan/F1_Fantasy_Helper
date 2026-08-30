@@ -11,7 +11,15 @@ class RejectedSnapshotRepository:
 
     def save(self, rejected: RejectedSourceSnapshot) -> SnapshotSummary:
         existing = self._session.scalar(
-            select(SourceSnapshot).where(SourceSnapshot.content_hash == rejected.content_hash)
+            select(SourceSnapshot)
+            .join(Event)
+            .join(Season)
+            .where(
+                Season.year == rejected.season,
+                Event.round_number == rejected.round_number,
+                SourceSnapshot.snapshot_phase == rejected.snapshot_phase,
+                SourceSnapshot.content_hash == rejected.content_hash,
+            )
         )
         if existing is not None:
             return SnapshotSummary(snapshot_id=existing.id, record_count=0, reused=True)
@@ -36,6 +44,7 @@ class RejectedSnapshotRepository:
             raw_content=rejected.raw_content,
             parse_status="rejected",
             confidence=rejected.confidence.value,
+            snapshot_phase=rejected.snapshot_phase.value,
         )
         self._session.add(source)
         self._session.flush()

@@ -8,6 +8,8 @@
 .sidebar nav { display: grid; gap: 8px; }
 .sidebar nav a { display: flex; gap: 14px; align-items: center; padding: 12px 10px; color: var(--muted); border-left: 2px solid transparent; text-decoration: none; }
 .sidebar nav a span { color: #50627b; font: .67rem var(--mono); }
+.sidebar nav a .nav-label { color: inherit; font: inherit; }
+.nav-label--compact { display: none; }
 .sidebar nav a:hover, .sidebar nav a.active { color: var(--text); background: rgb(74 125 255 / 7%); border-color: var(--blue); }
 .sidebar__foot { margin-top: auto; color: var(--muted); font: .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); }
@@ -28,4 +30,9 @@
   .page { width: min(100% - 30px, 680px); padding-top: 28px; }
   .page-header--split { display: block; }
   .page-header--split .freshness { margin-top: 22px; }
+}
+
+@media (max-width: 520px) {
+  .sidebar nav a .nav-index, .sidebar nav a .nav-label:not(.nav-label--compact) { display: none; }
+  .sidebar nav a .nav-label--compact { display: block; font-size: .68rem; }
 }

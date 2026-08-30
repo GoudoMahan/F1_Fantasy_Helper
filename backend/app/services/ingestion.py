@@ -65,6 +65,7 @@ class IngestionService:
             timestamp_precision="instant",
             confidence=adapter.confidence,
             raw_content=raw.text,
+            snapshot_phase=context.snapshot_phase,
         )
         summary = self._rejected.save(rejected)
         return IngestionResult(

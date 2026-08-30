@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 
 const navigation = [
-  ["/", "总览"],
-  ["/assets", "车手与车队"],
-  ["/compare", "对比"],
-  ["/forecast", "预测"],
-  ["/my-teams", "我的阵容"],
-  ["/rules", "规则"],
+  ["/", "总览", "总览"],
+  ["/assets", "车手与车队", "资产"],
+  ["/compare", "对比", "对比"],
+  ["/data", "数据中心", "数据"],
+  ["/forecast", "预测", "预测"],
+  ["/my-teams", "我的阵容", "阵容"],
+  ["/rules", "规则", "规则"],
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -22,10 +23,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </NavLink>
         <nav aria-label="主导航">
-          {navigation.map(([path, label], index) => (
+          {navigation.map(([path, label, compactLabel], index) => (
             <NavLink key={path} to={path} end={path === "/"}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {label}
+              <span className="nav-index">{String(index + 1).padStart(2, "0")}</span>
+              <span className="nav-label">{label}</span>
+              <span className="nav-label nav-label--compact">{compactLabel}</span>
             </NavLink>
           ))}
         </nav>

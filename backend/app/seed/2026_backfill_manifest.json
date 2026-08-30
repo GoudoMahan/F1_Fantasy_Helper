@@ -13,6 +13,8 @@
     {"round_number":8,"event_name":"Austrian Grand Prix","race_date":"2026-06-28","status":"completed","source_url":"https://fantasy.formula1.com/feeds/drivers/8_en.json","confidence":"verified_public"},
     {"round_number":9,"event_name":"British Grand Prix","race_date":"2026-07-05","status":"completed","source_url":"https://fantasy.formula1.com/feeds/drivers/9_en.json","confidence":"verified_public"},
     {"round_number":10,"event_name":"Belgian Grand Prix","race_date":"2026-07-19","status":"completed","source_url":"https://fantasy.formula1.com/feeds/drivers/10_en.json","confidence":"verified_public"},
-    {"round_number":11,"event_name":"Hungarian Grand Prix","race_date":"2026-07-26","status":"upcoming","source_url":"https://fantasy.formula1.com/feeds/drivers/11_en.json","confidence":"verified_public"}
+    {"round_number":11,"event_name":"Hungarian Grand Prix","race_date":"2026-07-26","status":"completed","source_url":"https://fantasy.formula1.com/feeds/drivers/11_en.json","confidence":"verified_public"},
+    {"round_number":12,"event_name":"Dutch Grand Prix","race_date":"2026-08-23","status":"completed","source_url":"https://fantasy.formula1.com/feeds/drivers/12_en.json","confidence":"verified_public"},
+    {"round_number":13,"event_name":"Italian Grand Prix","race_date":"2026-09-06","status":"upcoming","source_url":"https://fantasy.formula1.com/feeds/drivers/13_en.json","confidence":"verified_public","snapshot_phase":"pre_event"}
   ]
 }

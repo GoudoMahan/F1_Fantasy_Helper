@@ -1,8 +1,15 @@
+from datetime import UTC, datetime
 from pathlib import Path
 
-from app.seed.import_2026 import build_contexts, load_manifest
+from app.seed.import_2026 import (
+    build_contexts,
+    load_event_calendar,
+    load_manifest,
+    select_next_event,
+)
 
 MANIFEST_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_backfill_manifest.json"
+EVENTS_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_events.json"
 
 
 def test_manifest_covers_every_available_official_fantasy_round() -> None:
@@ -10,11 +17,38 @@ def test_manifest_covers_every_available_official_fantasy_round() -> None:
     manifest = load_manifest(MANIFEST_PATH)
 
     # Assert
-    assert [event.round_number for event in manifest.events] == list(range(1, 12))
+    assert [event.round_number for event in manifest.events] == list(range(1, 14))
     assert all(event.source_url.host == "fantasy.formula1.com" for event in manifest.events)
     assert all(event.confidence == "verified_public" for event in manifest.events)
-    assert [event.status for event in manifest.events[:10]] == ["completed"] * 10
-    assert manifest.events[-1].status == "upcoming"
+    assert manifest.events[-1].event_name == "Italian Grand Prix"
+    assert manifest.events[-1].snapshot_phase == "pre_event"
+
+
+def test_next_event_is_derived_from_race_date_instead_of_stored_status() -> None:
+    # Arrange
+    calendar = load_event_calendar(EVENTS_PATH)
+
+    # Act
+    event = select_next_event(
+        calendar.events,
+        datetime(2026, 8, 30, 12, tzinfo=UTC),
+    )
+
+    # Assert
+    assert event is not None
+    assert event.round_number == 13
+    assert event.event_name == "Italian Grand Prix"
+
+
+def test_event_calendar_covers_official_2026_races() -> None:
+    # Arrange and Act
+    calendar = load_event_calendar(EVENTS_PATH)
+
+    # Assert
+    assert [event.round_number for event in calendar.events] == list(range(1, 24))
+    assert calendar.events[11].event_name == "Dutch Grand Prix"
+    assert calendar.events[15].event_name == "Bahrain Grand Prix"
+    assert calendar.events[-1].event_name == "Abu Dhabi Grand Prix"
 
 
 def test_contexts_keep_official_event_names_and_round_numbers() -> None:

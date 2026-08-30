@@ -44,7 +44,26 @@ def test_next_forecast_returns_explainable_hungarian_predictions() -> None:
     assert round(total, 6) == 1
 
 
-def _history_factory() -> sessionmaker[Session]:
+def test_next_forecast_tracks_current_official_calendar() -> None:
+    # Arrange
+    client = TestClient(
+        create_app(
+            session_factory=_history_factory(through_round=12),
+            clock=lambda: datetime(2026, 8, 30, 12, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    response = client.get("/api/forecasts/next?strategy=balanced")
+
+    # Assert
+    body = response.json()
+    assert response.status_code == 200
+    assert body["targetRound"] == 13
+    assert body["eventName"] == "Italian Grand Prix"
+
+
+def _history_factory(through_round: int = 11) -> sessionmaker[Session]:
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -55,7 +74,7 @@ def _history_factory() -> sessionmaker[Session]:
     seed = parse_seed(SEED_PATH)
     with factory() as session:
         repository = SnapshotRepository(session)
-        for round_number in range(1, 12):
+        for round_number in range(1, through_round + 1):
             assets = tuple(
                 replace(asset, season_points=int(asset.season_points * min(round_number, 10) / 10))
                 for asset in seed.assets

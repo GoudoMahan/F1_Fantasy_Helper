@@ -10,6 +10,7 @@ from app.domain.assets import (
     DataConfidence,
     NormalizedAssetSnapshot,
     NormalizedBatch,
+    SnapshotPhase,
     SnapshotSummary,
 )
 from app.persistence.repositories import SnapshotRepository
@@ -25,6 +26,7 @@ class SeedAsset(BaseModel):
     season_points: int
     selection_percent: Decimal = Field(ge=0, le=100)
     round_change_tenths: int
+    round_points: int | None = None
 
 
 class SeedFile(BaseModel):
@@ -37,6 +39,7 @@ class SeedFile(BaseModel):
     fetched_at: datetime
     timestamp_precision: str
     confidence: DataConfidence
+    snapshot_phase: SnapshotPhase = SnapshotPhase.PRE_EVENT
     expected_driver_count: int = Field(gt=0)
     expected_constructor_count: int = Field(gt=0)
     minimum_price_tenths: int = Field(gt=0)
@@ -62,6 +65,7 @@ def parse_seed_text(raw_content: str) -> NormalizedBatch:
         confidence=seed.confidence,
         raw_content=raw_content,
         assets=assets,
+        snapshot_phase=seed.snapshot_phase,
         expected_driver_count=seed.expected_driver_count,
         expected_constructor_count=seed.expected_constructor_count,
         minimum_price_tenths=seed.minimum_price_tenths,

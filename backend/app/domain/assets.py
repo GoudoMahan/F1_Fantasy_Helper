@@ -16,6 +16,13 @@ class DataConfidence(StrEnum):
     ESTIMATED = "estimated"
 
 
+class SnapshotPhase(StrEnum):
+    UNKNOWN = "unknown"
+    PRE_EVENT = "pre_event"
+    PROVISIONAL = "provisional"
+    FINAL = "final"
+
+
 @dataclass(frozen=True, kw_only=True)
 class NormalizedAssetSnapshot:
     name: str
@@ -25,6 +32,7 @@ class NormalizedAssetSnapshot:
     season_points: int
     selection_percent: Decimal
     round_change_tenths: int
+    round_points: int | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -38,6 +46,7 @@ class NormalizedBatch:
     confidence: DataConfidence
     raw_content: str
     assets: tuple[NormalizedAssetSnapshot, ...]
+    snapshot_phase: SnapshotPhase = SnapshotPhase.UNKNOWN
     expected_driver_count: int = 22
     expected_constructor_count: int = 11
     minimum_price_tenths: int = 30
@@ -74,6 +83,7 @@ class RejectedSourceSnapshot:
     timestamp_precision: str
     confidence: DataConfidence
     raw_content: str
+    snapshot_phase: SnapshotPhase = SnapshotPhase.UNKNOWN
 
     @property
     def content_hash(self) -> str:

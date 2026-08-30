@@ -3,7 +3,7 @@ from datetime import datetime
 from hashlib import sha256
 from typing import Protocol
 
-from app.domain.assets import AssetKind, DataConfidence, NormalizedBatch
+from app.domain.assets import AssetKind, DataConfidence, NormalizedBatch, SnapshotPhase
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -11,6 +11,7 @@ class SourceContext:
     season: int
     round_number: int
     event_name: str
+    snapshot_phase: SnapshotPhase = SnapshotPhase.UNKNOWN
 
 
 @dataclass(frozen=True, kw_only=True)

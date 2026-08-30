@@ -11,6 +11,7 @@ EXPECTED_TABLES = {
     "events",
     "assets",
     "source_snapshots",
+    "result_source_snapshots",
     "asset_snapshots",
     "session_results",
     "score_breakdowns",

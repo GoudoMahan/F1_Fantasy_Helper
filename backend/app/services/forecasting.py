@@ -14,7 +14,7 @@ from app.forecasting.models import (
 )
 from app.forecasting.pricing import predict_price_direction
 from app.persistence.asset_queries import AssetQueryRepository, AssetValueRow
-from app.seed.import_2026 import BackfillEvent, load_manifest
+from app.seed.import_2026 import CalendarEvent, load_event_calendar, select_next_event
 from app.services.assets import SourceStatus, build_source_status
 
 MODEL_VERSION = "baseline-2026.1"
@@ -46,7 +46,7 @@ class ForecastQueryService:
         self._clock = clock
 
     def next_forecast(self, strategy: ForecastStrategy) -> ForecastCollection | None:
-        target = _next_event()
+        target = _next_event(self._clock())
         source = self._repository.latest_source(2026)
         if target is None or source is None:
             return None
@@ -73,7 +73,7 @@ class ForecastQueryService:
     def _forecast_row(
         self,
         row: AssetValueRow,
-        target: BackfillEvent,
+        target: CalendarEvent,
         strategy: ForecastStrategy,
     ) -> ForecastView:
         history = _latest_per_round(self._repository.history(row.asset_id))
@@ -95,8 +95,8 @@ class ForecastQueryService:
         )
 
 
-def _next_event() -> BackfillEvent | None:
-    return next((event for event in load_manifest().events if event.status == "upcoming"), None)
+def _next_event(as_of: datetime) -> CalendarEvent | None:
+    return select_next_event(load_event_calendar().events, as_of)
 
 
 def _latest_per_round(rows: list[AssetValueRow]) -> list[AssetValueRow]:
