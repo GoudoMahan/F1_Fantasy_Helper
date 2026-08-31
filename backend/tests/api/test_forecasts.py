@@ -2,6 +2,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -9,9 +10,12 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base
 from app.domain.assets import NormalizedBatch, SnapshotPhase
+from app.forecasting.models import ForecastStrategy
 from app.main import create_app
 from app.persistence.repositories import SnapshotRepository
 from app.seed.load_seed import parse_seed
+from app.services import backtesting
+from app.services.backtesting import BacktestQueryService
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
 
@@ -106,6 +110,88 @@ def test_backtest_uses_only_pre_lock_inputs() -> None:
     assert 0 <= body["intervalCoverage"] <= 1
 
 
+def test_backtest_reuses_matching_persisted_summary(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    calls = 0
+    original = backtesting.rolling_backtest
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(backtesting, "rolling_backtest", counted)
+
+    client = TestClient(
+        create_app(
+            session_factory=_history_factory(through_round=12, with_round_points=True),
+            clock=lambda: datetime(2026, 8, 30, 12, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    first = client.get("/api/forecasts/backtest?strategy=balanced")
+    second = client.get("/api/forecasts/backtest?strategy=balanced")
+
+    # Assert
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert calls == 1
+    assert second.json()["generatedAt"] == first.json()["generatedAt"]
+    assert second.json()["throughRound"] == 12
+    assert second.json()["stale"] is False
+    assert len(second.json()["inputFingerprint"]) == 64
+
+
+def test_backtest_cache_hit_does_not_build_complete_cases(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+    clock = _backtest_clock
+    with factory() as session:
+        assert BacktestQueryService(session, clock).run(ForecastStrategy.BALANCED) is not None
+
+    def fail_if_called(_self):
+        raise AssertionError("cache hit must not build cases")
+
+    monkeypatch.setattr(BacktestQueryService, "_cases", fail_if_called)
+
+    # Act
+    with factory() as session:
+        report = BacktestQueryService(session, clock).run(ForecastStrategy.BALANCED)
+
+    # Assert
+    assert report is not None
+    assert report.stale is False
+    assert report.through_round == 12
+
+
+def test_backtest_recalculation_failure_returns_latest_strategy_summary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+    clock = _backtest_clock
+    with factory() as session:
+        assert BacktestQueryService(session, clock).run(ForecastStrategy.BALANCED) is not None
+        SnapshotRepository(session).save_validated(
+            _round_seed(parse_seed(SEED_PATH), 13, with_round_points=True)
+        )
+
+    def fail_to_build(_self):
+        raise RuntimeError("synthetic recalculation failure")
+
+    monkeypatch.setattr(BacktestQueryService, "_cases", fail_to_build)
+
+    # Act
+    with factory() as session:
+        report = BacktestQueryService(session, clock).run(ForecastStrategy.BALANCED)
+
+    # Assert
+    assert report is not None
+    assert report.stale is True
+    assert report.through_round == 12
+
+
 def _history_factory(
     through_round: int = 11,
     with_round_points: bool = False,
@@ -123,6 +209,10 @@ def _history_factory(
         for round_number in range(1, through_round + 1):
             repository.save_validated(_round_seed(seed, round_number, with_round_points))
     return factory
+
+
+def _backtest_clock() -> datetime:
+    return datetime(2026, 8, 30, 12, tzinfo=UTC)
 
 
 def _round_seed(

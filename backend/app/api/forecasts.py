@@ -29,7 +29,7 @@ def build_forecasts_router(
     dependency = _session_dependency(session_factory)
     _add_next_route(router, dependency, clock)
     _add_generate_route(router, dependency, clock)
-    _add_backtest_route(router, dependency)
+    _add_backtest_route(router, dependency, clock)
     return router
 
 
@@ -84,6 +84,7 @@ def _add_generate_route(
 def _add_backtest_route(
     router: APIRouter,
     dependency: SessionDependency,
+    clock: Callable[[], datetime],
 ) -> None:
     @router.get(
         "/backtest",
@@ -94,7 +95,7 @@ def _add_backtest_route(
         session: Annotated[Session, Depends(dependency)],
         strategy: Annotated[ForecastStrategy, Query()] = ForecastStrategy.BALANCED,
     ) -> BacktestSchema:
-        result = BacktestQueryService(session).run(strategy)
+        result = BacktestQueryService(session, clock).run(strategy)
         if result is None:
             raise HTTPException(status_code=404, detail="Backtest data unavailable")
         return backtest_schema(result)

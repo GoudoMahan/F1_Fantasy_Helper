@@ -185,6 +185,8 @@ class DerivedMetric(Base):
     model_version: Mapped[str] = mapped_column(String(30), nullable=False)
 
 
+from app.persistence import backtest_models as _backtest_models  # noqa: E402, F401
 from app.persistence import forecast_models as _forecast_models  # noqa: E402, F401
 from app.persistence import personal_team_models as _personal_team_models  # noqa: E402, F401
 from app.persistence import result_models as _result_models  # noqa: E402, F401
+from app.persistence import season_run_models as _season_run_models  # noqa: E402, F401

@@ -65,6 +65,10 @@ class BacktestSchema(ApiModel):
     interval_coverage: float
     target_rounds: tuple[int, ...]
     latest_bias_direction: str
+    generated_at: datetime
+    through_round: int
+    stale: bool
+    input_fingerprint: str
 
 
 def forecast_collection_schema(value: ForecastCollection) -> ForecastCollectionSchema:
@@ -98,6 +102,10 @@ def backtest_schema(value: BacktestReport) -> BacktestSchema:
         interval_coverage=value.result.interval_coverage,
         target_rounds=value.target_rounds,
         latest_bias_direction=value.latest_bias_direction,
+        generated_at=value.generated_at,
+        through_round=value.through_round,
+        stale=value.stale,
+        input_fingerprint=value.input_fingerprint,
     )
 
 

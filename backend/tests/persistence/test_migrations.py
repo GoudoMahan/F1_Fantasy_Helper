@@ -16,6 +16,10 @@ EXPECTED_TABLES = {
     "session_results",
     "score_breakdowns",
     "derived_metrics",
+    "season_runs",
+    "season_run_steps",
+    "season_leases",
+    "backtest_summaries",
 }
 
 
@@ -53,3 +57,23 @@ def test_every_foreign_key_column_has_an_index(tmp_path: Path) -> None:
         }
         for foreign_key in inspector.get_foreign_keys(table_name):
             assert set(foreign_key["constrained_columns"]) <= indexed_columns
+
+
+def test_season_run_step_schema_tracks_round_retry_and_error_kind(tmp_path: Path) -> None:
+    # Arrange
+    database_url = f"sqlite+pysqlite:///{(tmp_path / 'steps.db').as_posix()}"
+    config = Config(BACKEND_ROOT / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", database_url)
+
+    # Act
+    command.upgrade(config, "head")
+    inspector = inspect(create_engine(database_url))
+    columns = {column["name"] for column in inspector.get_columns("season_run_steps")}
+    unique_constraints = inspector.get_unique_constraints("season_run_steps")
+
+    # Assert
+    assert {"round_number", "retry_count", "next_retry_at", "error_kind"} <= columns
+    assert any(
+        set(constraint["column_names"]) == {"season_run_id", "round_number", "step_name"}
+        for constraint in unique_constraints
+    )
