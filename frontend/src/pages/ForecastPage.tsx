@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import type { ForecastItem, ForecastStrategy } from "../api/intelligenceTypes";
+import { formatUtc } from "../api/formatUtc";
 import { useForecast, useOptimizeLineup } from "../api/queries";
 import { BacktestPanel } from "../components/BacktestPanel";
 import { DataFreshness } from "../components/DataFreshness";
@@ -28,7 +29,7 @@ export function ForecastPage() {
   return (
     <div className="page forecast-page">
       <ForecastHeader forecast={forecast.data} />
-      <ForecastToolbar strategy={strategy} pending={optimize.isPending} onStrategy={setStrategy} onGenerate={generate} />
+      <ForecastToolbar strategy={strategy} pending={optimize.isPending} locked={forecast.data.isLocked} onStrategy={setStrategy} onGenerate={generate} />
       <BacktestPanel strategy={strategy} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
@@ -44,9 +45,12 @@ export function ForecastPage() {
 type ForecastData = NonNullable<ReturnType<typeof useForecast>["data"]>;
 
 function ForecastHeader({ forecast }: { forecast: ForecastData }) {
+  const lockStatus = forecast.isLocked
+    ? "阵容已锁定 · 预测仅供复盘"
+    : `阵容锁定 ${formatUtc(forecast.lockAt)} · ${lockLabel(forecast.lockSession)}前可调整`;
   return (
     <header className="page-header page-header--split">
-      <div><p className="kicker">NEXT RACE · ROUND {forecast.targetRound}</p><h1>下一站预测</h1><p><span>{forecast.eventName}</span> · 可解释基准模型</p></div>
+      <div><p className="kicker">NEXT RACE · ROUND {forecast.targetRound}</p><h1>下一站预测</h1><p><span>{forecast.eventName}</span> · 可解释基准模型</p><p>{lockStatus}</p></div>
       <DataFreshness source={forecast.source} />
     </header>
   );
@@ -55,15 +59,16 @@ function ForecastHeader({ forecast }: { forecast: ForecastData }) {
 interface ToolbarProps {
   strategy: ForecastStrategy;
   pending: boolean;
+  locked: boolean;
   onStrategy: (value: ForecastStrategy) => void;
   onGenerate: () => void;
 }
 
-function ForecastToolbar({ strategy, pending, onStrategy, onGenerate }: ToolbarProps) {
+function ForecastToolbar({ strategy, pending, locked, onStrategy, onGenerate }: ToolbarProps) {
   return (
     <section className="forecast-toolbar panel">
       <div><span>策略偏好</span><div className="segmented">{strategies.map(([value, label]) => <button key={value} className={strategy === value ? "active" : ""} onClick={() => onStrategy(value)}>{label}</button>)}</div></div>
-      <button className="primary-button" onClick={onGenerate} disabled={pending}>{pending ? "正在搜索…" : "生成推荐阵容"}</button>
+      <button className="primary-button" onClick={onGenerate} disabled={pending || locked}>{locked ? "阵容已锁定" : pending ? "正在搜索…" : "生成推荐阵容"}</button>
     </section>
   );
 }
@@ -130,4 +135,8 @@ function toggle(values: number[], id: number) {
 
 function remove(values: number[], id: number) {
   return values.filter((value) => value !== id);
+}
+
+function lockLabel(session: "qualifying" | "sprint"): string {
+  return session === "sprint" ? "Sprint" : "排位赛";
 }

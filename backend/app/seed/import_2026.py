@@ -14,6 +14,7 @@ from app.sources.fantasy_public import FantasyPublicAdapter
 
 DEFAULT_MANIFEST = Path(__file__).with_name("2026_backfill_manifest.json")
 DEFAULT_EVENTS = Path(__file__).with_name("2026_events.json")
+FantasyLockSession = Literal["qualifying", "sprint"]
 
 
 class BackfillEvent(BaseModel):
@@ -45,7 +46,7 @@ class CalendarEvent(BaseModel):
     event_name: str = Field(min_length=1, max_length=120)
     start_date: date
     race_date: date
-    lock_session: Literal["qualifying", "sprint"]
+    lock_session: FantasyLockSession
     lock_at: datetime
     timezone: str = Field(min_length=1, max_length=80)
     source_url: HttpUrl

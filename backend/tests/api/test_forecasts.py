@@ -69,6 +69,26 @@ def test_next_forecast_tracks_current_official_calendar() -> None:
     assert response.status_code == 200
     assert body["targetRound"] == 13
     assert body["eventName"] == "Italian Grand Prix"
+    assert body["lockSession"] == "qualifying"
+    assert body["lockAt"] == "2026-09-05T14:00:00Z"
+    assert body["isLocked"] is False
+
+
+def test_next_forecast_marks_event_locked_after_official_deadline() -> None:
+    # Arrange
+    client = TestClient(
+        create_app(
+            session_factory=_history_factory(through_round=12),
+            clock=lambda: datetime(2026, 9, 5, 14, 1, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    response = client.get("/api/forecasts/next?strategy=balanced")
+
+    # Assert
+    assert response.status_code == 200
+    assert response.json()["isLocked"] is True
 
 
 def test_generate_forecast_persists_and_reuses_versioned_run() -> None:

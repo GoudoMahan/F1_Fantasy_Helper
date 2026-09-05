@@ -1,4 +1,4 @@
-import type { AssetKind, SourceStatus } from "./types";
+import type { AssetKind, FantasyLockSession, SourceStatus } from "./types";
 
 export type ForecastStrategy = "stable" | "balanced" | "aggressive";
 
@@ -35,6 +35,9 @@ export interface ForecastItem {
 export interface ForecastCollection {
   targetRound: number;
   eventName: string;
+  lockSession: FantasyLockSession;
+  lockAt: string;
+  isLocked: boolean;
   generatedAt: string;
   modelVersion: string;
   seed: number;

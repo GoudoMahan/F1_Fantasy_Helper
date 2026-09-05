@@ -28,6 +28,9 @@ const forecastAsset = (assetId: number, name: string, kind: "driver" | "construc
 export const forecastFixture = {
   targetRound: 11,
   eventName: "Hungarian Grand Prix",
+  lockSession: "qualifying",
+  lockAt: "2026-07-25T14:00:00Z",
+  isLocked: false,
   generatedAt: "2026-07-20T12:00:00Z",
   modelVersion: "baseline-2026.1",
   seed: 2026,

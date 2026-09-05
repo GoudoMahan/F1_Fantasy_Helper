@@ -42,6 +42,9 @@ class ForecastItemSchema(ApiModel):
 class ForecastCollectionSchema(ApiModel):
     target_round: int
     event_name: str
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
+    is_locked: bool
     generated_at: datetime
     model_version: str
     seed: int
@@ -75,6 +78,9 @@ def forecast_collection_schema(value: ForecastCollection) -> ForecastCollectionS
     return ForecastCollectionSchema(
         target_round=value.target_round,
         event_name=value.event_name,
+        lock_session=value.lock_session,
+        lock_at=value.lock_at,
+        is_locked=value.is_locked,
         generated_at=value.generated_at,
         model_version=value.model_version,
         seed=value.seed,

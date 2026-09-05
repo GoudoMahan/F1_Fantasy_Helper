@@ -15,7 +15,12 @@ from app.forecasting.models import (
 )
 from app.forecasting.pricing import predict_price_direction
 from app.persistence.asset_queries import AssetQueryRepository, AssetValueRow
-from app.seed.import_2026 import CalendarEvent, load_event_calendar, select_next_event
+from app.seed.import_2026 import (
+    CalendarEvent,
+    FantasyLockSession,
+    load_event_calendar,
+    select_next_event,
+)
 from app.services.assets import SourceStatus, build_source_status
 from app.services.next_event import next_unfinished_event
 
@@ -33,6 +38,9 @@ class ForecastView:
 class ForecastCollection:
     target_round: int
     event_name: str
+    lock_session: FantasyLockSession
+    lock_at: datetime
+    is_locked: bool
     generated_at: datetime
     model_version: str
     seed: int
@@ -50,7 +58,8 @@ class ForecastQueryService:
         self._session = session
 
     def next_forecast(self, strategy: ForecastStrategy) -> ForecastCollection | None:
-        target = next_unfinished_event(self._session, self._clock())
+        generated_at = self._clock()
+        target = next_unfinished_event(self._session, generated_at)
         source = self._repository.latest_source(2026)
         if target is None or source is None:
             return None
@@ -69,7 +78,10 @@ class ForecastQueryService:
         return ForecastCollection(
             target_round=target.round_number,
             event_name=target.event_name,
-            generated_at=self._clock(),
+            lock_session=target.lock_session,
+            lock_at=target.lock_at,
+            is_locked=generated_at >= target.lock_at,
+            generated_at=generated_at,
             model_version=MODEL_VERSION,
             seed=MODEL_SEED,
             strategy=strategy,
