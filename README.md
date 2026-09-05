@@ -135,4 +135,4 @@ npm test
 - 所有个人阵容只保存在本机 SQLite 数据库中，最多三套，可随时删除。
 - 不复制 Formula 1 官方图片、车手照片或页面样式。
 
-详细设计与实施计划位于 `docs/superpowers/`，官方来源审计记录位于 `docs/data/2026-sources.md`。
+详细设计与实施计划位于 `docs/superpowers/`，官方来源审计记录位于 `docs/data/2026-sources.md`，当前模型基线与替换门槛位于 `docs/model/2026-baseline.md`。
