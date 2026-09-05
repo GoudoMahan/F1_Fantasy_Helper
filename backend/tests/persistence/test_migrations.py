@@ -34,10 +34,27 @@ def test_initial_migration_upgrades_and_downgrades(tmp_path: Path) -> None:
     upgraded_tables = set(inspect(create_engine(database_url)).get_table_names())
     command.downgrade(config, "base")
     downgraded_tables = set(inspect(create_engine(database_url)).get_table_names())
+    command.upgrade(config, "head")
 
     # Assert
     assert upgraded_tables >= EXPECTED_TABLES
     assert EXPECTED_TABLES.isdisjoint(downgraded_tables)
+
+
+def test_migration_head_matches_models(tmp_path: Path) -> None:
+    from alembic.autogenerate import compare_metadata
+    from alembic.migration import MigrationContext
+
+    from app.db import Base
+    from app.persistence import models  # noqa: F401
+
+    url = f"sqlite+pysqlite:///{(tmp_path / 'compare.db').as_posix()}"
+    config = Config(BACKEND_ROOT / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", url)
+    command.upgrade(config, "head")
+    with create_engine(url).connect() as connection:
+        context = MigrationContext.configure(connection, opts={"compare_server_default": True})
+        assert compare_metadata(context, Base.metadata) == []
 
 
 def test_every_foreign_key_column_has_an_index(tmp_path: Path) -> None:

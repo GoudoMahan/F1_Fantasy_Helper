@@ -62,6 +62,40 @@ Set-Location ..
 
 Fantasy 来源白名单集中在 `backend/app/seed/2026_backfill_manifest.json`，完整赛历集中在 `backend/app/seed/2026_events.json`。赛季推进时先核验并更新来源清单，再从数据中心刷新对应轮次。
 
+## Windows 定时赛季执行
+
+Windows Task Scheduler 可以在当前用户已登录的会话中每两小时执行一次赛季循环；不需要启动常驻的 FastAPI 服务或浏览器。它固定使用项目的 `.venv\Scripts\python.exe`，并在 `backend` 作为工作目录运行：
+
+```powershell
+# 仅预览，不注册系统任务
+.\scripts\install-season-task.ps1 -Season 2026 -WhatIf
+
+# 确认后注册；重复执行会更新同一个任务
+.\scripts\install-season-task.ps1 -Season 2026
+
+# 仅预览移除操作 / 实际移除
+.\scripts\uninstall-season-task.ps1 -Season 2026 -WhatIf
+.\scripts\uninstall-season-task.ps1 -Season 2026
+```
+
+任务名固定为 `F1FantasyHelper-Season-2026`，只接受 `-Season 2026`。安装脚本会先检查绝对项目路径、`backend` 目录和虚拟环境 Python；任务以当前用户的 `InteractiveToken`、`Limited` 权限运行，不保存账号密码，也不请求提权。调度器调用的命令是 `python -m app.jobs.season_cycle --season 2026 --trigger scheduled`，其 PowerShell 包装器默认隐藏窗口。
+
+可用以下命令检查状态、立即触发和查看最近一次结果：
+
+```powershell
+Get-ScheduledTask -TaskName "F1FantasyHelper-Season-2026"
+Start-ScheduledTask -TaskName "F1FantasyHelper-Season-2026"
+Get-ScheduledTaskInfo -TaskName "F1FantasyHelper-Season-2026"
+
+Set-Location backend
+..\.venv\Scripts\python.exe -m app.jobs.season_cycle --season 2026 --dry-run
+..\.venv\Scripts\python.exe -m app.jobs.season_cycle --season 2026 --trigger manual
+```
+
+网页中的 Data Center 会显示每次运行和六个步骤的状态、轮次、重试次数及安全化错误摘要。若任务没有运行，先检查 `LastTaskResult`、项目路径和 `.venv\Scripts\python.exe`；若状态是“等待”，表示官方数据尚未完整发布，下一次两小时调度会继续处理。任务使用交互式登录令牌，因此用户注销期间不会显示 Toast；重新登录后 `StartWhenAvailable` 会补跑错过的计划。
+
+终态业务失败由 CLI 尝试发送一次 Windows Toast（退出码 1）；启动或配置异常由包装器通知（退出码 2），避免同一失败重复通知。等待数据发布、正常完成及已有任务运行均返回 0，不发送失败通知。通知使用原生 WinRT 脚本 `scripts\notify-season-failure.ps1`，不依赖额外模块，消息以 XML 文本节点写入。Toast 只能在该用户登录的交互会话中显示；系统通知设置可能影响横幅显示。
+
 ## 预测与阵容建议
 
 - 预测使用近期状态、赛季基准和策略偏好，输出期望值、中位数、80% 模拟区间、负分/上行概率与解释因子。

@@ -32,6 +32,7 @@ class _ScoringContext:
     team_driver_ids: dict[str, tuple[int, ...]]
     available_session_types: frozenset[str]
 
+
 class ScoreBreakdownService:
     def __init__(self, session: Session) -> None:
         self._session = session
@@ -40,11 +41,7 @@ class ScoreBreakdownService:
         event, source = self._event_source(season, round_number)
         rows = self._asset_rows(source.id)
         context = self._context(event.id, rows, season)
-        records = [
-            record
-            for row in rows
-            for record in _records(event.id, row, context)
-        ]
+        records = [record for row in rows for record in _records(event.id, row, context)]
         try:
             self._replace(event.id, context.rules.version, records)
             self._session.commit()
@@ -110,6 +107,19 @@ class ScoreBreakdownService:
         rules_version: str,
         records: list[ScoreBreakdownRecord],
     ) -> None:
+        existing = self._session.execute(
+            select(
+                ScoreBreakdownRecord.asset_id,
+                ScoreBreakdownRecord.category,
+                ScoreBreakdownRecord.points,
+            ).where(
+                ScoreBreakdownRecord.event_id == event_id,
+                ScoreBreakdownRecord.rules_version == rules_version,
+            )
+        ).all()
+        expected = [(record.asset_id, record.category, record.points) for record in records]
+        if sorted(existing) == sorted(expected):
+            return
         self._session.execute(
             delete(ScoreBreakdownRecord).where(
                 ScoreBreakdownRecord.event_id == event_id,

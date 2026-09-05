@@ -1,6 +1,8 @@
 import type { EventCoverage, SnapshotPhase } from "../api/types";
+import { formatUtc } from "../api/formatUtc";
 import { useDataStatus, useRefreshOfficialRound } from "../api/queries";
 import { LoadState } from "../components/LoadState";
+import { SeasonRunPanel } from "../components/SeasonRunPanel";
 
 const phaseLabels: Record<SnapshotPhase, string> = {
   unknown: "未知",
@@ -21,11 +23,12 @@ export function DataCenterPage() {
   const completed = status.data.events.filter((event) => event.hasScoreBreakdown).length;
   return (
     <div className="page data-center-page">
-      <DataCenterHeader season={status.data.season} nextEvent={status.data.nextEvent} />
+      <DataCenterHeader season={status.data.season} nextEvent={status.data.nextEvent} checkedAt={status.data.checkedAt} />
       <CoverageRail events={status.data.events} />
       <CoverageSummary completed={completed} total={status.data.events.length} />
       <RefreshNotice refresh={refresh} />
       <CoverageTable events={status.data.events} refresh={refresh} />
+      <SeasonRunPanel />
     </div>
   );
 }
@@ -33,7 +36,7 @@ export function DataCenterPage() {
 type RefreshMutation = ReturnType<typeof useRefreshOfficialRound>;
 type NextEvent = NonNullable<ReturnType<typeof useDataStatus>["data"]>["nextEvent"];
 
-function DataCenterHeader({ season, nextEvent }: { season: number; nextEvent: NextEvent }) {
+function DataCenterHeader({ season, nextEvent, checkedAt }: { season: number; nextEvent: NextEvent; checkedAt: string }) {
   return (
     <header className="page-header data-center-header">
       <div>
@@ -44,6 +47,7 @@ function DataCenterHeader({ season, nextEvent }: { season: number; nextEvent: Ne
         <span>下一站</span>
         <strong>{nextEvent?.eventName ?? "赛季已结束"}</strong>
         {nextEvent ? <small>Round {nextEvent.roundNumber} · {nextEvent.raceDate}</small> : null}
+        <small>检查时间 {formatTime(checkedAt)}</small>
       </div>
     </header>
   );
@@ -111,4 +115,8 @@ function coverageClass(event: EventCoverage): string {
   if (event.hasScoreBreakdown) return "coverage-rail__round coverage-rail__round--complete";
   if (event.fantasyPhase) return "coverage-rail__round coverage-rail__round--partial";
   return "coverage-rail__round";
+}
+
+function formatTime(value: string): string {
+  return formatUtc(value);
 }

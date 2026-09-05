@@ -1,16 +1,23 @@
+import logging
 from collections.abc import Callable, Iterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.api.season_run_schemas import SeasonRunPageSchema, SeasonRunRequest, SeasonRunSchema
+from app.api.season_run_schemas import (
+    SUPPORTED_SEASON,
+    SeasonRunPageSchema,
+    SeasonRunRequest,
+    SeasonRunSchema,
+)
 from app.persistence.models import Season
 from app.persistence.season_run_models import SeasonRunRecord
 from app.services.season_cycle import SeasonCycleConflict, SeasonCycleService
 
 CycleFactory = Callable[[Session], SeasonCycleService]
+logger = logging.getLogger(__name__)
 
 
 def build_season_runs_router(
@@ -33,12 +40,21 @@ def build_season_runs_router(
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Season run is active"
             ) from error
+        except Exception as error:
+            logger.exception("Season run creation failed")
+            raise HTTPException(status_code=500, detail="Season run unavailable") from error
 
     @router.get("", response_model=SeasonRunPageSchema, status_code=status.HTTP_200_OK)
-    def list_runs(session: Annotated[Session, Depends(get_session)]) -> SeasonRunPageSchema:
-        records = session.scalars(select(SeasonRunRecord).order_by(SeasonRunRecord.id.desc())).all()
+    def list_runs(
+        session: Annotated[Session, Depends(get_session)],
+        limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    ) -> SeasonRunPageSchema:
+        records = session.scalars(
+            select(SeasonRunRecord).order_by(SeasonRunRecord.id.desc()).limit(limit)
+        ).all()
+        total = session.scalar(select(func.count()).select_from(SeasonRunRecord)) or 0
         return SeasonRunPageSchema(
-            items=tuple(_schema(session, record) for record in records), total=len(records)
+            items=tuple(_schema(session, record) for record in records), total=total
         )
 
     @router.get("/{run_id}", response_model=SeasonRunSchema, status_code=status.HTTP_200_OK)
@@ -49,18 +65,25 @@ def build_season_runs_router(
     def retry_run(
         run_id: int, session: Annotated[Session, Depends(get_session)]
     ) -> SeasonRunSchema:
-        _require_run(session, run_id)
+        run = _require_run(session, run_id)
+        season = session.scalar(select(Season.year).where(Season.id == run.season_id))
+        _require_season(session, season)
         try:
             return _schema(session, cycle_factory(session).retry(run_id))
         except SeasonCycleConflict as error:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Season run is active"
             ) from error
+        except Exception as error:
+            logger.exception("Season run retry failed")
+            raise HTTPException(status_code=500, detail="Season run unavailable") from error
 
     return router
 
 
-def _require_season(session: Session, season: int) -> None:
+def _require_season(session: Session, season: int | None) -> None:
+    if season != SUPPORTED_SEASON:
+        raise HTTPException(status_code=422, detail="Season is unsupported")
     if session.scalar(select(Season.id).where(Season.year == season)) is None:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Season is unavailable"

@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -9,7 +11,10 @@ from app.persistence.repositories import SnapshotRepository
 from app.persistence.result_models import ResultSourceSnapshot
 from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import parse_seed
-from app.services.official_results import OfficialResultsIngestionService
+from app.services.official_results import (
+    IncompleteOfficialResultsError,
+    OfficialResultsIngestionService,
+)
 from app.sources.official_results import (
     OfficialResultsAdapter,
     ResultContext,
@@ -45,6 +50,40 @@ class _FixtureResultsAdapter(OfficialResultsAdapter):
             context,
             datetime(2026, 8, 30, tzinfo=UTC),
         )
+
+
+def test_missing_race_navigation_does_not_mark_results_complete(session: Session) -> None:
+    class EmptyAdapter(_FixtureResultsAdapter):
+        def available_sessions(self, raw):
+            return ()
+
+    SnapshotRepository(session).save_validated(parse_seed(SEED_PATH))
+    service = OfficialResultsIngestionService(session, EmptyAdapter(), 1)
+    with pytest.raises(IncompleteOfficialResultsError):
+        service.refresh(load_event_calendar().events[10])
+    assert session.scalar(select(func.count(ResultSourceSnapshot.id))) == 0
+
+
+@pytest.mark.parametrize("unpublished", ["404", "empty-table"])
+def test_unpublished_results_preserve_saved_classifications(session, unpublished):
+    class WaitingAdapter(_FixtureResultsAdapter):
+        def fetch(self, context):
+            if unpublished == "404":
+                response = httpx.Response(404, request=httpx.Request("GET", context.source_url))
+                response.raise_for_status()
+            raw = super().fetch(context)
+            html = raw.text[: raw.text.index("<table>")] + "<table><tr><th>Pos.</th></tr></table>"
+            return ResultRawSnapshot.from_text(html, context, raw.fetched_at)
+
+    SnapshotRepository(session).save_validated(parse_seed(SEED_PATH))
+    event = load_event_calendar().events[10]
+    OfficialResultsIngestionService(session, _FixtureResultsAdapter(), 1).refresh(event)
+    before = session.scalar(select(func.count(ResultSourceSnapshot.id)))
+
+    with pytest.raises(IncompleteOfficialResultsError):
+        OfficialResultsIngestionService(session, WaitingAdapter(), 1).refresh(event)
+
+    assert session.scalar(select(func.count(ResultSourceSnapshot.id))) == before
 
 
 def _result_html(session: ResultSession) -> str:

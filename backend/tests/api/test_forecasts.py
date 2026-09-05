@@ -1,10 +1,11 @@
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
+from time import perf_counter
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -12,7 +13,9 @@ from app.db import Base
 from app.domain.assets import NormalizedBatch, SnapshotPhase
 from app.forecasting.models import ForecastStrategy
 from app.main import create_app
+from app.persistence.models import AssetRecord, SourceSnapshot
 from app.persistence.repositories import SnapshotRepository
+from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import parse_seed
 from app.services import backtesting
 from app.services.backtesting import BacktestQueryService
@@ -192,6 +195,81 @@ def test_backtest_recalculation_failure_returns_latest_strategy_summary(
     assert report.through_round == 12
 
 
+def test_backtest_recalculation_failure_without_summary_propagates_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+
+    def fail_to_build(_self):
+        raise RuntimeError("synthetic recalculation failure")
+
+    monkeypatch.setattr(BacktestQueryService, "_cases", fail_to_build)
+
+    # Act and Assert
+    with factory() as session, pytest.raises(RuntimeError, match="synthetic recalculation failure"):
+        BacktestQueryService(session, _backtest_clock).run(ForecastStrategy.BALANCED)
+
+
+def test_backtest_signature_changes_with_prediction_inputs(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+    with factory() as session:
+        service = BacktestQueryService(session, _backtest_clock)
+        first = service._input_signature()
+        assert first is not None
+
+        # Act and Assert: asset identity and source phase are forecast inputs.
+        asset = session.scalar(select(AssetRecord).order_by(AssetRecord.id))
+        source = session.scalar(select(SourceSnapshot).order_by(SourceSnapshot.id))
+        assert asset is not None
+        assert source is not None
+        asset.name = "Changed Driver Name"
+        session.commit()
+        second = service._input_signature()
+        assert second is not None
+        assert second.fingerprint != first.fingerprint
+
+        source.snapshot_phase = "provisional"
+        session.commit()
+        third = service._input_signature()
+        assert third is not None
+        assert third.fingerprint != second.fingerprint
+
+        calendar = load_event_calendar()
+        changed_event = calendar.events[0].model_copy(update={"start_date": date(2026, 3, 1)})
+        changed_calendar = calendar.model_copy(
+            update={"events": (changed_event, *calendar.events[1:])}
+        )
+        monkeypatch.setattr(backtesting, "load_event_calendar", lambda: changed_calendar)
+        fourth = service._input_signature()
+        assert fourth is not None
+        assert fourth.fingerprint != third.fingerprint
+
+        monkeypatch.setattr(backtesting, "MODEL_SEED", 2027)
+        fifth = service._input_signature()
+
+    # Assert
+    assert fifth is not None
+    assert fifth.fingerprint != fourth.fingerprint
+
+
+def test_backtest_cached_api_response_with_real_sqlite_stays_under_500ms(tmp_path: Path) -> None:
+    # Arrange
+    factory = _sqlite_history_factory(tmp_path, through_round=12, with_round_points=True)
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+    assert client.get("/api/forecasts/backtest?strategy=balanced").status_code == 200
+
+    # Act
+    started = perf_counter()
+    response = client.get("/api/forecasts/backtest?strategy=balanced")
+    elapsed = perf_counter() - started
+
+    # Assert
+    assert response.status_code == 200
+    assert elapsed < 0.5
+
+
 def _history_factory(
     through_round: int = 11,
     with_round_points: bool = False,
@@ -213,6 +291,22 @@ def _history_factory(
 
 def _backtest_clock() -> datetime:
     return datetime(2026, 8, 30, 12, tzinfo=UTC)
+
+
+def _sqlite_history_factory(
+    tmp_path: Path,
+    through_round: int,
+    with_round_points: bool,
+) -> sessionmaker[Session]:
+    engine = create_engine(f"sqlite+pysqlite:///{(tmp_path / 'backtest.db').as_posix()}")
+    Base.metadata.create_all(engine)
+    factory = sessionmaker(engine, expire_on_commit=False)
+    seed = parse_seed(SEED_PATH)
+    with factory() as session:
+        repository = SnapshotRepository(session)
+        for round_number in range(1, through_round + 1):
+            repository.save_validated(_round_seed(seed, round_number, with_round_points))
+    return factory
 
 
 def _round_seed(

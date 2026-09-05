@@ -85,6 +85,34 @@ def test_incomplete_official_results_marks_waiting_without_notification(session:
     assert notices == []
 
 
+def test_incomplete_results_stop_scan_before_later_rounds(session: Session) -> None:
+    session.add(Season(year=2026))
+    session.commit()
+    calls: list[int] = []
+
+    def results(round_number: int) -> None:
+        calls.append(round_number)
+        if round_number == 4:
+            raise IncompleteOfficialResultsError("not published")
+
+    operations = CycleOperations(
+        fantasy_snapshot=lambda _: None,
+        official_results=results,
+        score_breakdown=lambda _: None,
+        forecast_review=lambda _: None,
+        backtest_cache=lambda _: None,
+        next_forecasts=lambda _: None,
+    )
+    run = _service(session, [], planner=lambda: (4, 5), operations=operations).start(
+        season=2026, trigger="scheduled"
+    )
+
+    assert run.status == "waiting"
+    assert calls == [4]
+    later = [step for step in run.steps if step.round_number == 5]
+    assert later and all(step.status == "waiting" for step in later)
+
+
 def test_network_failures_sleep_with_retry_schedule_then_notify_on_terminal_failure(
     session: Session,
 ) -> None:

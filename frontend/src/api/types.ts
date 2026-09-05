@@ -116,3 +116,37 @@ export interface OfficialRoundRefreshResult {
   scoreRowCount: number;
   errors: string[];
 }
+
+export type SeasonRunStatus = "running" | "waiting" | "retrying" | "succeeded" | "failed" | "skipped";
+export type SeasonRunErrorKind = "network" | "incomplete" | "validation" | "configuration" | "internal";
+
+export interface SeasonRunStep {
+  roundNumber: number;
+  stepName: string;
+  status: SeasonRunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  error: string | null;
+  errorKind: SeasonRunErrorKind | null;
+  retryCount: number;
+  nextRetryAt: string | null;
+}
+
+export interface SeasonRun {
+  id: number;
+  season: number;
+  roundNumber: number | null;
+  status: SeasonRunStatus;
+  trigger: "scheduled" | "manual" | "retry";
+  startedAt: string;
+  finishedAt: string | null;
+  error: string | null;
+  retryCount: number;
+  nextRetryAt: string | null;
+  steps: SeasonRunStep[];
+}
+
+export interface SeasonRunPage {
+  items: SeasonRun[];
+  total: number;
+}

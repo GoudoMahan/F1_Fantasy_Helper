@@ -32,7 +32,7 @@ class SeasonRunRecord(Base):
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
-    retry_count: Mapped[int] = mapped_column(Integer, default=0)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     next_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     input_fingerprint: Mapped[str] = mapped_column(String(64))
     steps: Mapped[list["SeasonRunStepRecord"]] = relationship(lazy="selectin")
@@ -57,13 +57,16 @@ class SeasonRunStepRecord(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
     error_kind: Mapped[str | None] = mapped_column(String(40))
-    retry_count: Mapped[int] = mapped_column(Integer, default=0)
+    retry_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     next_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class SeasonLeaseRecord(Base):
     __tablename__ = "season_leases"
-    __table_args__ = (UniqueConstraint("season_id"),)
+    __table_args__ = (
+        UniqueConstraint("season_id"),
+        Index("ix_season_leases_season_id", "season_id"),
+    )
 
     id: Mapped[int] = mapped_column(PRIMARY_KEY, primary_key=True, autoincrement=True)
     season_id: Mapped[int] = mapped_column(ForeignKey("seasons.id", ondelete="CASCADE"))

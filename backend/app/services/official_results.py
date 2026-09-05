@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+import httpx
 from sqlalchemy.orm import Session
 
 from app.persistence.result_repositories import (
@@ -32,22 +33,38 @@ class OfficialResultsIngestionService:
 
     def refresh(self, event: CalendarEvent) -> tuple[ResultImportSummary, ...]:
         race_context = _context(event, ResultSession.RACE)
-        race_raw = self._adapter.fetch(race_context)
+        race_raw = self._fetch(race_context)
         sessions = self._adapter.available_sessions(race_raw)
-        summaries: list[ResultImportSummary] = []
+        required = {ResultSession.QUALIFYING, ResultSession.STARTING_GRID, ResultSession.RACE}
+        if not required.issubset(sessions):
+            raise IncompleteOfficialResultsError("official sessions not fully published")
+        batches = []
         for session in sessions:
             context = replace(race_context, session=session)
-            raw = race_raw if session is ResultSession.RACE else self._adapter.fetch(context)
-            summaries.append(self._save(raw))
-        return tuple(summaries)
+            raw = race_raw if session is ResultSession.RACE else self._fetch(context)
+            batches.append(self._validated(raw))
+        return tuple(self._repository.save(batch) for batch in batches)
 
-    def _save(self, raw: ResultRawSnapshot) -> ResultImportSummary:
-        batch = self._adapter.parse(raw)
+    def _validated(self, raw: ResultRawSnapshot):
+        try:
+            batch = self._adapter.parse(raw)
+        except ValueError as error:
+            if str(error) == "official result table is empty":
+                raise IncompleteOfficialResultsError(str(error)) from error
+            raise
         report = self._adapter.validate(batch, self._expected_driver_count)
         if not report.is_complete:
             session = raw.context.session.value
             raise IncompleteOfficialResultsError(f"{session}: {'; '.join(report.errors)}")
-        return self._repository.save(batch)
+        return batch
+
+    def _fetch(self, context: ResultContext) -> ResultRawSnapshot:
+        try:
+            return self._adapter.fetch(context)
+        except httpx.HTTPStatusError as error:
+            if error.response.status_code == 404:
+                raise IncompleteOfficialResultsError("official result not published") from error
+            raise
 
 
 def _context(event: CalendarEvent, session: ResultSession) -> ResultContext:

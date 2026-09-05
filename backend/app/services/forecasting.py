@@ -17,6 +17,7 @@ from app.forecasting.pricing import predict_price_direction
 from app.persistence.asset_queries import AssetQueryRepository, AssetValueRow
 from app.seed.import_2026 import CalendarEvent, load_event_calendar, select_next_event
 from app.services.assets import SourceStatus, build_source_status
+from app.services.next_event import next_unfinished_event
 
 MODEL_VERSION = "baseline-2026.1"
 MODEL_SEED = 2026
@@ -46,9 +47,10 @@ class ForecastQueryService:
     def __init__(self, session: Session, clock: Callable[[], datetime]) -> None:
         self._repository = AssetQueryRepository(session)
         self._clock = clock
+        self._session = session
 
     def next_forecast(self, strategy: ForecastStrategy) -> ForecastCollection | None:
-        target = _next_event(self._clock())
+        target = next_unfinished_event(self._session, self._clock())
         source = self._repository.latest_source(2026)
         if target is None or source is None:
             return None
