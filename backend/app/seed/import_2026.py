@@ -45,6 +45,8 @@ class CalendarEvent(BaseModel):
     event_name: str = Field(min_length=1, max_length=120)
     start_date: date
     race_date: date
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
     timezone: str = Field(min_length=1, max_length=80)
     source_url: HttpUrl
 

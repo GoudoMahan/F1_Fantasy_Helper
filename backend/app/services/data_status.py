@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -33,6 +34,8 @@ class NextEventStatus:
     round_number: int
     event_name: str
     race_date: date
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -41,6 +44,8 @@ class EventCoverage:
     event_name: str
     start_date: date
     race_date: date
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
     lifecycle: EventLifecycle
     can_refresh: bool
     fantasy_phase: SnapshotPhase | None
@@ -130,6 +135,8 @@ def _coverage(
         event_name=event.event_name,
         start_date=event.start_date,
         race_date=event.race_date,
+        lock_session=event.lock_session,
+        lock_at=event.lock_at,
         lifecycle=_lifecycle(event, context.today),
         can_refresh=event.round_number in context.refresh_rounds,
         fantasy_phase=SnapshotPhase(source.snapshot_phase) if source else None,
@@ -154,4 +161,6 @@ def _next_status(event: CalendarEvent | None) -> NextEventStatus | None:
         round_number=event.round_number,
         event_name=event.event_name,
         race_date=event.race_date,
+        lock_session=event.lock_session,
+        lock_at=event.lock_at,
     )

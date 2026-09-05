@@ -47,6 +47,7 @@ function DataCenterHeader({ season, nextEvent, checkedAt }: { season: number; ne
         <span>下一站</span>
         <strong>{nextEvent?.eventName ?? "赛季已结束"}</strong>
         {nextEvent ? <small>Round {nextEvent.roundNumber} · {nextEvent.raceDate}</small> : null}
+        {nextEvent ? <small>阵容锁定 {formatTime(nextEvent.lockAt)} · {lockLabel(nextEvent.lockSession)}</small> : null}
         <small>检查时间 {formatTime(checkedAt)}</small>
       </div>
     </header>
@@ -119,4 +120,8 @@ function coverageClass(event: EventCoverage): string {
 
 function formatTime(value: string): string {
   return formatUtc(value);
+}
+
+function lockLabel(session: "qualifying" | "sprint"): string {
+  return session === "sprint" ? "Sprint" : "排位赛";
 }

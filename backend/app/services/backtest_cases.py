@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import UTC, datetime, time
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -35,7 +35,7 @@ class BacktestCaseBuilder:
         )
 
     def _event_cases(self, event: CalendarEvent) -> tuple[BacktestCase, ...]:
-        lock_time = datetime.combine(event.start_date, time.min, tzinfo=UTC)
+        lock_time = event.lock_at
         history = self._history_before(event.round_number, lock_time)
         actuals = self._actuals(event.round_number)
         return tuple(

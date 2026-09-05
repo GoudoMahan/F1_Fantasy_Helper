@@ -82,9 +82,12 @@ def test_data_status_reports_calendar_and_per_round_coverage(tmp_path: Path) -> 
     assert response.status_code == 200
     assert body["nextEvent"]["roundNumber"] == 13
     assert body["nextEvent"]["eventName"] == "Italian Grand Prix"
+    assert body["nextEvent"]["lockSession"] == "qualifying"
+    assert body["nextEvent"]["lockAt"] == "2026-09-05T14:00:00Z"
     assert len(body["events"]) == 23
     round_11 = body["events"][10]
     assert round_11["fantasyPhase"] == "pre_event"
+    assert round_11["lockAt"] == "2026-07-25T14:00:00Z"
     assert round_11["canRefresh"] is True
     assert round_11["hasRaceResult"] is False
     assert round_11["hasScoreBreakdown"] is False

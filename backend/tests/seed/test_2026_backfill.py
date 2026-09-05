@@ -51,6 +51,19 @@ def test_event_calendar_covers_official_2026_races() -> None:
     assert calendar.events[-1].event_name == "Abu Dhabi Grand Prix"
 
 
+def test_event_calendar_records_official_fantasy_lock_deadlines() -> None:
+    # Arrange and Act
+    calendar = load_event_calendar(EVENTS_PATH)
+
+    # Assert: Sprint weekends lock at Sprint start; standard weekends lock at Qualifying start.
+    china = calendar.events[1]
+    italy = calendar.events[12]
+    assert china.lock_session == "sprint"
+    assert china.lock_at == datetime(2026, 3, 14, 3, tzinfo=UTC)
+    assert italy.lock_session == "qualifying"
+    assert italy.lock_at == datetime(2026, 9, 5, 14, tzinfo=UTC)
+
+
 def test_contexts_keep_official_event_names_and_round_numbers() -> None:
     # Arrange
     manifest = load_manifest(MANIFEST_PATH)

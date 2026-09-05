@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -26,6 +27,8 @@ class NextEventStatusSchema(IngestionApiModel):
     round_number: int
     event_name: str
     race_date: date
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
 
 
 class EventCoverageSchema(IngestionApiModel):
@@ -33,6 +36,8 @@ class EventCoverageSchema(IngestionApiModel):
     event_name: str
     start_date: date
     race_date: date
+    lock_session: Literal["qualifying", "sprint"]
+    lock_at: datetime
     lifecycle: EventLifecycle
     can_refresh: bool
     fantasy_phase: SnapshotPhase | None

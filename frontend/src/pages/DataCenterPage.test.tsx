@@ -30,6 +30,7 @@ it("shows coverage and refreshes a verified round", async () => {
   // Act
   renderWithProviders(<DataCenterPage />);
   expect((await screen.findAllByText("Italian Grand Prix"))[0]).toBeVisible();
+  expect(screen.getByText("阵容锁定 2026-09-05 14:00 UTC · 排位赛")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "更新 Round 13" }));
 
   // Assert
@@ -169,6 +170,8 @@ const events = Array.from({ length: 23 }, (_, index) => {
     eventName: roundNumber === 12 ? "Dutch Grand Prix" : roundNumber === 13 ? "Italian Grand Prix" : `Round ${roundNumber}`,
     startDate: "2026-08-28",
     raceDate: "2026-08-30",
+    lockSession: roundNumber === 12 ? "sprint" : "qualifying",
+    lockAt: roundNumber === 13 ? "2026-09-05T14:00:00Z" : "2026-08-29T14:00:00Z",
     lifecycle: roundNumber <= 12 ? "completed" : "upcoming",
     canRefresh: roundNumber <= 13,
     fantasyPhase: roundNumber <= 12 ? "final" : roundNumber === 13 ? "pre_event" : null,
@@ -181,7 +184,13 @@ const events = Array.from({ length: 23 }, (_, index) => {
 const statusFixture = {
   season: 2026,
   checkedAt: "2026-08-30T12:00:00",
-  nextEvent: { roundNumber: 13, eventName: "Italian Grand Prix", raceDate: "2026-09-06" },
+  nextEvent: {
+    roundNumber: 13,
+    eventName: "Italian Grand Prix",
+    raceDate: "2026-09-06",
+    lockSession: "qualifying",
+    lockAt: "2026-09-05T14:00:00Z",
+  },
   events,
 };
 

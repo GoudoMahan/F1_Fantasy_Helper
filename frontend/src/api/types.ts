@@ -2,6 +2,7 @@ export type AssetKind = "driver" | "constructor";
 export type MetricStatus = "available" | "insufficient_history" | "no_data";
 export type EventLifecycle = "completed" | "current" | "upcoming";
 export type SnapshotPhase = "unknown" | "pre_event" | "provisional" | "final";
+export type FantasyLockSession = "qualifying" | "sprint";
 
 export interface SourceStatus {
   url: string;
@@ -85,6 +86,8 @@ export interface NextEventStatus {
   roundNumber: number;
   eventName: string;
   raceDate: string;
+  lockSession: FantasyLockSession;
+  lockAt: string;
 }
 
 export interface EventCoverage {
@@ -92,6 +95,8 @@ export interface EventCoverage {
   eventName: string;
   startDate: string;
   raceDate: string;
+  lockSession: FantasyLockSession;
+  lockAt: string;
   lifecycle: EventLifecycle;
   canRefresh: boolean;
   fantasyPhase: SnapshotPhase | null;
