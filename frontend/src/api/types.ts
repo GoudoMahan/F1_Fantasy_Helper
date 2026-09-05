@@ -101,6 +101,8 @@ export interface EventCoverage {
   canRefresh: boolean;
   fantasyPhase: SnapshotPhase | null;
   fantasyFetchedAt: string | null;
+  latestAttemptStatus: "complete" | "rejected" | null;
+  latestAttemptAt: string | null;
   hasRaceResult: boolean;
   hasScoreBreakdown: boolean;
 }

@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from enum import StrEnum
 from typing import Literal
 
@@ -50,6 +50,8 @@ class EventCoverage:
     can_refresh: bool
     fantasy_phase: SnapshotPhase | None
     fantasy_fetched_at: datetime | None
+    latest_attempt_status: Literal["complete", "rejected"] | None
+    latest_attempt_at: datetime | None
     has_race_result: bool
     has_score_breakdown: bool
 
@@ -67,6 +69,7 @@ class _CoverageContext:
     today: date
     refresh_rounds: set[int]
     sources: dict[int, SourceSnapshot]
+    attempts: dict[int, SourceSnapshot]
     result_rounds: set[int]
     score_rounds: set[int]
 
@@ -81,12 +84,14 @@ class DataStatusService:
         refresh_rounds = {event.round_number for event in load_manifest().events}
         checked_at = self._clock()
         sources = self._latest_sources(calendar.season)
+        attempts = self._latest_attempts(calendar.season)
         result_rounds = self._covered_rounds(calendar.season, SessionResult)
         score_rounds = self._covered_rounds(calendar.season, ScoreBreakdownRecord)
         context = _CoverageContext(
             today=checked_at.date(),
             refresh_rounds=refresh_rounds,
             sources=sources,
+            attempts=attempts,
             result_rounds=result_rounds,
             score_rounds=score_rounds,
         )
@@ -124,12 +129,23 @@ class DataStatusService:
             statement = statement.where(SessionResult.session_type == "race")
         return set(self._session.scalars(statement).all())
 
+    def _latest_attempts(self, season: int) -> dict[int, SourceSnapshot]:
+        rows = self._session.execute(
+            select(Event.round_number, SourceSnapshot)
+            .join(SourceSnapshot, SourceSnapshot.event_id == Event.id)
+            .join(Season, Event.season_id == Season.id)
+            .where(Season.year == season)
+            .order_by(SourceSnapshot.fetched_at)
+        ).all()
+        return {round_number: source for round_number, source in rows}
+
 
 def _coverage(
     event: CalendarEvent,
     context: _CoverageContext,
 ) -> EventCoverage:
     source = context.sources.get(event.round_number)
+    attempt = context.attempts.get(event.round_number)
     return EventCoverage(
         round_number=event.round_number,
         event_name=event.event_name,
@@ -140,7 +156,9 @@ def _coverage(
         lifecycle=_lifecycle(event, context.today),
         can_refresh=event.round_number in context.refresh_rounds,
         fantasy_phase=SnapshotPhase(source.snapshot_phase) if source else None,
-        fantasy_fetched_at=source.fetched_at if source else None,
+        fantasy_fetched_at=_aware(source.fetched_at) if source else None,
+        latest_attempt_status=attempt.parse_status if attempt else None,
+        latest_attempt_at=_aware(attempt.fetched_at) if attempt else None,
         has_race_result=event.round_number in context.result_rounds,
         has_score_breakdown=event.round_number in context.score_rounds,
     )
@@ -164,3 +182,7 @@ def _next_status(event: CalendarEvent | None) -> NextEventStatus | None:
         lock_session=event.lock_session,
         lock_at=event.lock_at,
     )
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=UTC)

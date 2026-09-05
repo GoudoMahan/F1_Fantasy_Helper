@@ -42,6 +42,8 @@ class EventCoverageSchema(IngestionApiModel):
     can_refresh: bool
     fantasy_phase: SnapshotPhase | None
     fantasy_fetched_at: datetime | None
+    latest_attempt_status: Literal["complete", "rejected"] | None
+    latest_attempt_at: datetime | None
     has_race_result: bool
     has_score_breakdown: bool
 

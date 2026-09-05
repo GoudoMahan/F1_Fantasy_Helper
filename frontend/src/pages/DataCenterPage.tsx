@@ -87,7 +87,7 @@ function CoverageTable({ events, refresh }: { events: EventCoverage[]; refresh: 
   return (
     <div className="coverage-table-wrap">
       <table className="coverage-table">
-        <thead><tr><th>轮次</th><th>比赛</th><th>Fantasy</th><th>比赛结果</th><th>评分拆解</th><th>操作</th></tr></thead>
+        <thead><tr><th>轮次</th><th>比赛</th><th>Fantasy</th><th>最近刷新</th><th>比赛结果</th><th>评分拆解</th><th>操作</th></tr></thead>
         <tbody>{events.map((event) => <CoverageRow key={event.roundNumber} event={event} refresh={refresh} />)}</tbody>
       </table>
     </div>
@@ -101,11 +101,20 @@ function CoverageRow({ event, refresh }: { event: EventCoverage; refresh: Refres
       <td><strong>Round {event.roundNumber}</strong><small>{event.raceDate}</small></td>
       <td>{event.eventName}</td>
       <td><StatusTag value={event.fantasyPhase ? phaseLabels[event.fantasyPhase] : "未获取"} ready={event.fantasyPhase !== null} /></td>
+      <td><AttemptStatus event={event} /></td>
       <td><StatusTag value={event.hasRaceResult ? "已获取" : "未获取"} ready={event.hasRaceResult} /></td>
       <td><StatusTag value={event.hasScoreBreakdown ? "已完成" : "未完成"} ready={event.hasScoreBreakdown} /></td>
       <td>{event.canRefresh ? <button className="refresh-button" disabled={refresh.isPending} onClick={() => refresh.mutate(event.roundNumber)}>{pending ? "更新中…" : `更新 Round ${event.roundNumber}`}</button> : <span className="not-ready">等待官方数据</span>}</td>
     </tr>
   );
+}
+
+function AttemptStatus({ event }: { event: EventCoverage }) {
+  if (event.latestAttemptStatus === "rejected") {
+    const label = event.fantasyPhase ? "被拒绝，旧数据保留" : "被拒绝";
+    return <StatusTag value={label} ready={false} />;
+  }
+  return <StatusTag value={event.latestAttemptStatus === "complete" ? "成功" : "未运行"} ready={event.latestAttemptStatus === "complete"} />;
 }
 
 function StatusTag({ value, ready }: { value: string; ready: boolean }) {

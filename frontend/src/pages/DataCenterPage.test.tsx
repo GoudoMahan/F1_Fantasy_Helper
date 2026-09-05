@@ -36,6 +36,7 @@ it("shows coverage and refreshes a verified round", async () => {
   // Assert
   expect(screen.getByText("Round 12").closest("tr")).toHaveTextContent("已完成");
   expect(screen.getByText("Round 13").closest("tr")).toHaveTextContent("赛前");
+  expect(screen.getByText("Round 13").closest("tr")).toHaveTextContent("被拒绝，旧数据保留");
   expect(await screen.findByText("Round 13 已更新")).toBeVisible();
   expect(statusRequests).toBeGreaterThan(1);
 });
@@ -176,6 +177,8 @@ const events = Array.from({ length: 23 }, (_, index) => {
     canRefresh: roundNumber <= 13,
     fantasyPhase: roundNumber <= 12 ? "final" : roundNumber === 13 ? "pre_event" : null,
     fantasyFetchedAt: roundNumber <= 13 ? "2026-08-30T08:00:00Z" : null,
+    latestAttemptStatus: roundNumber === 13 ? "rejected" : roundNumber <= 12 ? "complete" : null,
+    latestAttemptAt: roundNumber <= 13 ? "2026-08-30T09:00:00Z" : null,
     hasRaceResult: roundNumber <= 12,
     hasScoreBreakdown: roundNumber <= 12,
   };
