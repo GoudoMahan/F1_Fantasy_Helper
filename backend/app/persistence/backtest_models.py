@@ -27,3 +27,4 @@ class BacktestSummaryRecord(Base):
     interval_coverage: Mapped[Decimal] = mapped_column(Numeric(9, 6), nullable=False)
     target_rounds: Mapped[str] = mapped_column(Text, nullable=False)
     latest_bias_direction: Mapped[str] = mapped_column(String(10), nullable=False)
+    round_details_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
