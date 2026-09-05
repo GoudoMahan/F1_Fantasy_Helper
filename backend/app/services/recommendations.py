@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -8,6 +8,8 @@ from app.forecasting.models import ForecastStrategy
 from app.optimization.models import CandidateAsset, LineupConstraints, OptimizedLineup
 from app.optimization.search import optimize_lineups
 from app.optimization.validator import validate_lineup
+from app.persistence.forecast_repositories import ForecastRepository
+from app.persistence.recommendation_repositories import RecommendationRepository
 from app.services.assets import SourceStatus
 from app.services.forecasting import (
     ForecastCollection,
@@ -38,10 +40,17 @@ class RecommendationSet:
     strategy: ForecastStrategy
     lineups: tuple[LineupRecommendation, ...]
     source: SourceStatus
+    recommendation_run_id: int
+    reused: bool
+
+
+class RecommendationLockedError(Exception):
+    """Raised when recommendation writes are attempted after the event lock."""
 
 
 class RecommendationService:
     def __init__(self, session: Session, clock: Callable[[], datetime]) -> None:
+        self._session = session
         self._forecasting = ForecastQueryService(session, clock)
 
     def optimize(
@@ -52,10 +61,13 @@ class RecommendationService:
         forecast = self._forecasting.next_forecast(strategy)
         if forecast is None:
             return None
+        if forecast.is_locked:
+            raise RecommendationLockedError()
+        forecast_summary = ForecastRepository(self._session).save(forecast)
         candidates = _candidates(forecast)
         optimized = optimize_lineups(candidates, constraints, strategy)
         lineups = tuple(_recommendation(item, candidates, constraints) for item in optimized)
-        return RecommendationSet(
+        recommendation = RecommendationSet(
             target_round=forecast.target_round,
             event_name=forecast.event_name,
             generated_at=forecast.generated_at,
@@ -63,6 +75,18 @@ class RecommendationService:
             strategy=strategy,
             lineups=lineups,
             source=forecast.source,
+            recommendation_run_id=0,
+            reused=False,
+        )
+        summary = RecommendationRepository(self._session).save(
+            forecast_summary.run_id,
+            constraints,
+            recommendation,
+        )
+        return replace(
+            recommendation,
+            recommendation_run_id=summary.run_id,
+            reused=summary.reused,
         )
 
 

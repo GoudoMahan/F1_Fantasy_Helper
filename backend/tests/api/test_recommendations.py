@@ -2,12 +2,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy import create_engine, func, select
+from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base
 from app.main import create_app
+from app.persistence.recommendation_models import RecommendationRunRecord
 from app.seed.load_seed import load_seed
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
@@ -42,7 +43,51 @@ def test_optimizer_endpoint_returns_legal_lineups_and_honors_lock() -> None:
         assert lineup["legalityVerified"] is True
 
 
+def test_optimizer_endpoint_persists_and_reuses_identical_recommendation() -> None:
+    # Arrange
+    client = _seeded_client()
+    payload = {"strategy": "balanced", "budgetTenths": 1000, "lockedIds": [], "excludedIds": []}
+
+    # Act
+    first = client.post("/api/recommendations/optimize", json=payload)
+    second = client.post("/api/recommendations/optimize", json=payload)
+
+    # Assert
+    assert first.status_code == 200
+    assert first.json()["recommendationRunId"] > 0
+    assert second.json()["recommendationRunId"] == first.json()["recommendationRunId"]
+    assert second.json()["reused"] is True
+
+
+def test_optimizer_endpoint_after_lock_rejects_without_persisting_recommendation() -> None:
+    # Arrange
+    factory = _seeded_factory()
+    client = TestClient(
+        create_app(
+            session_factory=factory,
+            clock=lambda: datetime(2026, 7, 25, 14, 1, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    locked_response = client.post("/api/recommendations/optimize", json={})
+
+    # Assert
+    assert locked_response.status_code == 409
+    assert _count_recommendations(factory) == 0
+
+
 def _seeded_client() -> TestClient:
+    factory = _seeded_factory()
+    return TestClient(
+        create_app(
+            session_factory=factory,
+            clock=lambda: datetime(2026, 7, 20, 12, tzinfo=UTC),
+        )
+    )
+
+
+def _seeded_factory() -> sessionmaker[Session]:
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
@@ -52,9 +97,9 @@ def _seeded_client() -> TestClient:
     factory = sessionmaker(engine, expire_on_commit=False)
     with factory() as session:
         load_seed(session, SEED_PATH)
-    return TestClient(
-        create_app(
-            session_factory=factory,
-            clock=lambda: datetime(2026, 7, 20, 12, tzinfo=UTC),
-        )
-    )
+    return factory
+
+
+def _count_recommendations(factory: sessionmaker[Session]) -> int:
+    with factory() as session:
+        return session.scalar(select(func.count(RecommendationRunRecord.id))) or 0

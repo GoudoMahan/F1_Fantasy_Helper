@@ -57,6 +57,8 @@ class RecommendationSetSchema(ApiModel):
     strategy: ForecastStrategy
     lineups: tuple[LineupRecommendationSchema, ...]
     source: SourceSchema
+    recommendation_run_id: int
+    reused: bool
 
 
 def recommendation_set_schema(value: RecommendationSet) -> RecommendationSetSchema:
