@@ -2,9 +2,10 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import create_engine, event, func, select
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.db import Base
 from app.domain.assets import SnapshotPhase
 from app.forecasting.models import ForecastStrategy
 from app.persistence.forecast_models import (
@@ -71,3 +72,45 @@ def test_review_completed_forecast_stores_actual_error(session: Session) -> None
     review = session.scalar(select(ForecastReviewRecord))
     assert review is not None
     assert review.actual_points == 5
+
+
+def test_save_recovers_when_concurrent_forecast_insert_wins(tmp_path: Path) -> None:
+    # Arrange
+    factory = _sqlite_factory(tmp_path)
+    with factory() as setup:
+        SnapshotRepository(setup).save_validated(parse_seed(SEED_PATH))
+        forecast = ForecastQueryService(setup, _clock).next_forecast(ForecastStrategy.BALANCED)
+        assert forecast is not None
+    with factory() as loser:
+        did_insert = False
+
+        def insert_winner(_session: Session, *_args: object) -> None:
+            nonlocal did_insert
+            if did_insert:
+                return
+            did_insert = True
+            with factory() as winner:
+                ForecastRepository(winner).save(forecast)
+
+        event.listen(loser, "before_flush", insert_winner)
+
+        # Act
+        try:
+            summary = ForecastRepository(loser).save(forecast)
+        finally:
+            event.remove(loser, "before_flush", insert_winner)
+
+        # Assert
+        assert summary.reused is True
+        assert loser.scalar(select(func.count(ForecastRunRecord.id))) == 1
+
+
+def _sqlite_factory(tmp_path: Path) -> sessionmaker[Session]:
+    engine = create_engine(
+        f"sqlite+pysqlite:///{(tmp_path / 'forecasts.db').as_posix()}",
+        connect_args={"timeout": 1},
+    )
+    with engine.begin() as connection:
+        connection.exec_driver_sql("PRAGMA journal_mode=WAL")
+    Base.metadata.create_all(engine)
+    return sessionmaker(engine, expire_on_commit=False)

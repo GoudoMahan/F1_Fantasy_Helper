@@ -2,20 +2,22 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.optimization.models import CandidateAsset, LineupConstraints, ProposedLineup
-from app.optimization.validator import validate_lineup
+from app.optimization.models import CandidateAsset, LineupConstraints
 from app.persistence.recommendation_models import (
     RecommendationLineupAssetRecord,
     RecommendationLineupRecord,
     RecommendationRunRecord,
 )
+from app.persistence.recommendation_validation import RecommendationLineupValidator
 
 if TYPE_CHECKING:
     from app.services.recommendations import LineupRecommendation, RecommendationSet
@@ -37,7 +39,12 @@ class RecommendationRepository:
         constraints: LineupConstraints,
         recommendation: RecommendationSet,
     ) -> RecommendationSaveSummary:
-        _require_legal_lineups(recommendation, constraints)
+        _require_legal_lineups(
+            self._session,
+            forecast_run_id,
+            recommendation,
+            constraints,
+        )
         fingerprint = _constraints_fingerprint(constraints)
         existing = self._existing(forecast_run_id, constraints.budget_tenths, fingerprint)
         if existing is not None:
@@ -46,9 +53,25 @@ class RecommendationRepository:
             run = self._store(forecast_run_id, constraints, recommendation, fingerprint)
             self._session.commit()
             return RecommendationSaveSummary(run_id=run.id, reused=False)
+        except IntegrityError as error:
+            self._session.rollback()
+            existing = self._existing(forecast_run_id, constraints.budget_tenths, fingerprint)
+            if existing is not None and "UNIQUE constraint failed: recommendation_runs." in str(
+                error.orig
+            ):
+                return RecommendationSaveSummary(run_id=existing.id, reused=True)
+            raise
         except Exception:
             self._session.rollback()
             raise
+
+    def generated_at(self, run_id: int) -> datetime:
+        value = self._session.get(RecommendationRunRecord, run_id)
+        if value is None:
+            raise ValueError("recommendation run must exist")
+        if value.generated_at.tzinfo is None:
+            return value.generated_at.replace(tzinfo=UTC)
+        return value.generated_at.astimezone(UTC)
 
     def _existing(
         self, forecast_run_id: int, budget_tenths: int, fingerprint: str
@@ -84,20 +107,17 @@ class RecommendationRepository:
 
 
 def _require_legal_lineups(
-    recommendation: RecommendationSet, constraints: LineupConstraints
+    session: Session,
+    forecast_run_id: int,
+    recommendation: RecommendationSet,
+    constraints: LineupConstraints,
 ) -> None:
-    if any(not _is_legal(lineup, constraints) for lineup in recommendation.lineups):
+    if not RecommendationLineupValidator(session).is_legal(
+        forecast_run_id,
+        constraints,
+        recommendation,
+    ):
         raise ValueError("recommendation lineup must be legal")
-
-
-def _is_legal(lineup: LineupRecommendation, constraints: LineupConstraints) -> bool:
-    candidates = (*lineup.drivers, *lineup.constructors)
-    proposed = ProposedLineup(
-        driver_ids=tuple(asset.asset_id for asset in lineup.drivers),
-        constructor_ids=tuple(asset.asset_id for asset in lineup.constructors),
-    )
-    report = validate_lineup(proposed, candidates, constraints)
-    return lineup.legality_verified and report.is_legal
 
 
 def _constraints_fingerprint(constraints: LineupConstraints) -> str:

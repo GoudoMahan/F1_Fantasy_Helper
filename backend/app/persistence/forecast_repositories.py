@@ -3,6 +3,7 @@ from decimal import Decimal
 from hashlib import sha256
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.persistence.forecast_models import (
@@ -36,6 +37,12 @@ class ForecastRepository:
             run = self._store(event.id, forecast, fingerprint)
             self._session.commit()
             return _summary(run.id, forecast, reused=False)
+        except IntegrityError as error:
+            self._session.rollback()
+            existing = self._existing(event.id, forecast, fingerprint)
+            if existing is not None and _is_unique_conflict(error):
+                return _summary(existing.id, forecast, reused=True)
+            raise
         except Exception:
             self._session.rollback()
             raise
@@ -135,6 +142,10 @@ def _prediction(run_id: int, view: ForecastView) -> ForecastPredictionRecord:
 def _fingerprint(source_ids: tuple[int, ...]) -> str:
     value = ",".join(str(source_id) for source_id in sorted(source_ids))
     return sha256(value.encode()).hexdigest()
+
+
+def _is_unique_conflict(error: IntegrityError) -> bool:
+    return "UNIQUE constraint failed: forecast_runs." in str(error.orig)
 
 
 def _decimal(value: float) -> Decimal:

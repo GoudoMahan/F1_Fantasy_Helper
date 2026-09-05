@@ -45,7 +45,18 @@ def test_optimizer_endpoint_returns_legal_lineups_and_honors_lock() -> None:
 
 def test_optimizer_endpoint_persists_and_reuses_identical_recommendation() -> None:
     # Arrange
-    client = _seeded_client()
+    factory = _seeded_factory()
+    times = iter(
+        (
+            datetime(2026, 7, 20, 12, tzinfo=UTC),
+            datetime(2026, 7, 20, 12, tzinfo=UTC),
+            datetime(2026, 7, 20, 13, tzinfo=UTC),
+            datetime(2026, 7, 20, 12, tzinfo=UTC),
+            datetime(2026, 7, 20, 12, tzinfo=UTC),
+            datetime(2026, 7, 20, 13, tzinfo=UTC),
+        )
+    )
+    client = TestClient(create_app(session_factory=factory, clock=lambda: next(times)))
     payload = {"strategy": "balanced", "budgetTenths": 1000, "lockedIds": [], "excludedIds": []}
 
     # Act
@@ -57,6 +68,7 @@ def test_optimizer_endpoint_persists_and_reuses_identical_recommendation() -> No
     assert first.json()["recommendationRunId"] > 0
     assert second.json()["recommendationRunId"] == first.json()["recommendationRunId"]
     assert second.json()["reused"] is True
+    assert second.json()["generatedAt"] == first.json()["generatedAt"]
 
 
 def test_optimizer_endpoint_after_lock_rejects_without_persisting_recommendation() -> None:
@@ -74,6 +86,26 @@ def test_optimizer_endpoint_after_lock_rejects_without_persisting_recommendation
 
     # Assert
     assert locked_response.status_code == 409
+    assert _count_recommendations(factory) == 0
+
+
+def test_optimizer_endpoint_rechecks_clock_before_persisting_recommendation() -> None:
+    # Arrange
+    factory = _seeded_factory()
+    times = iter(
+        (
+            datetime(2026, 7, 25, 13, 59, tzinfo=UTC),
+            datetime(2026, 7, 25, 13, 59, tzinfo=UTC),
+            datetime(2026, 7, 25, 14, 1, tzinfo=UTC),
+        )
+    )
+    client = TestClient(create_app(session_factory=factory, clock=lambda: next(times)))
+
+    # Act
+    response = client.post("/api/recommendations/optimize", json={})
+
+    # Assert
+    assert response.status_code == 409
     assert _count_recommendations(factory) == 0
 
 
