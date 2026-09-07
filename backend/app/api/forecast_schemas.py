@@ -3,6 +3,7 @@ from typing import Literal
 
 from app.api.schemas import ApiModel, SourceSchema
 from app.domain.assets import AssetKind
+from app.forecasting.backtest import BacktestRoundDetail
 from app.forecasting.models import ForecastStrategy
 from app.services.backtesting import BacktestReport
 from app.services.forecast_generation import ForecastGenerationResult
@@ -66,12 +67,38 @@ class BacktestSchema(ApiModel):
     mae: float
     bias: float
     interval_coverage: float
+    round_details: tuple["BacktestRoundDetailSchema", ...]
     target_rounds: tuple[int, ...]
     latest_bias_direction: str
     generated_at: datetime
     through_round: int
     stale: bool
     input_fingerprint: str
+
+
+class BacktestMissSchema(ApiModel):
+    asset_id: int
+    asset_name: str
+    kind: AssetKind
+    expected: float
+    actual: int
+    error: float
+    absolute_error: float
+    p10: float
+    p90: float
+    within_interval: bool
+    predicted_price_direction: Literal["stay", "up", "down"]
+    actual_price_direction: Literal["stay", "up", "down"] | None
+
+
+class BacktestRoundDetailSchema(ApiModel):
+    target_round: int
+    observation_count: int
+    mae: float
+    bias: float
+    interval_coverage: float
+    price_direction_accuracy: float | None
+    top_misses: tuple[BacktestMissSchema, ...]
 
 
 def forecast_collection_schema(value: ForecastCollection) -> ForecastCollectionSchema:
@@ -106,6 +133,7 @@ def backtest_schema(value: BacktestReport) -> BacktestSchema:
         mae=value.result.mae,
         bias=value.result.bias,
         interval_coverage=value.result.interval_coverage,
+        round_details=tuple(_round_detail_schema(item) for item in value.round_details),
         target_rounds=value.target_rounds,
         latest_bias_direction=value.latest_bias_direction,
         generated_at=value.generated_at,
@@ -134,4 +162,32 @@ def _forecast_schema(value: ForecastView) -> ForecastItemSchema:
             ExplanationSchema.model_validate(item) for item in forecast.explanations
         ),
         price_direction=PriceDirectionSchema.model_validate(value.price_direction),
+    )
+
+
+def _round_detail_schema(value: BacktestRoundDetail) -> BacktestRoundDetailSchema:
+    return BacktestRoundDetailSchema(
+        target_round=value.target_round,
+        observation_count=value.observation_count,
+        mae=value.mae,
+        bias=value.bias,
+        interval_coverage=value.interval_coverage,
+        price_direction_accuracy=value.price_direction_accuracy,
+        top_misses=tuple(
+            BacktestMissSchema(
+                asset_id=item.asset_id,
+                asset_name=item.asset_name,
+                kind=item.kind,
+                expected=item.expected,
+                actual=item.actual,
+                error=item.error,
+                absolute_error=item.absolute_error,
+                p10=item.p10,
+                p90=item.p90,
+                within_interval=item.within_interval,
+                predicted_price_direction=item.predicted_price_direction,
+                actual_price_direction=item.actual_price_direction,
+            )
+            for item in value.top_misses
+        ),
     )

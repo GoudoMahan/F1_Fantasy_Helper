@@ -131,6 +131,15 @@ def test_backtest_uses_only_pre_lock_inputs() -> None:
     assert body["targetRounds"] == [11, 12]
     assert body["latestBiasDirection"] in ("over", "under", "neutral")
     assert 0 <= body["intervalCoverage"] <= 1
+    assert [detail["targetRound"] for detail in body["roundDetails"]] == [11, 12]
+    first_detail = body["roundDetails"][0]
+    assert first_detail["observationCount"] == 33
+    assert 0 <= first_detail["priceDirectionAccuracy"] <= 1
+    assert len(first_detail["topMisses"]) == 5
+    assert first_detail["topMisses"][0]["assetId"] > 0
+    assert first_detail["topMisses"][0]["kind"] in ("driver", "constructor")
+    assert first_detail["topMisses"][0]["predictedPriceDirection"] in ("stay", "up", "down")
+    assert first_detail["topMisses"][0]["actualPriceDirection"] in ("stay", "up", "down")
 
 
 def test_backtest_reuses_matching_persisted_summary(monkeypatch: pytest.MonkeyPatch) -> None:

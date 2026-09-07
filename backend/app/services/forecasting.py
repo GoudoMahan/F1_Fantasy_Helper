@@ -2,7 +2,6 @@ from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from statistics import fmean
 
 from sqlalchemy.orm import Session
 
@@ -13,7 +12,7 @@ from app.forecasting.models import (
     ForecastStrategy,
     PriceDirectionForecast,
 )
-from app.forecasting.pricing import predict_price_direction
+from app.forecasting.pricing import performance_momentum, predict_price_direction
 from app.persistence.asset_queries import AssetQueryRepository, AssetValueRow
 from app.seed.import_2026 import (
     CalendarEvent,
@@ -111,7 +110,7 @@ class ForecastQueryService:
         forecast = forecast_asset(model_input, context.strategy, MODEL_SEED)
         return ForecastView(
             forecast=forecast,
-            price_direction=predict_price_direction(price_changes, _momentum(scores)),
+            price_direction=predict_price_direction(price_changes, performance_momentum(scores)),
         )
 
 
@@ -156,12 +155,6 @@ def _round_scores(rows: list[AssetValueRow]) -> tuple[int, ...]:
         scores.append(row.season_points - previous)
         previous = row.season_points
     return tuple(scores)
-
-
-def _momentum(scores: tuple[int, ...]) -> float:
-    if not scores:
-        return 0.0
-    return fmean(scores[-3:]) - fmean(scores)
 
 
 def _rank(item: ForecastView) -> float:

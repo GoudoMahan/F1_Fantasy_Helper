@@ -57,7 +57,7 @@ class BacktestCaseBuilder:
             for asset_id, points in grouped.items()
         }
 
-    def _actuals(self, target_round: int) -> dict[int, int]:
+    def _actuals(self, target_round: int) -> dict[int, tuple[int, int]]:
         rows = self._session.execute(
             select(AssetSnapshot, SourceSnapshot)
             .join(Event, AssetSnapshot.event_id == Event.id)
@@ -69,7 +69,10 @@ class BacktestCaseBuilder:
             )
             .order_by(SourceSnapshot.fetched_at)
         ).all()
-        return {value.asset_id: value.round_points for value, _source in rows}
+        return {
+            value.asset_id: (value.round_points, value.round_change_tenths)
+            for value, _source in rows
+        }
 
 
 def _history_statement(target_round: int, lock_time: datetime):
@@ -107,7 +110,7 @@ def _case(
     target_round: int,
     lock_time: datetime,
     points: tuple[HistoryPoint, ...],
-    actual: int,
+    actual: tuple[int, int],
 ) -> BacktestCase:
     latest = points[-1]
     return BacktestCase(
@@ -121,7 +124,8 @@ def _case(
             round_scores=_scores(points),
             price_changes_tenths=tuple(item.price_change_tenths for item in points),
         ),
-        actual_points=actual,
+        actual_points=actual[0],
+        actual_price_change_tenths=actual[1],
         input_snapshots=tuple(
             BacktestSnapshot(
                 snapshot_id=item.source_id,

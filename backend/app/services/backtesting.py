@@ -7,13 +7,20 @@ from hashlib import sha256
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.forecasting.backtest import BacktestCase, BacktestResult, rolling_backtest
+from app.forecasting.backtest import (
+    BacktestCase,
+    BacktestResult,
+    BacktestRoundDetail,
+    rolling_backtest,
+    summarize_rounds,
+)
 from app.forecasting.models import ForecastStrategy
 from app.persistence.backtest_models import BacktestSummaryRecord
 from app.persistence.backtest_summary_repositories import (
     BacktestSummaryInput,
     BacktestSummaryKey,
     BacktestSummaryRepository,
+    round_details_from_json,
 )
 from app.persistence.models import AssetRecord, AssetSnapshot, Event, SourceSnapshot
 from app.seed.import_2026 import load_event_calendar
@@ -24,6 +31,7 @@ from app.services.forecasting import MODEL_SEED, MODEL_VERSION
 @dataclass(frozen=True, kw_only=True)
 class BacktestReport:
     result: BacktestResult
+    round_details: tuple[BacktestRoundDetail, ...]
     target_rounds: tuple[int, ...]
     latest_bias_direction: str
     generated_at: datetime
@@ -42,7 +50,7 @@ class BacktestQueryService:
     def __init__(self, session: Session, clock: Callable[[], datetime] | None = None) -> None:
         self._session = session
         self._summaries = BacktestSummaryRepository(session)
-        self._clock = clock or _utc_now
+        self._clock = clock or (lambda: datetime.now(UTC))
 
     def run(self, strategy: ForecastStrategy) -> BacktestReport | None:
         signature = self._input_signature()
@@ -55,7 +63,7 @@ class BacktestQueryService:
             input_fingerprint=signature.fingerprint,
         )
         cached = self._summaries.find(key)
-        if cached is not None:
+        if cached is not None and _has_round_details(cached):
             return _cached_report(cached)
         try:
             cases = self._cases()
@@ -68,8 +76,13 @@ class BacktestQueryService:
                 raise
             return _cached_report(stale, stale=True)
         rounds = tuple(sorted({case.target_round for case in cases}))
+        round_details = summarize_rounds(
+            result.predictions,
+            {case.asset.asset_id: case.asset.name for case in cases},
+        )
         report = BacktestReport(
             result=result,
+            round_details=round_details,
             target_rounds=rounds,
             latest_bias_direction=_latest_bias(result, rounds[-1]),
             generated_at=self._clock(),
@@ -134,10 +147,6 @@ def _latest_bias(result: BacktestResult, latest_round: int) -> str:
     return "neutral"
 
 
-def _aware(value: datetime) -> datetime:
-    return value if value.tzinfo else value.replace(tzinfo=UTC)
-
-
 def _rows_fingerprint(rows: list[tuple]) -> str:
     payload = [
         tuple(value.isoformat() if isinstance(value, datetime) else value for value in row)
@@ -160,6 +169,7 @@ def _summary_input(report: BacktestReport, strategy: ForecastStrategy) -> Backte
         interval_coverage=report.result.interval_coverage,
         target_rounds=report.target_rounds,
         latest_bias_direction=report.latest_bias_direction,
+        round_details=report.round_details,
     )
 
 
@@ -172,14 +182,18 @@ def _cached_report(value: BacktestSummaryRecord, stale: bool = False) -> Backtes
             interval_coverage=float(value.interval_coverage),
             predictions=(),
         ),
+        round_details=round_details_from_json(value.round_details_json),
         target_rounds=tuple(json.loads(value.target_rounds)),
         latest_bias_direction=value.latest_bias_direction,
-        generated_at=_aware(value.generated_at),
+        generated_at=value.generated_at.replace(tzinfo=value.generated_at.tzinfo or UTC),
         through_round=value.through_round,
         stale=stale,
         input_fingerprint=value.input_fingerprint,
     )
 
 
-def _utc_now() -> datetime:
-    return datetime.now(UTC)
+def _has_round_details(value: BacktestSummaryRecord) -> bool:
+    try:
+        return bool(round_details_from_json(value.round_details_json))
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        return False

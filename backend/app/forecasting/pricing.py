@@ -23,6 +23,12 @@ def predict_price_direction(
     )
 
 
+def performance_momentum(scores: tuple[int, ...]) -> float:
+    if not scores:
+        return 0.0
+    return fmean(scores[-3:]) - fmean(scores)
+
+
 def _confidence(history_size: int):
     if history_size >= 6:
         return "high"

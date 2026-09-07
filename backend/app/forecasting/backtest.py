@@ -2,8 +2,29 @@ from dataclasses import dataclass
 from datetime import datetime
 from statistics import fmean
 
+from app.forecasting.backtest_details import (
+    BacktestMiss,
+    BacktestPrediction,
+    BacktestPriceResult,
+    BacktestResult,
+    BacktestRoundDetail,
+    summarize_rounds,
+)
 from app.forecasting.baseline import forecast_asset
-from app.forecasting.models import ForecastInput, ForecastStrategy
+from app.forecasting.models import ForecastInput, ForecastStrategy, PriceDirectionForecast
+from app.forecasting.pricing import performance_momentum, predict_price_direction
+
+__all__ = [
+    "BacktestCase",
+    "BacktestMiss",
+    "BacktestPrediction",
+    "BacktestPriceResult",
+    "BacktestResult",
+    "BacktestRoundDetail",
+    "BacktestSnapshot",
+    "rolling_backtest",
+    "summarize_rounds",
+]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -19,29 +40,8 @@ class BacktestCase:
     target_lock_time: datetime
     asset: ForecastInput
     actual_points: int
+    actual_price_change_tenths: int | None
     input_snapshots: tuple[BacktestSnapshot, ...]
-
-
-@dataclass(frozen=True, kw_only=True)
-class BacktestPrediction:
-    target_round: int
-    asset_id: int
-    expected: float
-    actual: int
-    error: float
-    p10: float
-    p90: float
-    within_interval: bool
-    input_snapshot_ids: tuple[int, ...]
-
-
-@dataclass(frozen=True, kw_only=True)
-class BacktestResult:
-    observation_count: int
-    mae: float
-    bias: float
-    interval_coverage: float
-    predictions: tuple[BacktestPrediction, ...]
 
 
 def rolling_backtest(
@@ -76,6 +76,7 @@ def _predict(
     return BacktestPrediction(
         target_round=case.target_round,
         asset_id=case.asset.asset_id,
+        kind=case.asset.kind,
         expected=forecast.expected,
         actual=case.actual_points,
         error=error,
@@ -83,7 +84,34 @@ def _predict(
         p90=forecast.p90,
         within_interval=forecast.p10 <= case.actual_points <= forecast.p90,
         input_snapshot_ids=tuple(item.snapshot_id for item in case.input_snapshots),
+        price=_price_result(case),
     )
+
+
+def _price_result(case: BacktestCase) -> BacktestPriceResult:
+    direction = predict_price_direction(
+        case.asset.price_changes_tenths,
+        performance_momentum(case.asset.round_scores),
+    )
+    predicted = _predicted_direction(direction)
+    change = case.actual_price_change_tenths
+    actual = None
+    if change is not None:
+        actual = "up" if change > 0 else "down" if change < 0 else "stay"
+    return BacktestPriceResult(
+        predicted_direction=predicted,
+        actual_direction=actual,
+        correct=predicted == actual if actual is not None else None,
+    )
+
+
+def _predicted_direction(direction: PriceDirectionForecast) -> str:
+    candidates = (
+        ("stay", direction.stay_probability),
+        ("up", direction.up_probability),
+        ("down", direction.down_probability),
+    )
+    return max(candidates, key=lambda item: item[1])[0]
 
 
 def _validate_cutoff(case: BacktestCase) -> None:
