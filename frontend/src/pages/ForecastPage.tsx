@@ -7,6 +7,7 @@ import { BacktestPanel } from "../components/BacktestPanel";
 import { DataFreshness } from "../components/DataFreshness";
 import { ExplanationList } from "../components/ExplanationList";
 import { ForecastInterval } from "../components/ForecastInterval";
+import { ForecastReviewPanel } from "../components/ForecastReviewPanel";
 import { LineupCard } from "../components/LineupCard";
 import { LoadState } from "../components/LoadState";
 
@@ -31,6 +32,7 @@ export function ForecastPage() {
       <ForecastHeader forecast={forecast.data} />
       <ForecastToolbar strategy={strategy} pending={optimize.isPending} locked={forecast.data.isLocked} onStrategy={setStrategy} onGenerate={generate} />
       <BacktestPanel strategy={strategy} />
+      <ForecastReviewPanel strategy={strategy} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
         {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}

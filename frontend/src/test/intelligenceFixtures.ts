@@ -55,6 +55,8 @@ const recommended = (asset: ReturnType<typeof forecastAsset>) => ({
 });
 
 export const recommendationFixture = {
+  recommendationRunId: 41,
+  reused: false,
   targetRound: 11,
   eventName: "Hungarian Grand Prix",
   generatedAt: "2026-07-20T12:00:00Z",
@@ -83,4 +85,77 @@ export const backtestFixture = {
   intervalCoverage: 0.78,
   targetRounds: [11, 12],
   latestBiasDirection: "under",
+};
+
+export const forecastReviewsFixture = {
+  backtestRounds: [
+    {
+      targetRound: 12,
+      observationCount: 30,
+      mae: 7.25,
+      bias: -0.8,
+      intervalCoverage: 0.8,
+      priceDirectionAccuracy: 0.67,
+      topMisses: [
+        {
+          assetId: 1,
+          assetName: "Driver 1",
+          kind: "driver",
+          expected: 24.5,
+          actual: 10,
+          error: 14.5,
+          absoluteError: 14.5,
+          p10: 12,
+          p90: 35,
+          withinInterval: false,
+          predictedPriceDirection: "up",
+          actualPriceDirection: "stay",
+        },
+      ],
+    },
+  ],
+  savedRecommendations: [
+    {
+      runId: 52,
+      targetRound: 13,
+      eventName: "Italian Grand Prix",
+      generatedAt: "2026-09-01T12:00:00Z",
+      strategy: "balanced",
+      modelVersion: "baseline-2026.1",
+      budgetTenths: 1000,
+      lockedAssetIds: [1],
+      excludedAssetIds: [9],
+      constraintsFingerprint: "fixture-fingerprint",
+      status: "waiting_for_results",
+      lineups: [
+        {
+          rank: 1,
+          totalCostTenths: 930,
+          expected: 132.5,
+          p10: 56,
+          p90: 210,
+          objective: 125,
+          legalityVerified: true,
+          explanations: ["均衡策略得分最高"],
+          actualPoints: null,
+          error: null,
+          scoreBasis: "raw_asset_points",
+          assets: [
+            {
+              assetId: 1,
+              name: "Driver 1",
+              kind: "driver",
+              slotIndex: 0,
+              priceTenths: 100,
+              expected: 19.9,
+              p10: 8,
+              p90: 32,
+              actualPoints: null,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  source: freshSource,
 };

@@ -1,15 +1,19 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {
   backtestFixture,
   forecastFixture,
+  forecastReviewsFixture,
   recommendationFixture,
 } from "../test/intelligenceFixtures";
 import { renderWithProviders } from "../test/render";
 import { ForecastPage } from "./ForecastPage";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 it("switches strategy and renders a legal explainable lineup", async () => {
   // Arrange
@@ -18,6 +22,7 @@ it("switches strategy and renders a legal explainable lineup", async () => {
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = typeof input === "string" ? input : input.toString();
       if (init?.method === "POST") return Response.json(recommendationFixture);
+      if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
       if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
       if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
       return new Response("not found", { status: 404 });
@@ -46,6 +51,7 @@ it("disables lineup generation after the official lock deadline", async () => {
   // Arrange
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const path = typeof input === "string" ? input : input.toString();
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
     if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
     if (path.startsWith("/api/forecasts/next")) {
       return Response.json({ ...forecastFixture, isLocked: true });
@@ -59,4 +65,50 @@ it("disables lineup generation after the official lock deadline", async () => {
   // Assert
   expect(await screen.findByText("阵容已锁定 · 预测仅供复盘")).toBeVisible();
   expect(screen.getByRole("button", { name: "阵容已锁定" })).toBeDisabled();
+});
+
+it("keeps the forecast page visible when the review query fails", async () => {
+  // Arrange
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path.startsWith("/api/forecasts/reviews")) {
+      return Response.json({ detail: "Forecast reviews unavailable" }, { status: 500 });
+    }
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<ForecastPage />);
+
+  // Assert
+  expect(await screen.findByRole("alert", { name: "逐站复盘加载失败" })).toBeVisible();
+  expect(screen.getByRole("heading", { name: "下一站预测" })).toBeVisible();
+  expect(within(screen.getByRole("region", { name: "重点资产预测" })).getByText("Driver 1")).toBeVisible();
+});
+
+it("refreshes saved reviews after a lineup is generated", async () => {
+  // Arrange
+  let reviewRequests = 0;
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (init?.method === "POST") return Response.json(recommendationFixture);
+    if (path.startsWith("/api/forecasts/reviews")) {
+      reviewRequests += 1;
+      return Response.json(forecastReviewsFixture);
+    }
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+  renderWithProviders(<ForecastPage />);
+  await screen.findByText("锁定前数据回测");
+
+  // Act
+  fireEvent.click(screen.getByRole("button", { name: "生成推荐阵容" }));
+
+  // Assert
+  expect(await screen.findByText("合法性已复核")).toBeVisible();
+  expect(reviewRequests).toBe(2);
 });

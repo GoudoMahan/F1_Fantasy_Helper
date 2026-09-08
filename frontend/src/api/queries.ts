@@ -7,6 +7,7 @@ import {
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 import { request } from "./client";
+import type { ForecastReviewCollection } from "./forecastReviewTypes";
 import type {
   BacktestReport,
   CreatePersonalTeam,
@@ -79,6 +80,19 @@ export function useBacktest(
   });
 }
 
+export function useForecastReviews(
+  strategy: ForecastStrategy,
+  limit = 5,
+): UseQueryResult<ForecastReviewCollection, Error> {
+  return useQuery({
+    queryKey: ["forecast-reviews", season, strategy, limit],
+    queryFn: () =>
+      request<ForecastReviewCollection>(
+        `/api/forecasts/reviews?strategy=${strategy}&limit=${limit}`,
+      ),
+  });
+}
+
 export function useGenerateForecast(): UseMutationResult<
   ForecastGeneration,
   Error,
@@ -96,6 +110,7 @@ export function useGenerateForecast(): UseMutationResult<
 }
 
 export function useOptimizeLineup() {
+  const client = useQueryClient();
   return useMutation({
     mutationFn: (input: OptimizeRequest) =>
       request<RecommendationSet>("/api/recommendations/optimize", {
@@ -103,6 +118,8 @@ export function useOptimizeLineup() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(input),
       }),
+    onSuccess: () =>
+      client.invalidateQueries({ queryKey: ["forecast-reviews", season] }),
   });
 }
 

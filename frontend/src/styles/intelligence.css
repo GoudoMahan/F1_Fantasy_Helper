@@ -52,6 +52,41 @@
 .archive-button { padding: 9px 11px; color: var(--amber); border: 1px solid #755b27; background: transparent; cursor: pointer; font-size: .7rem; }
 .archive-button:disabled { opacity: .5; cursor: wait; }
 .backtest-panel > p { grid-column: 1 / -1; margin: 0; color: var(--green); font-size: .72rem; }
+.forecast-review { margin: 16px 0; overflow: hidden; }
+.forecast-review__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+.forecast-review__heading span { color: var(--muted); font: .64rem var(--mono); }
+.forecast-review__heading h2 { margin: 6px 0 0; font: 700 1.8rem var(--condensed); }
+.review-tabs { display: flex; border: 1px solid var(--line); }
+.review-tabs button { padding: 8px 12px; color: var(--muted); border: 0; background: transparent; cursor: pointer; }
+.review-tabs button.active { color: var(--track); background: var(--amber); }
+.review-loading, .review-empty, .review-alert { margin: 0; padding: 28px 22px; color: var(--muted); }
+.review-alert { color: var(--red); }
+.review-content { padding: 20px 22px; }
+.review-round-selector { display: flex; align-items: center; gap: 10px; }
+.review-round-selector label { color: var(--muted); font-size: .72rem; }
+.review-round-selector select { padding: 7px 9px; color: var(--text); border: 1px solid var(--line); background: var(--surface-2); }
+.evidence-badge, .review-status { margin-left: auto; padding: 6px 8px; color: var(--amber); border: 1px solid currentColor; font: .65rem var(--mono); }
+.review-metrics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 18px 0; }
+.review-metrics div { padding-left: 12px; border-left: 1px solid var(--line); }
+.review-metrics dt, .review-metrics dd { margin: 0; }
+.review-metrics dt { color: var(--muted); font-size: .66rem; }
+.review-metrics dd { margin-top: 5px; font: 700 .82rem var(--mono); }
+.review-note { color: var(--muted); font-size: .72rem; }
+.review-misses h3 { margin: 20px 0 8px; font: .72rem var(--mono); }
+.review-miss { display: grid; grid-template-columns: minmax(100px, .6fr) 1.4fr 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.review-miss span, .review-miss small { color: var(--muted); font-size: .68rem; }
+.saved-review-list { padding: 20px 22px; }
+.review-disclaimer { margin: 0 0 14px; color: var(--amber); font-size: .72rem; }
+.saved-review-card { padding: 16px; border: 1px solid var(--line); }
+.saved-review-card + .saved-review-card { margin-top: 12px; }
+.saved-review-card > header { display: flex; justify-content: space-between; gap: 16px; }
+.saved-review-card header small { display: block; margin-top: 5px; color: var(--muted); }
+.saved-review-card > p { color: var(--muted); font-size: .72rem; }
+.review-status--completed { color: var(--green); }
+.saved-lineups { display: grid; gap: 8px; }
+.saved-lineup { display: grid; grid-template-columns: auto 1fr 1fr; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.saved-lineup span, .saved-lineup small { color: var(--muted); font-size: .68rem; }
+.saved-lineup small { grid-column: 1 / -1; }
 .team-builder { margin-bottom: 34px; }
 .team-form { display: grid; gap: 18px; padding: 24px; }
 .team-form .field input { padding: 12px; color: var(--text); border: 1px solid var(--line); background: #08111d; }
@@ -100,6 +135,9 @@
   .constraint-list, .forecast-grid, .asset-picker > div, .lineup-assets, .advice-panel, .strategy-grid { grid-template-columns: 1fr; }
   .lineup-card__summary > div:last-child, .advice-metrics { text-align: left; }
   .transfer-pairs { grid-column: 1; }
-  .backtest-panel { grid-template-columns: 1fr; }
-  .backtest-panel dl { grid-template-columns: 1fr; }
+  .backtest-panel, .review-miss, .saved-lineup { grid-template-columns: 1fr; }
+  .backtest-panel dl, .review-metrics { grid-template-columns: 1fr; }
+  .forecast-review__heading, .review-round-selector, .saved-review-card > header { align-items: stretch; flex-direction: column; }
+  .evidence-badge { margin-left: 0; }
+  .saved-lineup small { grid-column: 1; }
 }

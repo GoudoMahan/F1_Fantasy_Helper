@@ -86,6 +86,8 @@ export interface LineupRecommendation {
 }
 
 export interface RecommendationSet {
+  recommendationRunId: number;
+  reused: boolean;
   targetRound: number;
   eventName: string;
   generatedAt: string;
