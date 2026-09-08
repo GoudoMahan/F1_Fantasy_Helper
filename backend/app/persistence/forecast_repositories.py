@@ -28,18 +28,19 @@ class ForecastRepository:
         self._session = session
 
     def save(self, forecast: ForecastCollection) -> ForecastSaveSummary:
-        event = self._event(forecast)
         fingerprint = _fingerprint(forecast.input_snapshot_ids)
-        existing = self._existing(event.id, forecast, fingerprint)
-        if existing is not None:
-            return _summary(existing.id, forecast, reused=True)
         try:
+            event = self._event(forecast)
+            existing = self._existing(event.id, forecast, fingerprint)
+            if existing is not None:
+                return _summary(existing.id, forecast, reused=True)
             run = self._store(event.id, forecast, fingerprint)
             self._session.commit()
             return _summary(run.id, forecast, reused=False)
         except IntegrityError as error:
             self._session.rollback()
-            existing = self._existing(event.id, forecast, fingerprint)
+            event = self._find_event(forecast)
+            existing = self._existing(event.id, forecast, fingerprint) if event else None
             if existing is not None and _is_unique_conflict(error):
                 return _summary(existing.id, forecast, reused=True)
             raise
@@ -48,15 +49,28 @@ class ForecastRepository:
             raise
 
     def _event(self, forecast: ForecastCollection) -> Event:
-        event = self._session.scalar(
+        event = self._find_event(forecast)
+        if event is not None:
+            return event
+        season = self._session.scalar(select(Season).where(Season.year == 2026))
+        if season is None:
+            raise ValueError("forecast target season must exist")
+        event = Event(
+            season_id=season.id,
+            round_number=forecast.target_round,
+            name=forecast.event_name,
+        )
+        self._session.add(event)
+        self._session.flush()
+        return event
+
+    def _find_event(self, forecast: ForecastCollection) -> Event | None:
+        return self._session.scalar(
             select(Event).join(Season).where(
                 Season.year == 2026,
                 Event.round_number == forecast.target_round,
             )
         )
-        if event is None:
-            raise ValueError("forecast target event must exist")
-        return event
 
     def _existing(
         self,

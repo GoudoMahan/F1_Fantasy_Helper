@@ -16,6 +16,7 @@ from app.persistence.forecast_models import (
 )
 from app.persistence.forecast_repositories import ForecastRepository
 from app.persistence.forecast_review_repositories import ForecastReviewRepository
+from app.persistence.models import Event
 from app.persistence.repositories import SnapshotRepository
 from app.seed.load_seed import parse_seed
 from app.services.forecasting import ForecastQueryService
@@ -44,6 +45,28 @@ def test_save_forecast_reuses_same_versioned_run(session: Session) -> None:
     assert session.scalar(select(func.count(ForecastRunRecord.id))) == 1
     assert session.scalar(select(func.count(ForecastPredictionRecord.id))) == 33
     assert session.scalar(select(func.count(ForecastInputSnapshotRecord.run_id))) == 1
+
+
+def test_save_forecast_creates_calendar_target_before_its_first_snapshot(
+    session: Session,
+) -> None:
+    # Arrange
+    SnapshotRepository(session).save_validated(parse_seed(SEED_PATH))
+    forecast = ForecastQueryService(
+        session,
+        lambda: datetime(2026, 9, 8, 12, tzinfo=UTC),
+    ).next_forecast(ForecastStrategy.BALANCED)
+    assert forecast is not None
+    assert forecast.target_round == 14
+
+    # Act
+    summary = ForecastRepository(session).save(forecast)
+
+    # Assert
+    event_record = session.scalar(select(Event).where(Event.round_number == 14))
+    assert summary.run_id > 0
+    assert event_record is not None
+    assert event_record.name == "Spanish Grand Prix"
 
 
 def test_review_completed_forecast_stores_actual_error(session: Session) -> None:
