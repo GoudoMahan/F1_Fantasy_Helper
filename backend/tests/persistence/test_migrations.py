@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 from alembic import command
 
@@ -93,4 +93,69 @@ def test_season_run_step_schema_tracks_round_retry_and_error_kind(tmp_path: Path
     assert any(
         set(constraint["column_names"]) == {"season_run_id", "round_number", "step_name"}
         for constraint in unique_constraints
+    )
+
+
+def test_forecast_review_migration_backfills_existing_backtest_rows(tmp_path: Path) -> None:
+    # Arrange
+    database_url = f"sqlite+pysqlite:///{(tmp_path / 'existing-backtest.db').as_posix()}"
+    config = _migration_config(database_url)
+    command.upgrade(config, "0007_season_run_orchestration")
+    engine = create_engine(database_url)
+    _insert_backtest_summary(engine)
+
+    # Act
+    command.upgrade(config, "head")
+    upgraded_column = _round_details_column(engine)
+    with engine.connect() as connection:
+        first_value = connection.scalar(
+            text("SELECT round_details_json FROM backtest_summaries")
+        )
+    command.downgrade(config, "0007_season_run_orchestration")
+    downgraded_columns = {
+        column["name"] for column in inspect(engine).get_columns("backtest_summaries")
+    }
+    command.upgrade(config, "head")
+
+    # Assert
+    with engine.connect() as connection:
+        second_value = connection.scalar(
+            text("SELECT round_details_json FROM backtest_summaries")
+        )
+    assert upgraded_column["nullable"] is False
+    assert upgraded_column["default"] is None
+    assert first_value == "[]"
+    assert "round_details_json" not in downgraded_columns
+    assert second_value == "[]"
+
+
+def _migration_config(database_url: str) -> Config:
+    config = Config(BACKEND_ROOT / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", database_url)
+    return config
+
+
+def _insert_backtest_summary(engine) -> None:
+    statement = text(
+        """
+        INSERT INTO backtest_summaries (
+            model_version, strategy, through_round, input_fingerprint,
+            generated_at, observation_count, mae, bias,
+            interval_coverage, target_rounds, latest_bias_direction
+        ) VALUES (
+            'baseline-2026.1', 'balanced', 12, 'fixture',
+            '2026-09-01 00:00:00', 1, 1.0, 0.0,
+            1.0, '[12]', 'neutral'
+        )
+        """
+    )
+    with engine.begin() as connection:
+        connection.execute(statement)
+
+
+def _round_details_column(engine):
+    return next(
+        column
+        for column in inspect(engine).get_columns("backtest_summaries")
+        if column["name"] == "round_details_json"
     )

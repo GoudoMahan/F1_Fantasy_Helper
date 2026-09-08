@@ -113,7 +113,7 @@ def _create_foreign_key_index(table_name: str, column_name: str) -> None:
 
 def _add_round_details_cache() -> None:
     with op.batch_alter_table("backtest_summaries") as batch:
-        batch.add_column(
-            sa.Column("round_details_json", sa.Text(), nullable=False, server_default="[]")
-        )
-        batch.alter_column("round_details_json", server_default=None)
+        batch.add_column(sa.Column("round_details_json", sa.Text(), nullable=True))
+    op.execute("UPDATE backtest_summaries SET round_details_json = '[]'")
+    with op.batch_alter_table("backtest_summaries") as batch:
+        batch.alter_column("round_details_json", nullable=False)
