@@ -1,7 +1,7 @@
-from pathlib import Path
-
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+
+from app.config import settings
 
 NAMING_CONVENTION = {
     "ix": "ix_%(table_name)s_%(column_0_label)s",
@@ -16,7 +16,6 @@ class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
-DATABASE_PATH = Path(__file__).parents[1] / "data" / "f1_fantasy.db"
-DATABASE_URL = f"sqlite+pysqlite:///{DATABASE_PATH.as_posix()}"
+DATABASE_URL = settings.database_url
 engine = create_engine(DATABASE_URL)
 SessionFactory = sessionmaker(engine, expire_on_commit=False)

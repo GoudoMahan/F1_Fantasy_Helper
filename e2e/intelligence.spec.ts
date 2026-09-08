@@ -17,21 +17,38 @@ test("保存策略并查看下一站建议", async ({ page, request }) => {
 });
 
 test("查看并保存可追溯预测版本", async ({ page }) => {
+  const forecastLoaded = waitForApi(page, "/api/forecasts/next", "GET");
   const backtestLoaded = waitForApi(page, "/api/forecasts/backtest", "GET");
   const reviewsLoaded = waitForApi(page, "/api/forecasts/reviews", "GET");
   await page.goto("/forecast");
   await expect(page.getByRole("heading", { name: "下一站预测" })).toBeVisible();
-  await Promise.all([backtestLoaded, reviewsLoaded]);
+  const [forecastResponse] = await Promise.all([forecastLoaded, backtestLoaded, reviewsLoaded]);
+  const forecastBody: unknown = await forecastResponse.json();
+  assertForecastClockEvidence(forecastBody);
   await expect(page.getByLabel("模型回测")).toContainText(/\d+ 个历史观测/);
   await page.getByRole("button", { name: "保存当前预测版本" }).click();
   await expect(page.getByRole("status")).toContainText("预测版本 #");
   const recommendationSaved = waitForApi(page, "/api/recommendations/optimize", "POST");
   const savedReviewsLoaded = waitForApi(page, "/api/forecasts/reviews", "GET");
   await page.getByRole("button", { name: "生成推荐阵容" }).click();
-  await Promise.all([recommendationSaved, savedReviewsLoaded]);
+  const [recommendationResponse, reviewsResponse] = await Promise.all([
+    recommendationSaved,
+    savedReviewsLoaded,
+  ]);
+  const recommendationBody: unknown = await recommendationResponse.json();
+  const reviewsBody: unknown = await reviewsResponse.json();
+  const recommendationRunId = positiveNumberField(recommendationBody, "recommendationRunId");
+  const saved = savedRecommendation(reviewsBody, recommendationRunId);
+  expect(saved.strategy).toBe("balanced");
+  expect(saved.status).toBe("waiting_for_results");
+  expect(saved.lineupAssetCounts.length).toBeGreaterThan(0);
+  expect(saved.lineupAssetCounts.every((count) => count === 7)).toBe(true);
   await expect(page.getByText("合法性已复核").first()).toBeVisible();
   await page.getByRole("button", { name: "真实推荐" }).click();
-  await expect(page.getByText("等待赛果").first()).toBeVisible();
+  const savedCard = page.locator("article.saved-review-card").filter({
+    hasText: `Round ${saved.targetRound}`,
+  });
+  await expect(savedCard.getByText("等待赛果")).toBeVisible();
   await expect(page.getByText("未计 Boost、Chip 和转会罚分")).toBeVisible();
 });
 
@@ -45,7 +62,8 @@ async function createTeam(page: Page): Promise<number> {
     (response) => response.url().endsWith("/api/personal-teams") && response.status() === 201,
   );
   await page.getByRole("button", { name: "保存阵容" }).click();
-  return (await (await created).json()).id as number;
+  const body: unknown = await (await created).json();
+  return positiveNumberField(body, "id");
 }
 
 async function editStrategy(page: Page): Promise<void> {
@@ -76,6 +94,59 @@ function waitForApi(page: Page, pathname: string, method: "GET" | "POST") {
     && response.request().method() === method
     && response.ok()
   ));
+}
+
+function assertForecastClockEvidence(value: unknown): void {
+  const body = objectValue(value, "forecast response");
+  expect(body.targetRound).toBe(14);
+  expect(body.eventName).toBe("Spanish Grand Prix");
+  expect(body.isLocked).toBe(false);
+}
+
+interface SavedRecommendationEvidence {
+  strategy: unknown;
+  status: unknown;
+  targetRound: number;
+  lineupAssetCounts: number[];
+}
+
+function savedRecommendation(value: unknown, runId: number): SavedRecommendationEvidence {
+  const body = objectValue(value, "reviews response");
+  const recommendations = arrayValue(body.savedRecommendations, "savedRecommendations");
+  const saved = recommendations
+    .map((item) => objectValue(item, "saved recommendation"))
+    .find((item) => item.runId === runId);
+  if (!saved) throw new Error(`reviews response omitted recommendation run ${runId}`);
+  const lineups = arrayValue(saved.lineups, "lineups");
+  return {
+    strategy: saved.strategy,
+    status: saved.status,
+    targetRound: positiveNumberField(saved, "targetRound"),
+    lineupAssetCounts: lineups.map((lineup) => {
+      const record = objectValue(lineup, "lineup");
+      return arrayValue(record.assets, "assets").length;
+    }),
+  };
+}
+
+function positiveNumberField(value: unknown, field: string): number {
+  const item = objectValue(value, "API response")[field];
+  if (typeof item !== "number" || !Number.isInteger(item) || item <= 0) {
+    throw new Error(`${field} must be a positive integer`);
+  }
+  return item;
+}
+
+function objectValue(value: unknown, label: string): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    throw new Error(`${label} must be an object`);
+  }
+  return value;
+}
+
+function arrayValue(value: unknown, label: string): unknown[] {
+  if (!Array.isArray(value)) throw new Error(`${label} must be an array`);
+  return value;
 }
 
 async function removeTeam(request: APIRequestContext, teamId: number | null): Promise<void> {
