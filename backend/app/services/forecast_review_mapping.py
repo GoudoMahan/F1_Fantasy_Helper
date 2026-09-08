@@ -79,9 +79,16 @@ def _lineup_review(
 
 def _is_complete(lineups: tuple[LineupRow, ...], actuals: dict[int, int]) -> bool:
     return bool(lineups) and all(
-        len(assets) == 7 and all(saved.asset_id in actuals for saved, _ in assets)
+        _has_required_composition(assets) and all(saved.asset_id in actuals for saved, _ in assets)
         for _, assets in lineups
     )
+
+
+def _has_required_composition(assets: LineupAssetRows) -> bool:
+    if any(saved.asset_kind != asset.kind for saved, asset in assets):
+        return False
+    kinds = tuple(saved.asset_kind for saved, _ in assets)
+    return kinds.count(AssetKind.DRIVER) == 5 and kinds.count(AssetKind.CONSTRUCTOR) == 2
 
 
 def _asset_contribution(

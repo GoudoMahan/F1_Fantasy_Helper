@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.forecasting.models import ForecastStrategy
-from app.persistence.models import AssetSnapshot
+from app.persistence.models import AssetRecord, AssetSnapshot
 from app.persistence.recommendation_models import (
     RecommendationLineupAssetRecord,
     RecommendationLineupRecord,
@@ -56,6 +56,51 @@ def test_reviews_keep_incomplete_saved_lineup_waiting_even_when_every_saved_asse
     missing = session.query(RecommendationLineupAssetRecord).filter_by(lineup_id=lineup.id).first()
     assert missing is not None
     session.delete(missing)
+    session.commit()
+
+    result = ForecastReviewQueryService(session, _clock).get(ForecastStrategy.BALANCED, limit=5)
+
+    recommendation = result.saved_recommendations[0]
+    assert recommendation.status == "waiting_for_results"
+    assert all(item.actual_points is None for item in recommendation.lineups[0].assets)
+
+
+def test_reviews_keep_wrong_asset_composition_waiting_when_all_seven_assets_scored(
+    session: Session,
+) -> None:
+    seed_recommendation_review_fixture(session, with_final_snapshot=True)
+    saved_asset = (
+        session.query(RecommendationLineupAssetRecord)
+        .filter_by(asset_kind="driver")
+        .order_by(RecommendationLineupAssetRecord.id)
+        .first()
+    )
+    assert saved_asset is not None
+    asset = session.get(AssetRecord, saved_asset.asset_id)
+    assert asset is not None
+    saved_asset.asset_kind = "constructor"
+    saved_asset.slot_index = 99
+    asset.kind = "constructor"
+    session.commit()
+
+    result = ForecastReviewQueryService(session, _clock).get(ForecastStrategy.BALANCED, limit=5)
+
+    recommendation = result.saved_recommendations[0]
+    assert recommendation.status == "waiting_for_results"
+    assert all(item.actual_points is None for item in recommendation.lineups[0].assets)
+
+
+def test_reviews_keep_saved_and_linked_asset_kind_mismatch_waiting(session: Session) -> None:
+    seed_recommendation_review_fixture(session, with_final_snapshot=True)
+    saved_assets = session.query(RecommendationLineupAssetRecord).all()
+    saved_driver = next(item for item in saved_assets if item.asset_kind == "driver")
+    saved_constructor = next(item for item in saved_assets if item.asset_kind == "constructor")
+    linked_driver = session.get(AssetRecord, saved_driver.asset_id)
+    linked_constructor = session.get(AssetRecord, saved_constructor.asset_id)
+    assert linked_driver is not None
+    assert linked_constructor is not None
+    linked_driver.kind = "constructor"
+    linked_constructor.kind = "driver"
     session.commit()
 
     result = ForecastReviewQueryService(session, _clock).get(ForecastStrategy.BALANCED, limit=5)
