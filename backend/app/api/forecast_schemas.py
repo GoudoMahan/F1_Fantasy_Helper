@@ -133,7 +133,7 @@ def backtest_schema(value: BacktestReport) -> BacktestSchema:
         mae=value.result.mae,
         bias=value.result.bias,
         interval_coverage=value.result.interval_coverage,
-        round_details=tuple(_round_detail_schema(item) for item in value.round_details),
+        round_details=tuple(backtest_round_detail_schema(item) for item in value.round_details),
         target_rounds=value.target_rounds,
         latest_bias_direction=value.latest_bias_direction,
         generated_at=value.generated_at,
@@ -165,7 +165,7 @@ def _forecast_schema(value: ForecastView) -> ForecastItemSchema:
     )
 
 
-def _round_detail_schema(value: BacktestRoundDetail) -> BacktestRoundDetailSchema:
+def backtest_round_detail_schema(value: BacktestRoundDetail) -> BacktestRoundDetailSchema:
     return BacktestRoundDetailSchema(
         target_round=value.target_round,
         observation_count=value.observation_count,

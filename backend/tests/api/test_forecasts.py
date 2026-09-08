@@ -13,12 +13,13 @@ from app.db import Base
 from app.domain.assets import NormalizedBatch, SnapshotPhase
 from app.forecasting.models import ForecastStrategy
 from app.main import create_app
-from app.persistence.models import AssetRecord, SourceSnapshot
+from app.persistence.models import AssetRecord, Event, SourceSnapshot
 from app.persistence.repositories import SnapshotRepository
 from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import parse_seed
 from app.services import backtesting
 from app.services.backtesting import BacktestQueryService
+from app.services.forecast_review_queries import ForecastReviewQueryService
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
 
@@ -299,6 +300,92 @@ def test_backtest_cached_api_response_with_real_sqlite_stays_under_500ms(tmp_pat
     assert elapsed < 0.5
 
 
+def test_forecast_reviews_empty_database_returns_empty_collections() -> None:
+    # Arrange
+    factory = _empty_factory()
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+
+    # Act
+    response = client.get("/api/forecasts/reviews?strategy=balanced&limit=5")
+
+    # Assert
+    assert response.status_code == 200
+    assert response.json() == {
+        "backtestRounds": [],
+        "savedRecommendations": [],
+        "source": None,
+    }
+
+
+def test_forecast_reviews_seeded_recommendation_returns_camel_case_fields() -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+    with factory() as session:
+        season_id = session.scalar(select(AssetRecord.season_id).limit(1))
+        assert season_id is not None
+        session.add(Event(season_id=season_id, round_number=13, name="Italian Grand Prix"))
+        session.commit()
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+    generated = client.post(
+        "/api/recommendations/optimize",
+        json={"strategy": "balanced", "budgetTenths": 1000},
+    )
+    assert generated.status_code == 200
+
+    # Act
+    response = client.get("/api/forecasts/reviews?strategy=balanced&limit=5")
+
+    # Assert
+    assert response.status_code == 200
+    saved = response.json()["savedRecommendations"][0]
+    assert saved["runId"] == generated.json()["recommendationRunId"]
+    assert saved["targetRound"] == 13
+    assert saved["status"] == "waiting_for_results"
+    assert saved["lineups"][0]["actualPoints"] is None
+    assert len(saved["lineups"][0]["assets"]) == 7
+    assert response.json()["source"]["url"]
+
+
+@pytest.mark.parametrize(
+    "query",
+    (
+        "strategy=balanced&limit=0",
+        "strategy=balanced&limit=21",
+        "strategy=unknown&limit=5",
+    ),
+)
+def test_forecast_reviews_reject_invalid_query_parameters(query: str) -> None:
+    # Arrange
+    client = TestClient(create_app(session_factory=_empty_factory(), clock=_backtest_clock))
+
+    # Act
+    response = client.get(f"/api/forecasts/reviews?{query}")
+
+    # Assert
+    assert response.status_code == 422
+
+
+def test_forecast_reviews_internal_error_does_not_leak_details(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    def fail(_self, _strategy, _limit=5):
+        raise RuntimeError("private database details")
+
+    monkeypatch.setattr(ForecastReviewQueryService, "get", fail)
+    client = TestClient(
+        create_app(session_factory=_empty_factory(), clock=_backtest_clock),
+        raise_server_exceptions=False,
+    )
+
+    # Act
+    response = client.get("/api/forecasts/reviews")
+
+    # Assert
+    assert response.status_code == 500
+    assert "private database details" not in response.text
+
+
 def _history_factory(
     through_round: int = 11,
     with_round_points: bool = False,
@@ -316,6 +403,16 @@ def _history_factory(
         for round_number in range(1, through_round + 1):
             repository.save_validated(_round_seed(seed, round_number, with_round_points))
     return factory
+
+
+def _empty_factory() -> sessionmaker[Session]:
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    return sessionmaker(engine, expire_on_commit=False)
 
 
 def _backtest_clock() -> datetime:
