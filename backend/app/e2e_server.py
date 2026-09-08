@@ -1,4 +1,6 @@
 import argparse
+import hmac
+import os
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -16,6 +18,8 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if settings.database_url != expected_url:
         raise RuntimeError("F1FH_DATABASE_URL must match the isolated E2E database path")
 
+    from fastapi import Header, HTTPException
+
     from app.db import Base, SessionFactory, engine
     from app.e2e_seed import seed_e2e_database
     from app.main import create_app
@@ -25,6 +29,18 @@ def main(arguments: Sequence[str] | None = None) -> int:
         with SessionFactory() as session:
             seed_e2e_database(session)
         application = create_app(session_factory=SessionFactory, clock=lambda: fixed_now)
+        cleanup_token = _cleanup_token()
+
+        @application.post("/api/e2e/cleanup", include_in_schema=False)
+        def cleanup_database(x_e2e_cleanup_token: str | None = Header(default=None)) -> dict:
+            if x_e2e_cleanup_token is None or not hmac.compare_digest(
+                x_e2e_cleanup_token, cleanup_token
+            ):
+                raise HTTPException(status_code=403, detail="Invalid E2E cleanup token")
+            engine.dispose()
+            _cleanup_database(database_path)
+            return {"cleaned": not database_path.exists()}
+
         _serve(application)
         return 0
     finally:
@@ -54,6 +70,13 @@ def _fixed_utc(value: str) -> datetime:
     if parsed.tzinfo is None:
         raise ValueError("E2E clock must include an explicit UTC offset")
     return parsed.astimezone(UTC)
+
+
+def _cleanup_token() -> str:
+    value = os.environ.get("F1FH_E2E_CLEANUP_TOKEN")
+    if not value:
+        raise RuntimeError("F1FH_E2E_CLEANUP_TOKEN is required")
+    return value
 
 
 def _serve(application) -> None:

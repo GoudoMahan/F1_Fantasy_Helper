@@ -5,9 +5,13 @@ import { join } from "node:path";
 
 const databasePath = join(tmpdir(), `f1fh-e2e-${randomUUID()}.db`);
 const databaseUrl = `sqlite+pysqlite:///${databasePath.replaceAll("\\", "/")}`;
+const cleanupToken = randomUUID();
+process.env.F1FH_E2E_DATABASE_PATH = databasePath;
+process.env.F1FH_E2E_CLEANUP_TOKEN = cleanupToken;
 
 export default defineConfig({
   testDir: ".",
+  globalTeardown: "./global-teardown.ts",
   timeout: 30_000,
   use: {
     baseURL: "http://127.0.0.1:5173",
@@ -22,7 +26,10 @@ export default defineConfig({
         "--now 2026-09-08T12:00:00Z",
       ].join(" "),
       cwd: "../backend",
-      env: { F1FH_DATABASE_URL: databaseUrl },
+      env: {
+        F1FH_DATABASE_URL: databaseUrl,
+        F1FH_E2E_CLEANUP_TOKEN: cleanupToken,
+      },
       url: "http://127.0.0.1:8000/api/health",
       reuseExistingServer: false,
     },
