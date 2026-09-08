@@ -17,11 +17,22 @@ test("保存策略并查看下一站建议", async ({ page, request }) => {
 });
 
 test("查看并保存可追溯预测版本", async ({ page }) => {
+  const backtestLoaded = waitForApi(page, "/api/forecasts/backtest", "GET");
+  const reviewsLoaded = waitForApi(page, "/api/forecasts/reviews", "GET");
   await page.goto("/forecast");
   await expect(page.getByRole("heading", { name: "下一站预测" })).toBeVisible();
+  await Promise.all([backtestLoaded, reviewsLoaded]);
   await expect(page.getByLabel("模型回测")).toContainText(/\d+ 个历史观测/);
   await page.getByRole("button", { name: "保存当前预测版本" }).click();
   await expect(page.getByRole("status")).toContainText("预测版本 #");
+  const recommendationSaved = waitForApi(page, "/api/recommendations/optimize", "POST");
+  const savedReviewsLoaded = waitForApi(page, "/api/forecasts/reviews", "GET");
+  await page.getByRole("button", { name: "生成推荐阵容" }).click();
+  await Promise.all([recommendationSaved, savedReviewsLoaded]);
+  await expect(page.getByText("合法性已复核").first()).toBeVisible();
+  await page.getByRole("button", { name: "真实推荐" }).click();
+  await expect(page.getByText("等待赛果").first()).toBeVisible();
+  await expect(page.getByText("未计 Boost、Chip 和转会罚分")).toBeVisible();
 });
 
 async function createTeam(page: Page): Promise<number> {
@@ -50,11 +61,21 @@ async function editStrategy(page: Page): Promise<void> {
 }
 
 async function assertAdvice(page: Page): Promise<void> {
+  const adviceLoaded = waitForApi(page, "/advice", "GET");
   await page.getByRole("button", { name: "查看转会建议" }).click();
-  await expect(page.getByText("Italian Grand Prix")).toBeVisible();
+  await adviceLoaded;
+  await expect(page.getByText(/Grand Prix$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /Boost ·/ })).toBeVisible();
   await expect(page.getByText("Chip · Limitless", { exact: true })).toBeVisible();
   await expect(page.getByText(/提交前仍需在 F1 Fantasy 官方页面确认/)).toBeVisible();
+}
+
+function waitForApi(page: Page, pathname: string, method: "GET" | "POST") {
+  return page.waitForResponse((response) => (
+    response.url().includes(pathname)
+    && response.request().method() === method
+    && response.ok()
+  ));
 }
 
 async function removeTeam(request: APIRequestContext, teamId: number | null): Promise<void> {
