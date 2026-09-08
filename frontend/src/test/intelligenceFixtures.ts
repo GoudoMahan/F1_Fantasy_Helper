@@ -113,6 +113,30 @@ export const forecastReviewsFixture = {
         },
       ],
     },
+    {
+      targetRound: 11,
+      observationCount: 18,
+      mae: 2.1,
+      bias: 3.4,
+      intervalCoverage: 0.55,
+      priceDirectionAccuracy: null,
+      topMisses: [
+        {
+          assetId: 8,
+          assetName: "Constructor Alpha",
+          kind: "constructor",
+          expected: 5,
+          actual: 20,
+          error: -15,
+          absoluteError: 15,
+          p10: 2,
+          p90: 14,
+          withinInterval: false,
+          predictedPriceDirection: "down",
+          actualPriceDirection: "up",
+        },
+      ],
+    },
   ],
   savedRecommendations: [
     {

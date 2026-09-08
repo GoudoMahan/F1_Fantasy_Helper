@@ -23,6 +23,7 @@ it("labels per-round model evidence as a lock-time backtest", async () => {
 
   // Assert
   expect(await screen.findByText("锁定前数据回测")).toBeVisible();
+  expect(screen.getByRole("button", { name: "模型回测" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("combobox", { name: "回测轮次" })).toHaveValue("12");
   expect(screen.getByText("Round 12")).toBeVisible();
   expect(screen.getByText("MAE 7.25")).toBeVisible();
@@ -31,15 +32,34 @@ it("labels per-round model evidence as a lock-time backtest", async () => {
   expect(screen.getByText(/预测 24\.5 · 实际 10\.0 · 误差 \+14\.5/)).toBeVisible();
 });
 
+it("updates metrics and misses when a different backtest round is selected", async () => {
+  // Arrange
+  stubReviews(forecastReviewsFixture);
+  renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
+  const selector = await screen.findByRole("combobox", { name: "回测轮次" });
+
+  // Act
+  fireEvent.change(selector, { target: { value: "11" } });
+
+  // Assert
+  expect(selector).toHaveValue("11");
+  expect(screen.getByText("MAE 2.10")).toBeVisible();
+  expect(screen.getByText("价格方向无数据")).toBeVisible();
+  expect(screen.getByText("Constructor Alpha")).toBeVisible();
+  expect(screen.queryByText("Driver 1")).not.toBeInTheDocument();
+});
+
 it("shows a saved recommendation waiting for official results", async () => {
   // Arrange
   stubReviews(forecastReviewsFixture);
   renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
+  const savedButton = await screen.findByRole("button", { name: "真实推荐" });
 
   // Act
-  fireEvent.click(await screen.findByRole("tab", { name: "真实推荐" }));
+  fireEvent.click(savedButton);
 
   // Assert
+  expect(savedButton).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByText("Italian Grand Prix · Round 13")).toBeVisible();
   expect(screen.getByText(/均衡策略/)).toBeVisible();
   expect(screen.getByText("等待赛果")).toBeVisible();
@@ -52,7 +72,7 @@ it("does not invent saved recommendations for historical rounds", async () => {
   renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
 
   // Act
-  fireEvent.click(await screen.findByRole("tab", { name: "真实推荐" }));
+  fireEvent.click(await screen.findByRole("button", { name: "真实推荐" }));
 
   // Assert
   expect(
@@ -80,7 +100,7 @@ it("shows the raw lineup result after official results are complete", async () =
   renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
 
   // Act
-  fireEvent.click(await screen.findByRole("tab", { name: "真实推荐" }));
+  fireEvent.click(await screen.findByRole("button", { name: "真实推荐" }));
 
   // Assert
   expect(screen.getByText("已完成")).toBeVisible();

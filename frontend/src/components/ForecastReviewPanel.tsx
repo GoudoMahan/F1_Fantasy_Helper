@@ -15,7 +15,7 @@ export function ForecastReviewPanel({ strategy }: { strategy: ForecastStrategy }
     <section className="forecast-review panel" aria-label="逐站复盘" aria-busy={reviews.isPending}>
       <header className="forecast-review__heading">
         <div><span>DECISION REVIEW</span><h2>逐站复盘</h2></div>
-        <div className="review-tabs" role="tablist" aria-label="复盘类型">
+        <div className="review-tabs" role="group" aria-label="复盘类型">
           <TabButton active={tab === "backtest"} onClick={() => setTab("backtest")}>模型回测</TabButton>
           <TabButton active={tab === "saved"} onClick={() => setTab("saved")}>真实推荐</TabButton>
         </div>
@@ -32,7 +32,7 @@ interface TabButtonProps {
 }
 
 function TabButton({ active, onClick, children }: TabButtonProps) {
-  return <button type="button" role="tab" aria-selected={active} className={active ? "active" : ""} onClick={onClick}>{children}</button>;
+  return <button type="button" aria-pressed={active} className={active ? "active" : ""} onClick={onClick}>{children}</button>;
 }
 
 type ReviewsQuery = ReturnType<typeof useForecastReviews>;

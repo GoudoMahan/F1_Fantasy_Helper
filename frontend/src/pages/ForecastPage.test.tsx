@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { useForecastReviews } from "../api/queries";
 import {
   backtestFixture,
   forecastFixture,
@@ -90,25 +91,43 @@ it("keeps the forecast page visible when the review query fails", async () => {
 
 it("refreshes saved reviews after a lineup is generated", async () => {
   // Arrange
-  let reviewRequests = 0;
+  const reviewRequests: string[] = [];
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = typeof input === "string" ? input : input.toString();
     if (init?.method === "POST") return Response.json(recommendationFixture);
     if (path.startsWith("/api/forecasts/reviews")) {
-      reviewRequests += 1;
+      reviewRequests.push(path);
       return Response.json(forecastReviewsFixture);
     }
     if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
     if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
     return new Response("not found", { status: 404 });
   }));
-  renderWithProviders(<ForecastPage />);
-  await screen.findByText("锁定前数据回测");
+  renderWithProviders(<><ForecastPage /><ReviewQueryObservers /></>);
+  await waitFor(() => {
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=balanced&limit=5")).toBe(1);
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=stable&limit=1")).toBe(1);
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=aggressive&limit=20")).toBe(1);
+  });
 
   // Act
   fireEvent.click(screen.getByRole("button", { name: "生成推荐阵容" }));
 
   // Assert
   expect(await screen.findByText("合法性已复核")).toBeVisible();
-  expect(reviewRequests).toBe(2);
+  await waitFor(() => {
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=balanced&limit=5")).toBe(2);
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=stable&limit=1")).toBe(2);
+    expect(requestCount(reviewRequests, "/api/forecasts/reviews?strategy=aggressive&limit=20")).toBe(2);
+  });
 });
+
+function ReviewQueryObservers() {
+  useForecastReviews("stable", 1);
+  useForecastReviews("aggressive", 20);
+  return null;
+}
+
+function requestCount(requests: string[], expected: string): number {
+  return requests.filter((request) => request === expected).length;
+}
