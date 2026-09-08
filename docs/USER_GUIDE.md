@@ -4,7 +4,7 @@
 
 ## 1. 首次安装
 
-需要 Python 3.11、Node.js 20 或更高版本，以及 Microsoft Edge。以下命令均在项目根目录执行：
+运行应用需要 Python 3.11、Node.js 20 或更高版本；只有执行 Playwright E2E 验收时才需要 Microsoft Edge。以下命令均在项目根目录执行：
 
 ```powershell
 py -3.11 -m venv .venv
@@ -23,7 +23,7 @@ Set-Location backend
 Set-Location ..
 ```
 
-再次拉取代码后，通常只需重新执行 `alembic upgrade head`；只有依赖锁文件变化时才需重新执行 `pip install` 或 `npm ci`。
+再次拉取代码后，通常只需重新执行 `alembic upgrade head`。`backend/pyproject.toml` 变化时重新执行 `pip install`；`frontend/package-lock.json` 或 `e2e/package-lock.json` 变化时在对应目录重新执行 `npm ci`。
 
 ## 2. 启动与停止
 
