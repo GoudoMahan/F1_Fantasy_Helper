@@ -29,24 +29,28 @@ class ForecastRepository:
 
     def save(self, forecast: ForecastCollection) -> ForecastSaveSummary:
         fingerprint = _fingerprint(forecast.input_snapshot_ids)
-        try:
-            event = self._event(forecast)
-            existing = self._existing(event.id, forecast, fingerprint)
-            if existing is not None:
-                return _summary(existing.id, forecast, reused=True)
-            run = self._store(event.id, forecast, fingerprint)
-            self._session.commit()
-            return _summary(run.id, forecast, reused=False)
-        except IntegrityError as error:
-            self._session.rollback()
-            event = self._find_event(forecast)
-            existing = self._existing(event.id, forecast, fingerprint) if event else None
-            if existing is not None and _is_unique_conflict(error):
-                return _summary(existing.id, forecast, reused=True)
-            raise
-        except Exception:
-            self._session.rollback()
-            raise
+        for attempt in range(2):
+            try:
+                event = self._event(forecast)
+                existing = self._existing(event.id, forecast, fingerprint)
+                if existing is not None:
+                    return _summary(existing.id, forecast, reused=True)
+                run = self._store(event.id, forecast, fingerprint)
+                self._session.commit()
+                return _summary(run.id, forecast, reused=False)
+            except IntegrityError as error:
+                self._session.rollback()
+                event = self._find_event(forecast)
+                existing = self._existing(event.id, forecast, fingerprint) if event else None
+                if existing is not None and _is_forecast_unique_conflict(error):
+                    return _summary(existing.id, forecast, reused=True)
+                if attempt == 0 and event is not None and _is_event_unique_conflict(error):
+                    continue
+                raise
+            except Exception:
+                self._session.rollback()
+                raise
+        raise RuntimeError("forecast save retry exhausted")
 
     def _event(self, forecast: ForecastCollection) -> Event:
         event = self._find_event(forecast)
@@ -158,8 +162,12 @@ def _fingerprint(source_ids: tuple[int, ...]) -> str:
     return sha256(value.encode()).hexdigest()
 
 
-def _is_unique_conflict(error: IntegrityError) -> bool:
+def _is_forecast_unique_conflict(error: IntegrityError) -> bool:
     return "UNIQUE constraint failed: forecast_runs." in str(error.orig)
+
+
+def _is_event_unique_conflict(error: IntegrityError) -> bool:
+    return "UNIQUE constraint failed: events.season_id, events.round_number" in str(error.orig)
 
 
 def _decimal(value: float) -> Decimal:

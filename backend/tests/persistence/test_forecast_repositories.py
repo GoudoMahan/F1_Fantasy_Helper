@@ -1,6 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Barrier
 
 from sqlalchemy import create_engine, event, func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -128,6 +130,37 @@ def test_save_recovers_when_concurrent_forecast_insert_wins(tmp_path: Path) -> N
         assert loser.scalar(select(func.count(ForecastRunRecord.id))) == 1
 
 
+def test_concurrent_same_forecast_creates_one_missing_target_event(tmp_path: Path) -> None:
+    # Arrange
+    factory = _sqlite_factory(tmp_path)
+    forecast = _future_forecast(factory)
+
+    # Act
+    summaries = _concurrent_saves(factory, (forecast, forecast))
+
+    # Assert
+    assert summaries[0].run_id == summaries[1].run_id
+    assert {summary.reused for summary in summaries} == {False, True}
+    assert _row_count(factory, Event) == 2
+    assert _row_count(factory, ForecastRunRecord) == 1
+
+
+def test_concurrent_different_forecasts_share_missing_target_event(tmp_path: Path) -> None:
+    # Arrange
+    factory = _sqlite_factory(tmp_path)
+    forecast = _future_forecast(factory)
+    changed = replace(forecast, model_version="candidate-2026.1")
+
+    # Act
+    summaries = _concurrent_saves(factory, (forecast, changed))
+
+    # Assert
+    assert summaries[0].run_id != summaries[1].run_id
+    assert all(not summary.reused for summary in summaries)
+    assert _row_count(factory, Event) == 2
+    assert _row_count(factory, ForecastRunRecord) == 2
+
+
 def _sqlite_factory(tmp_path: Path) -> sessionmaker[Session]:
     engine = create_engine(
         f"sqlite+pysqlite:///{(tmp_path / 'forecasts.db').as_posix()}",
@@ -137,3 +170,39 @@ def _sqlite_factory(tmp_path: Path) -> sessionmaker[Session]:
         connection.exec_driver_sql("PRAGMA journal_mode=WAL")
     Base.metadata.create_all(engine)
     return sessionmaker(engine, expire_on_commit=False)
+
+
+def _future_forecast(factory: sessionmaker[Session]):
+    with factory() as setup:
+        SnapshotRepository(setup).save_validated(parse_seed(SEED_PATH))
+        forecast = ForecastQueryService(
+            setup,
+            lambda: datetime(2026, 9, 8, 12, tzinfo=UTC),
+        ).next_forecast(ForecastStrategy.BALANCED)
+        assert forecast is not None
+        assert setup.scalar(select(Event).where(Event.round_number == 14)) is None
+        return forecast
+
+
+def _concurrent_saves(factory, forecasts):
+    barrier = Barrier(len(forecasts))
+
+    def save(forecast):
+        with factory() as database_session:
+            def pause_for_competitor(session: Session, *_args: object) -> None:
+                if any(isinstance(item, Event) for item in session.new):
+                    barrier.wait(timeout=5)
+
+            event.listen(database_session, "before_flush", pause_for_competitor)
+            try:
+                return ForecastRepository(database_session).save(forecast)
+            finally:
+                event.remove(database_session, "before_flush", pause_for_competitor)
+
+    with ThreadPoolExecutor(max_workers=len(forecasts)) as executor:
+        return tuple(executor.map(save, forecasts))
+
+
+def _row_count(factory, model) -> int:
+    with factory() as database_session:
+        return database_session.scalar(select(func.count(model.id))) or 0
