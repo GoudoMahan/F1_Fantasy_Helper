@@ -20,6 +20,9 @@ EXPECTED_TABLES = {
     "season_run_steps",
     "season_leases",
     "backtest_summaries",
+    "recommendation_runs",
+    "recommendation_lineups",
+    "recommendation_lineup_assets",
 }
 
 
@@ -108,25 +111,59 @@ def test_forecast_review_migration_backfills_existing_backtest_rows(tmp_path: Pa
     command.upgrade(config, "head")
     upgraded_column = _round_details_column(engine)
     with engine.connect() as connection:
-        first_value = connection.scalar(
-            text("SELECT round_details_json FROM backtest_summaries")
-        )
+        first_value = connection.scalar(text("SELECT round_details_json FROM backtest_summaries"))
     command.downgrade(config, "0007_season_run_orchestration")
     downgraded_columns = {
         column["name"] for column in inspect(engine).get_columns("backtest_summaries")
+    }
+    downgraded_tables = set(inspect(engine).get_table_names())
+    command.upgrade(config, "head")
+
+    # Assert
+    with engine.connect() as connection:
+        second_value = connection.scalar(text("SELECT round_details_json FROM backtest_summaries"))
+    assert upgraded_column["nullable"] is False
+    assert upgraded_column["default"] is None
+    assert first_value == "[]"
+    assert "round_details_json" not in downgraded_columns
+    assert {
+        "recommendation_runs",
+        "recommendation_lineups",
+        "recommendation_lineup_assets",
+    }.isdisjoint(downgraded_tables)
+    assert second_value == "[]"
+
+
+def test_recommendation_median_migration_preserves_legacy_null(tmp_path: Path) -> None:
+    # Arrange
+    database_url = f"sqlite+pysqlite:///{(tmp_path / 'lineup-median.db').as_posix()}"
+    config = _migration_config(database_url)
+    command.upgrade(config, "0008_forecast_review_details")
+    engine = create_engine(database_url)
+    _insert_legacy_recommendation_lineup(engine)
+
+    # Act
+    command.upgrade(config, "head")
+    with engine.connect() as connection:
+        first_value = connection.scalar(text("SELECT median FROM recommendation_lineups"))
+    command.downgrade(config, "0008_forecast_review_details")
+    downgraded_columns = {
+        column["name"] for column in inspect(engine).get_columns("recommendation_lineups")
     }
     command.upgrade(config, "head")
 
     # Assert
     with engine.connect() as connection:
-        second_value = connection.scalar(
-            text("SELECT round_details_json FROM backtest_summaries")
-        )
-    assert upgraded_column["nullable"] is False
-    assert upgraded_column["default"] is None
-    assert first_value == "[]"
-    assert "round_details_json" not in downgraded_columns
-    assert second_value == "[]"
+        second_value = connection.scalar(text("SELECT median FROM recommendation_lineups"))
+    median_column = next(
+        column
+        for column in inspect(engine).get_columns("recommendation_lineups")
+        if column["name"] == "median"
+    )
+    assert first_value is None
+    assert "median" not in downgraded_columns
+    assert second_value is None
+    assert median_column["nullable"] is True
 
 
 def _migration_config(database_url: str) -> Config:
@@ -159,3 +196,30 @@ def _round_details_column(engine):
         for column in inspect(engine).get_columns("backtest_summaries")
         if column["name"] == "round_details_json"
     )
+
+
+def _insert_legacy_recommendation_lineup(engine) -> None:
+    statements = (
+        "INSERT INTO seasons (id, year) VALUES (1, 2026)",
+        "INSERT INTO events (id, season_id, round_number, name) VALUES (1, 1, 13, 'Round 13')",
+        """
+        INSERT INTO forecast_runs (
+            id, event_id, generated_at, strategy, model_version, seed, input_fingerprint
+        ) VALUES (1, 1, '2026-09-01 00:00:00', 'balanced', 'baseline-2026.1', 2026, 'legacy')
+        """,
+        """
+        INSERT INTO recommendation_runs (
+            id, forecast_run_id, generated_at, strategy, budget_tenths,
+            locked_asset_ids_json, excluded_asset_ids_json, constraints_fingerprint
+        ) VALUES (1, 1, '2026-09-01 00:00:00', 'balanced', 1000, '[]', '[]', 'legacy')
+        """,
+        """
+        INSERT INTO recommendation_lineups (
+            id, recommendation_run_id, rank, total_cost_tenths, expected,
+            p10, p90, objective, legality_verified, explanations_json
+        ) VALUES (1, 1, 1, 900, 77, 60, 90, 77, 1, '[]')
+        """,
+    )
+    with engine.begin() as connection:
+        for statement in statements:
+            connection.execute(text(statement))

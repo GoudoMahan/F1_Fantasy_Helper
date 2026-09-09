@@ -30,6 +30,7 @@ class RecommendationLineupReviewSchema(ApiModel):
     total_cost_tenths: int
     expected: float
     p10: float
+    median: float | None
     p90: float
     objective: float
     legality_verified: bool
@@ -100,6 +101,7 @@ def _lineup_review_schema(
         total_cost_tenths=value.total_cost_tenths,
         expected=value.expected,
         p10=value.p10,
+        median=value.median,
         p90=value.p90,
         objective=value.objective,
         legality_verified=value.legality_verified,

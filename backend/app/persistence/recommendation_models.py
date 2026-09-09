@@ -57,6 +57,7 @@ class RecommendationLineupRecord(Base):
     total_cost_tenths: Mapped[int] = mapped_column(Integer, nullable=False)
     expected: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     p10: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
+    median: Mapped[Decimal | None] = mapped_column(Numeric(12, 4), nullable=True)
     p90: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     objective: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     legality_verified: Mapped[bool] = mapped_column(Boolean, nullable=False)

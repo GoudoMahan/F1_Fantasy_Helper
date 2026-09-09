@@ -46,6 +46,7 @@ export interface RecommendationLineupReview {
   totalCostTenths: number;
   expected: number;
   p10: number;
+  median: number | null;
   p90: number;
   objective: number;
   legalityVerified: boolean;

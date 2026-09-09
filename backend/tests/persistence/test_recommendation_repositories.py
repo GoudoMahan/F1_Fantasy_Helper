@@ -283,6 +283,21 @@ def test_save_recovers_when_concurrent_recommendation_insert_wins(tmp_path: Path
         assert loser.scalar(select(func.count(RecommendationRunRecord.id))) == 1
 
 
+def test_save_persists_the_simulated_lineup_median(session: Session) -> None:
+    # Arrange
+    forecast_run_id = _forecast_run_id(session)
+    constraints = LineupConstraints(budget_tenths=1000)
+    recommendation = _recommendation(session, constraints)
+
+    # Act
+    RecommendationRepository(session).save(forecast_run_id, constraints, recommendation)
+
+    # Assert
+    saved_lineup = session.scalar(select(RecommendationLineupRecord))
+    assert saved_lineup is not None
+    assert float(saved_lineup.median) == recommendation.lineups[0].median
+
+
 def _sqlite_factory(tmp_path: Path) -> sessionmaker[Session]:
     engine = create_engine(
         f"sqlite+pysqlite:///{(tmp_path / 'recommendations.db').as_posix()}",

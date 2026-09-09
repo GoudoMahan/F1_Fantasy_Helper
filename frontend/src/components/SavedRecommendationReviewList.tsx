@@ -27,13 +27,14 @@ function SavedRecommendationCard({ item }: { item: SavedRecommendationReview }) 
 }
 
 function SavedLineup({ lineup }: { lineup: RecommendationLineupReview }) {
+  const median = lineup.median === null ? "暂无" : lineup.median.toFixed(1);
   const result = lineup.actualPoints === null
     ? "普通实际总分待赛果完成后计算"
     : `普通实际总分 ${lineup.actualPoints.toFixed(1)} · 误差 ${signed(lineup.error)}`;
   return (
     <section className="saved-lineup">
       <strong>阵容 #{lineup.rank}</strong>
-      <span>预测 P10/P50/P90：{lineup.p10.toFixed(1)} / {lineup.expected.toFixed(1)} / {lineup.p90.toFixed(1)}</span>
+      <span>预测 P10/P50/P90：{lineup.p10.toFixed(1)} / {median} / {lineup.p90.toFixed(1)}</span>
       <span>{result}</span>
       <small>{lineup.assets.map((asset) => `${asset.name}${asset.actualPoints === null ? "" : ` ${asset.actualPoints}`}`).join(" · ")}</small>
     </section>

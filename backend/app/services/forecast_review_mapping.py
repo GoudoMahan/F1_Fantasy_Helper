@@ -66,6 +66,7 @@ def _lineup_review(
         total_cost_tenths=lineup.total_cost_tenths,
         expected=expected,
         p10=float(lineup.p10),
+        median=float(lineup.median) if lineup.median is not None else None,
         p90=float(lineup.p90),
         objective=float(lineup.objective),
         legality_verified=lineup.legality_verified,

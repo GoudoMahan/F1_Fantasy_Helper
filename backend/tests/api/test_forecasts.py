@@ -342,6 +342,7 @@ def test_forecast_reviews_seeded_recommendation_returns_camel_case_fields() -> N
     assert saved["targetRound"] == 13
     assert saved["status"] == "waiting_for_results"
     assert saved["lineups"][0]["actualPoints"] is None
+    assert saved["lineups"][0]["median"] == generated.json()["lineups"][0]["median"]
     assert len(saved["lineups"][0]["assets"]) == 7
     assert response.json()["source"]["url"]
 

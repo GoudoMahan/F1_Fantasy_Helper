@@ -148,6 +148,20 @@ def test_optimizer_endpoint_rechecks_clock_before_persisting_recommendation() ->
     assert _count_recommendations(factory) == 0
 
 
+def test_optimizer_endpoint_returns_the_simulated_lineup_median() -> None:
+    # Arrange
+    client = _seeded_client()
+
+    # Act
+    response = client.post("/api/recommendations/optimize", json={})
+
+    # Assert
+    assert response.status_code == 200
+    for lineup in response.json()["lineups"]:
+        assert lineup["p10"] <= lineup["median"] <= lineup["p90"]
+        assert lineup["median"] != lineup["expected"]
+
+
 def _seeded_client() -> TestClient:
     factory = _seeded_factory()
     return TestClient(

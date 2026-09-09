@@ -34,3 +34,11 @@ def test_backtest_summary_has_round_details_cache() -> None:
 
     # Assert
     assert "round_details_json" in columns
+
+
+def test_recommendation_lineup_median_is_optional_for_legacy_rows() -> None:
+    # Arrange and Act
+    median = RecommendationLineupRecord.__table__.columns["median"]
+
+    # Assert
+    assert median.nullable is True

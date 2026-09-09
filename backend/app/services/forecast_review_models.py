@@ -27,6 +27,7 @@ class RecommendationLineupReview:
     total_cost_tenths: int
     expected: float
     p10: float
+    median: float | None
     p90: float
     objective: float
     legality_verified: bool

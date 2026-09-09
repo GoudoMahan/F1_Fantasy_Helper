@@ -79,6 +79,7 @@ export interface LineupRecommendation {
   totalCostTenths: number;
   expected: number;
   p10: number;
+  median: number;
   p90: number;
   objective: number;
   explanations: string[];

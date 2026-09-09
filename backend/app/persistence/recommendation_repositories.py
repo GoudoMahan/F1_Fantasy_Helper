@@ -162,6 +162,7 @@ def _lineup_record(
         total_cost_tenths=lineup.total_cost_tenths,
         expected=_decimal(lineup.expected),
         p10=_decimal(lineup.p10),
+        median=_decimal(lineup.median),
         p90=_decimal(lineup.p90),
         objective=_decimal(lineup.objective),
         legality_verified=lineup.legality_verified,

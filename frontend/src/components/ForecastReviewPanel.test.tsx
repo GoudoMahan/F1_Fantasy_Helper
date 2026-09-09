@@ -64,6 +64,26 @@ it("shows a saved recommendation waiting for official results", async () => {
   expect(screen.getByText(/均衡策略/)).toBeVisible();
   expect(screen.getByText("等待赛果")).toBeVisible();
   expect(screen.getByText("未计 Boost、Chip 和转会罚分")).toBeVisible();
+  expect(screen.getByText("预测 P10/P50/P90：56.0 / 130.3 / 210.0")).toBeVisible();
+  expect(screen.queryByText(/56\.0 \/ 132\.5 \/ 210\.0/)).not.toBeInTheDocument();
+});
+
+it("marks P50 unavailable for a legacy saved recommendation", async () => {
+  // Arrange
+  const saved = forecastReviewsFixture.savedRecommendations[0];
+  const lineup = saved.lineups[0];
+  stubReviews({
+    ...forecastReviewsFixture,
+    savedRecommendations: [{ ...saved, lineups: [{ ...lineup, median: null }] }],
+  });
+  renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
+
+  // Act
+  fireEvent.click(await screen.findByRole("button", { name: "真实推荐" }));
+
+  // Assert
+  expect(screen.getByText("预测 P10/P50/P90：56.0 / 暂无 / 210.0")).toBeVisible();
+  expect(screen.queryByText(/56\.0 \/ 132\.5 \/ 210\.0/)).not.toBeInTheDocument();
 });
 
 it("does not invent saved recommendations for historical rounds", async () => {

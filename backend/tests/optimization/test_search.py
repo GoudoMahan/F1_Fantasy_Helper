@@ -26,6 +26,8 @@ def test_optimizer_returns_best_legal_lineup_stably() -> None:
     assert first[0].lineup.driver_ids == (1, 2, 3, 4, 5)
     assert first[0].lineup.constructor_ids == (7, 8)
     assert first[0].p10 != sum(asset.p10 for asset in (*drivers, *constructors[:2]))
+    assert first[0].median == 122.64
+    assert first[0].median != first[0].expected
     assert all(validate_lineup(item.lineup, assets, constraints).is_legal for item in first)
 
 

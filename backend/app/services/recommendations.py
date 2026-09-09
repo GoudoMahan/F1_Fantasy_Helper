@@ -25,6 +25,7 @@ class LineupRecommendation:
     total_cost_tenths: int
     expected: float
     p10: float
+    median: float
     p90: float
     objective: float
     explanations: tuple[str, ...]
@@ -145,6 +146,7 @@ def _recommendation(
         total_cost_tenths=optimized.total_cost_tenths,
         expected=optimized.expected,
         p10=optimized.p10,
+        median=optimized.median,
         p90=optimized.p90,
         objective=optimized.objective,
         explanations=optimized.explanations,

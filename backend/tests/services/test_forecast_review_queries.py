@@ -25,6 +25,23 @@ def test_reviews_return_waiting_saved_recommendation_before_final_snapshot(
 
     assert result.saved_recommendations[0].run_id == saved.run_id
     assert result.saved_recommendations[0].status == "waiting_for_results"
+    assert result.saved_recommendations[0].lineups[0].median == 76.5
+
+
+def test_reviews_preserve_missing_median_for_legacy_saved_recommendation(
+    session: Session,
+) -> None:
+    # Arrange
+    insert_recommendation_review_fixture(session, median=None)
+
+    # Act
+    result = ForecastReviewQueryService(session, _clock).get(
+        ForecastStrategy.BALANCED,
+        limit=5,
+    )
+
+    # Assert
+    assert result.saved_recommendations[0].lineups[0].median is None
 
 
 def test_reviews_compute_plain_actual_total_after_complete_final_snapshot(

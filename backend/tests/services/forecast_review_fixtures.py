@@ -29,13 +29,14 @@ def insert_recommendation_review_fixture(
     *,
     with_final_snapshot: bool = False,
     generated_minute: int = 1,
+    median: Decimal | None = Decimal("76.5"),
 ) -> SavedRecommendationFixture:
     season = _season(session)
     event = _event(session, season)
     assets = _assets(session, season)
     forecast = _forecast(session, event, generated_minute)
     recommendation = _recommendation(session, forecast, generated_minute)
-    lineup = _lineup(session, recommendation)
+    lineup = _lineup(session, recommendation, median)
     session.add_all(
         RecommendationLineupAssetRecord(
             lineup_id=lineup.id,
@@ -111,12 +112,14 @@ def _recommendation(
 def _lineup(
     session: Session,
     recommendation: RecommendationRunRecord,
+    median: Decimal | None,
 ) -> RecommendationLineupRecord:
     lineup = RecommendationLineupRecord(
         recommendation_run_id=recommendation.id,
         rank=1,
         total_cost_tenths=900,
         expected=Decimal("77.0"),
+        median=median,
         p10=Decimal("60.0"),
         p90=Decimal("90.0"),
         objective=Decimal("77.0"),

@@ -43,6 +43,7 @@ class LineupRecommendationSchema(ApiModel):
     total_cost_tenths: int
     expected: float
     p10: float
+    median: float
     p90: float
     objective: float
     explanations: tuple[str, ...]

@@ -85,6 +85,7 @@ def _build_result(
         total_cost_tenths=legality.total_cost_tenths,
         expected=round(distribution.expected, 2),
         p10=round(distribution.p10, 2),
+        median=round(distribution.median, 2),
         p90=round(distribution.p90, 2),
         objective=round(objective, 4),
         explanations=(
