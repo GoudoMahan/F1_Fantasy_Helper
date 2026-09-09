@@ -32,7 +32,12 @@ def _create_season_runs() -> None:
     op.create_table(
         "season_runs",
         sa.Column("id", PK, primary_key=True, autoincrement=True),
-        sa.Column("season_id", PK, sa.ForeignKey("seasons.id", ondelete="RESTRICT"), nullable=False),
+        sa.Column(
+            "season_id",
+            PK,
+            sa.ForeignKey("seasons.id", ondelete="RESTRICT"),
+            nullable=False,
+        ),
         sa.Column("round_number", sa.Integer()),
         sa.Column("status", sa.String(30), nullable=False),
         sa.Column("trigger", sa.String(30), nullable=False),
