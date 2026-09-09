@@ -58,6 +58,10 @@ class SavedRecommendationReviewSchema(ApiModel):
 
 class ForecastReviewCollectionSchema(ApiModel):
     backtest_rounds: tuple[BacktestRoundDetailSchema, ...]
+    backtest_stale: bool
+    backtest_generated_at: datetime | None
+    backtest_through_round: int | None
+    backtest_input_fingerprint: str | None
     saved_recommendations: tuple[SavedRecommendationReviewSchema, ...]
     source: SourceSchema | None
 
@@ -67,6 +71,10 @@ def forecast_review_collection_schema(
 ) -> ForecastReviewCollectionSchema:
     return ForecastReviewCollectionSchema(
         backtest_rounds=tuple(backtest_round_detail_schema(item) for item in value.backtest_rounds),
+        backtest_stale=value.backtest_stale,
+        backtest_generated_at=value.backtest_generated_at,
+        backtest_through_round=value.backtest_through_round,
+        backtest_input_fingerprint=value.backtest_input_fingerprint,
         saved_recommendations=tuple(
             _saved_recommendation_schema(item) for item in value.saved_recommendations
         ),

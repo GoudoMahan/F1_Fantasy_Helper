@@ -86,9 +86,17 @@ export const backtestFixture = {
   intervalCoverage: 0.78,
   targetRounds: [11, 12],
   latestBiasDirection: "under",
+  generatedAt: "2026-08-30T12:00:00Z",
+  throughRound: 12,
+  stale: false,
+  inputFingerprint: "backtest-fixture".padEnd(64, "0"),
 };
 
 export const forecastReviewsFixture = {
+  backtestStale: false,
+  backtestGeneratedAt: "2026-08-30T12:00:00Z",
+  backtestThroughRound: 12,
+  backtestInputFingerprint: "backtest-fixture".padEnd(64, "0"),
   backtestRounds: [
     {
       targetRound: 12,

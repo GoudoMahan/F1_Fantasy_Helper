@@ -74,6 +74,10 @@ export interface SavedRecommendationReview {
 
 export interface ForecastReviewCollection {
   backtestRounds: BacktestRoundDetail[];
+  backtestStale: boolean;
+  backtestGeneratedAt: string | null;
+  backtestThroughRound: number | null;
+  backtestInputFingerprint: string | null;
   savedRecommendations: SavedRecommendationReview[];
   source: SourceStatus | null;
 }

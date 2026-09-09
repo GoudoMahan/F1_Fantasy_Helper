@@ -17,7 +17,7 @@ from app.persistence.models import AssetRecord, Event, SourceSnapshot
 from app.persistence.repositories import SnapshotRepository
 from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import parse_seed
-from app.services import backtesting
+from app.services import backtest_input_signatures, backtesting
 from app.services.backtesting import BacktestQueryService
 from app.services.forecast_review_queries import ForecastReviewQueryService
 
@@ -271,12 +271,16 @@ def test_backtest_signature_changes_with_prediction_inputs(monkeypatch: pytest.M
         changed_calendar = calendar.model_copy(
             update={"events": (changed_event, *calendar.events[1:])}
         )
-        monkeypatch.setattr(backtesting, "load_event_calendar", lambda: changed_calendar)
+        monkeypatch.setattr(
+            backtest_input_signatures,
+            "load_event_calendar",
+            lambda: changed_calendar,
+        )
         fourth = service._input_signature()
         assert fourth is not None
         assert fourth.fingerprint != third.fingerprint
 
-        monkeypatch.setattr(backtesting, "MODEL_SEED", 2027)
+        monkeypatch.setattr(backtest_input_signatures, "MODEL_SEED", 2027)
         fifth = service._input_signature()
 
     # Assert
@@ -312,9 +316,41 @@ def test_forecast_reviews_empty_database_returns_empty_collections() -> None:
     assert response.status_code == 200
     assert response.json() == {
         "backtestRounds": [],
+        "backtestStale": False,
+        "backtestGeneratedAt": None,
+        "backtestThroughRound": None,
+        "backtestInputFingerprint": None,
         "savedRecommendations": [],
         "source": None,
     }
+
+
+def test_forecast_reviews_mark_previous_details_stale_after_input_signature_changes() -> None:
+    # Arrange
+    factory = _history_factory(through_round=12, with_round_points=True)
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+    backtest = client.get("/api/forecasts/backtest?strategy=balanced")
+    assert backtest.status_code == 200
+
+    # Act
+    fresh = client.get("/api/forecasts/reviews?strategy=balanced&limit=5")
+    with factory() as session:
+        asset = session.scalar(select(AssetRecord).order_by(AssetRecord.id))
+        assert asset is not None
+        asset.name = "Changed after cached backtest"
+        session.commit()
+    stale = client.get("/api/forecasts/reviews?strategy=balanced&limit=5")
+
+    # Assert
+    assert fresh.status_code == 200
+    assert fresh.json()["backtestStale"] is False
+    assert fresh.json()["backtestInputFingerprint"] == backtest.json()["inputFingerprint"]
+    assert fresh.json()["backtestThroughRound"] == 12
+    assert fresh.json()["backtestGeneratedAt"] == backtest.json()["generatedAt"]
+    assert stale.status_code == 200
+    assert stale.json()["backtestStale"] is True
+    assert stale.json()["backtestInputFingerprint"] == backtest.json()["inputFingerprint"]
+    assert stale.json()["backtestRounds"] == fresh.json()["backtestRounds"]
 
 
 def test_forecast_reviews_seeded_recommendation_returns_camel_case_fields() -> None:

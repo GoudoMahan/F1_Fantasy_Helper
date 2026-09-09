@@ -83,6 +83,7 @@ export function useBacktest(
 export function useForecastReviews(
   strategy: ForecastStrategy,
   limit = 5,
+  enabled = true,
 ): UseQueryResult<ForecastReviewCollection, Error> {
   return useQuery({
     queryKey: ["forecast-reviews", season, strategy, limit],
@@ -90,6 +91,7 @@ export function useForecastReviews(
       request<ForecastReviewCollection>(
         `/api/forecasts/reviews?strategy=${strategy}&limit=${limit}`,
       ),
+    enabled,
   });
 }
 

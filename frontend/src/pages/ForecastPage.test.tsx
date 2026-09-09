@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { useForecastReviews } from "../api/queries";
@@ -87,6 +87,58 @@ it("keeps the forecast page visible when the review query fails", async () => {
   expect(await screen.findByRole("alert", { name: "逐站复盘加载失败" })).toBeVisible();
   expect(screen.getByRole("heading", { name: "下一站预测" })).toBeVisible();
   expect(within(screen.getByRole("region", { name: "重点资产预测" })).getByText("Driver 1")).toBeVisible();
+});
+
+it("waits for the backtest request to settle before loading reviews", async () => {
+  // Arrange
+  const requests: string[] = [];
+  let settleBacktest: ((response: Response) => void) | undefined;
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    requests.push(path);
+    if (path.startsWith("/api/forecasts/backtest")) {
+      return new Promise<Response>((resolve) => { settleBacktest = resolve; });
+    }
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<ForecastPage />);
+  expect(await screen.findByText("Hungarian Grand Prix")).toBeVisible();
+
+  // Assert
+  expect(requests.some((path) => path.startsWith("/api/forecasts/backtest"))).toBe(true);
+  expect(requests.some((path) => path.startsWith("/api/forecasts/reviews"))).toBe(false);
+  await act(async () => { settleBacktest?.(Response.json(backtestFixture)); });
+  await waitFor(() => {
+    expect(requests.some((path) => path.startsWith("/api/forecasts/reviews"))).toBe(true);
+  });
+});
+
+it("loads saved reviews after a failed backtest request settles", async () => {
+  // Arrange
+  const requests: string[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    requests.push(path);
+    if (path.startsWith("/api/forecasts/backtest")) {
+      return Response.json({ detail: "Backtest data unavailable" }, { status: 404 });
+    }
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<ForecastPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "真实推荐" }));
+
+  // Assert
+  expect(requests.findIndex((path) => path.startsWith("/api/forecasts/backtest")))
+    .toBeLessThan(requests.findIndex((path) => path.startsWith("/api/forecasts/reviews")));
+  expect(screen.getByText("等待赛果")).toBeVisible();
 });
 
 it("refreshes saved reviews after a lineup is generated", async () => {

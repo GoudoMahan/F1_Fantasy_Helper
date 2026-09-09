@@ -57,5 +57,9 @@ class SavedRecommendationReview:
 @dataclass(frozen=True, kw_only=True)
 class ForecastReviewCollection:
     backtest_rounds: tuple[BacktestRoundDetail, ...]
+    backtest_stale: bool
+    backtest_generated_at: datetime | None
+    backtest_through_round: int | None
+    backtest_input_fingerprint: str | None
     saved_recommendations: tuple[SavedRecommendationReview, ...]
     source: SourceStatus | None

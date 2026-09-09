@@ -55,6 +55,10 @@ export interface BacktestReport {
   intervalCoverage: number;
   targetRounds: number[];
   latestBiasDirection: "over" | "under" | "neutral";
+  generatedAt: string;
+  throughRound: number;
+  stale: boolean;
+  inputFingerprint: string;
 }
 
 export interface ForecastGeneration {

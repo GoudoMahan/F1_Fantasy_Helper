@@ -61,6 +61,8 @@
 .review-tabs button.active { color: var(--track); background: var(--amber); }
 .review-loading, .review-empty, .review-alert { margin: 0; padding: 28px 22px; color: var(--muted); }
 .review-alert { color: var(--red); }
+.review-cache-status { margin: 0; padding: 10px 22px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.review-cache-status--stale { color: var(--red); }
 .review-content { padding: 20px 22px; }
 .review-round-selector { display: flex; align-items: center; gap: 10px; }
 .review-round-selector label { color: var(--muted); font-size: .72rem; }

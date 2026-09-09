@@ -30,6 +30,18 @@ it("labels per-round model evidence as a lock-time backtest", async () => {
   expect(screen.getByText("价格方向准确率 67%")).toBeVisible();
   expect(screen.getByText("Driver 1")).toBeVisible();
   expect(screen.getByText(/预测 24\.5 · 实际 10\.0 · 误差 \+14\.5/)).toBeVisible();
+  expect(screen.getByText("回测证据：当前缓存")).toBeVisible();
+});
+
+it("warns when per-round metrics come from an older backtest cache", async () => {
+  // Arrange
+  stubReviews({ ...forecastReviewsFixture, backtestStale: true });
+
+  // Act
+  renderWithProviders(<ForecastReviewPanel strategy="balanced" />);
+
+  // Assert
+  expect(await screen.findByText("回测缓存已过期 · 正在展示旧证据")).toBeVisible();
 });
 
 it("updates metrics and misses when a different backtest round is selected", async () => {

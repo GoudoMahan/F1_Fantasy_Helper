@@ -8,7 +8,8 @@ from app.domain.assets import AssetKind
 from app.forecasting.backtest import BacktestCase, BacktestSnapshot
 from app.forecasting.models import ForecastInput, ForecastStrategy
 from app.persistence.backtest_models import BacktestSummaryRecord
-from app.services.backtesting import BacktestQueryService, _BacktestInputSignature
+from app.services.backtest_input_signatures import BacktestInputSignature
+from app.services.backtesting import BacktestQueryService
 
 
 def test_run_persists_round_details_and_reuses_them_without_building_cases(
@@ -76,7 +77,7 @@ def _service_with_cases(
     monkeypatch: pytest.MonkeyPatch,
 ) -> BacktestQueryService:
     service = BacktestQueryService(session, lambda: datetime(2026, 8, 30, tzinfo=UTC))
-    signature = _BacktestInputSignature(through_round=12, fingerprint="a" * 64)
+    signature = BacktestInputSignature(through_round=12, fingerprint="a" * 64)
     monkeypatch.setattr(service, "_input_signature", lambda: signature)
     monkeypatch.setattr(service, "_cases", _backtest_cases)
     return service

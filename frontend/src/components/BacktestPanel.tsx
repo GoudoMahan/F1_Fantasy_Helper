@@ -1,8 +1,13 @@
 import type { ForecastStrategy } from "../api/intelligenceTypes";
-import { useBacktest, useGenerateForecast } from "../api/queries";
+import { useGenerateForecast } from "../api/queries";
+import type { useBacktest } from "../api/queries";
 
-export function BacktestPanel({ strategy }: { strategy: ForecastStrategy }) {
-  const backtest = useBacktest(strategy);
+interface BacktestPanelProps {
+  strategy: ForecastStrategy;
+  backtest: ReturnType<typeof useBacktest>;
+}
+
+export function BacktestPanel({ strategy, backtest }: BacktestPanelProps) {
   const generation = useGenerateForecast();
   if (backtest.isPending) {
     return <section className="backtest-panel panel" aria-busy="true">正在计算无泄漏回测…</section>;

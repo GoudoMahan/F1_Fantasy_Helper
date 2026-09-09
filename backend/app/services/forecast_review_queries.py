@@ -1,6 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
@@ -9,7 +9,6 @@ from app.domain.assets import DataConfidence
 from app.forecasting.backtest import BacktestRoundDetail
 from app.forecasting.models import ForecastStrategy
 from app.persistence.asset_queries import SourceRow
-from app.persistence.backtest_models import BacktestSummaryRecord
 from app.persistence.backtest_summary_repositories import round_details_from_json
 from app.persistence.forecast_models import ForecastRunRecord
 from app.persistence.models import AssetRecord, AssetSnapshot, Event, SourceSnapshot
@@ -19,6 +18,7 @@ from app.persistence.recommendation_models import (
     RecommendationRunRecord,
 )
 from app.services.assets import SourceStatus, build_source_status
+from app.services.backtest_cache_queries import BacktestCacheQuery, BacktestCacheSelection
 from app.services.forecast_review_mapping import (
     LineupAssetRows,
     LineupRow,
@@ -47,21 +47,27 @@ class ForecastReviewQueryService:
         if not 1 <= limit <= 20:
             raise ValueError("limit must be between 1 and 20")
         saved = tuple(self._saved_review(row) for row in self._saved_runs(strategy, limit))
+        backtest = BacktestCacheQuery(self._session).select(strategy)
         return ForecastReviewCollection(
-            backtest_rounds=self._backtest_rounds(strategy, limit),
+            backtest_rounds=self._backtest_rounds(backtest, limit),
+            backtest_stale=backtest.stale,
+            backtest_generated_at=(
+                _utc(backtest.record.generated_at) if backtest.record is not None else None
+            ),
+            backtest_through_round=(
+                backtest.record.through_round if backtest.record is not None else None
+            ),
+            backtest_input_fingerprint=(
+                backtest.record.input_fingerprint if backtest.record is not None else None
+            ),
             saved_recommendations=saved,
             source=self._latest_source_status(),
         )
 
     def _backtest_rounds(
-        self, strategy: ForecastStrategy, limit: int
+        self, selection: BacktestCacheSelection, limit: int
     ) -> tuple[BacktestRoundDetail, ...]:
-        record = self._session.scalar(
-            select(BacktestSummaryRecord)
-            .where(BacktestSummaryRecord.strategy == strategy.value)
-            .order_by(desc(BacktestSummaryRecord.generated_at), desc(BacktestSummaryRecord.id))
-            .limit(1)
-        )
+        record = selection.record
         if record is None:
             return ()
         details = round_details_from_json(record.round_details_json)
@@ -167,3 +173,7 @@ class ForecastReviewQueryService:
             ),
             self._clock,
         )
+
+
+def _utc(value: datetime) -> datetime:
+    return value.replace(tzinfo=value.tzinfo or UTC)

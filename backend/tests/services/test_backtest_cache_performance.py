@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 from app.domain.assets import AssetKind
 from app.forecasting.backtest import BacktestCase, BacktestSnapshot
 from app.forecasting.models import ForecastInput, ForecastStrategy
-from app.services.backtesting import BacktestQueryService, _BacktestInputSignature
+from app.services.backtest_input_signatures import BacktestInputSignature
+from app.services.backtesting import BacktestQueryService
 
 
 def test_backtest_cache_hit_with_round_details_stays_under_500ms(
@@ -19,7 +20,7 @@ def test_backtest_cache_hit_with_round_details_stays_under_500ms(
     monkeypatch.setattr(
         service,
         "_input_signature",
-        lambda: _BacktestInputSignature(through_round=12, fingerprint="a" * 64),
+        lambda: BacktestInputSignature(through_round=12, fingerprint="a" * 64),
     )
     monkeypatch.setattr(service, "_cases", _cases)
     assert service.run(ForecastStrategy.BALANCED) is not None

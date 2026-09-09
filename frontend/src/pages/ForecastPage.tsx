@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import type { ForecastItem, ForecastStrategy } from "../api/intelligenceTypes";
 import { formatUtc } from "../api/formatUtc";
-import { useForecast, useOptimizeLineup } from "../api/queries";
+import { useBacktest, useForecast, useOptimizeLineup } from "../api/queries";
 import { BacktestPanel } from "../components/BacktestPanel";
 import { DataFreshness } from "../components/DataFreshness";
 import { ExplanationList } from "../components/ExplanationList";
@@ -20,6 +20,7 @@ export function ForecastPage() {
   const [lockedIds, setLockedIds] = useState<number[]>([]);
   const [excludedIds, setExcludedIds] = useState<number[]>([]);
   const forecast = useForecast(strategy);
+  const backtest = useBacktest(strategy);
   const optimize = useOptimizeLineup();
   if (forecast.isLoading || forecast.error) {
     return <LoadState loading={forecast.isLoading} error={forecast.error as Error | null} />;
@@ -31,8 +32,8 @@ export function ForecastPage() {
     <div className="page forecast-page">
       <ForecastHeader forecast={forecast.data} />
       <ForecastToolbar strategy={strategy} pending={optimize.isPending} locked={forecast.data.isLocked} onStrategy={setStrategy} onGenerate={generate} />
-      <BacktestPanel strategy={strategy} />
-      <ForecastReviewPanel strategy={strategy} />
+      <BacktestPanel strategy={strategy} backtest={backtest} />
+      <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
         {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}

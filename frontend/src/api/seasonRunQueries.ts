@@ -63,5 +63,6 @@ function invalidateSeasonCycleQueries(client: QueryClient) {
     client.invalidateQueries({ queryKey: seasonRunsKey }),
     client.invalidateQueries({ queryKey: ["forecast", season] }),
     client.invalidateQueries({ queryKey: ["forecast-backtest", season] }),
+    client.invalidateQueries({ queryKey: ["forecast-reviews", season] }),
   ]);
 }
