@@ -11,7 +11,11 @@ from app.api.recommendation_schemas import (
     recommendation_set_schema,
 )
 from app.optimization.models import LineupConstraints
-from app.services.recommendations import RecommendationLockedError, RecommendationService
+from app.services.recommendations import (
+    RecommendationInfeasibleError,
+    RecommendationLockedError,
+    RecommendationService,
+)
 
 
 def build_recommendations_router(
@@ -44,6 +48,11 @@ def build_recommendations_router(
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Recommendation updates are locked",
+            ) from None
+        except RecommendationInfeasibleError:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail="No feasible lineup satisfies the constraints",
             ) from None
         if result is None:
             raise HTTPException(status_code=404, detail="Recommendation data unavailable")

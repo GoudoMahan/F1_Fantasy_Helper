@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base
 from app.main import create_app
+from app.persistence.forecast_models import ForecastRunRecord
 from app.persistence.recommendation_models import RecommendationRunRecord
 from app.seed.load_seed import load_seed
 
@@ -41,6 +42,44 @@ def test_optimizer_endpoint_returns_legal_lineups_and_honors_lock() -> None:
         assert lineup["totalCostTenths"] <= 1000
         assert kimi_id in [asset["assetId"] for asset in lineup["drivers"]]
         assert lineup["legalityVerified"] is True
+
+
+def test_optimizer_endpoint_excluding_every_asset_rejects_without_writes() -> None:
+    # Arrange
+    factory = _seeded_factory()
+    client = TestClient(create_app(session_factory=factory, clock=_pre_lock_clock))
+    asset_ids = [item["id"] for item in client.get("/api/assets?season=2026").json()["items"]]
+
+    # Act
+    response = client.post(
+        "/api/recommendations/optimize",
+        json={"excludedIds": asset_ids},
+    )
+
+    # Assert
+    assert response.status_code == 422
+    assert response.json() == {"detail": "No feasible lineup satisfies the constraints"}
+    assert _count_recommendations(factory) == 0
+    assert _count_forecasts(factory) == 0
+
+
+def test_optimizer_endpoint_with_too_many_locked_drivers_rejects_without_writes() -> None:
+    # Arrange
+    factory = _seeded_factory()
+    client = TestClient(create_app(session_factory=factory, clock=_pre_lock_clock))
+    drivers = client.get("/api/assets?season=2026&kind=driver").json()["items"]
+
+    # Act
+    response = client.post(
+        "/api/recommendations/optimize",
+        json={"lockedIds": [item["id"] for item in drivers[:6]]},
+    )
+
+    # Assert
+    assert response.status_code == 422
+    assert response.json() == {"detail": "No feasible lineup satisfies the constraints"}
+    assert _count_recommendations(factory) == 0
+    assert _count_forecasts(factory) == 0
 
 
 def test_optimizer_endpoint_persists_and_reuses_identical_recommendation() -> None:
@@ -135,3 +174,12 @@ def _seeded_factory() -> sessionmaker[Session]:
 def _count_recommendations(factory: sessionmaker[Session]) -> int:
     with factory() as session:
         return session.scalar(select(func.count(RecommendationRunRecord.id))) or 0
+
+
+def _count_forecasts(factory: sessionmaker[Session]) -> int:
+    with factory() as session:
+        return session.scalar(select(func.count(ForecastRunRecord.id))) or 0
+
+
+def _pre_lock_clock() -> datetime:
+    return datetime(2026, 7, 20, 12, tzinfo=UTC)

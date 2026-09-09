@@ -29,9 +29,8 @@ class RecommendationLineupValidator:
         recommendation: RecommendationSet,
     ) -> bool:
         candidates = self._candidates(forecast_run_id)
-        return all(
-            _lineup_is_legal(lineup, candidates, constraints)
-            for lineup in recommendation.lineups
+        return bool(recommendation.lineups) and all(
+            _lineup_is_legal(lineup, candidates, constraints) for lineup in recommendation.lineups
         )
 
     def _candidates(self, forecast_run_id: int) -> dict[int, CandidateAsset]:
@@ -98,9 +97,7 @@ def _lineup_is_legal(
     return report.is_legal and report.total_cost_tenths == lineup.total_cost_tenths
 
 
-def _assets_match(
-    lineup: LineupRecommendation, candidates: dict[int, CandidateAsset]
-) -> bool:
+def _assets_match(lineup: LineupRecommendation, candidates: dict[int, CandidateAsset]) -> bool:
     return all(
         _asset_matches(asset, candidates) for asset in (*lineup.drivers, *lineup.constructors)
     )

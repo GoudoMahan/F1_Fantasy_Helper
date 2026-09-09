@@ -48,6 +48,10 @@ class RecommendationLockedError(Exception):
     """Raised when recommendation writes are attempted after the event lock."""
 
 
+class RecommendationInfeasibleError(Exception):
+    """Raised when no lineup can satisfy the requested constraints."""
+
+
 class RecommendationService:
     def __init__(self, session: Session, clock: Callable[[], datetime]) -> None:
         self._session = session
@@ -66,6 +70,8 @@ class RecommendationService:
             raise RecommendationLockedError()
         candidates = _candidates(forecast)
         optimized = optimize_lineups(candidates, constraints, strategy)
+        if not optimized:
+            raise RecommendationInfeasibleError()
         lineups = tuple(_recommendation(item, candidates, constraints) for item in optimized)
         recommendation = _recommendation_set(forecast, strategy, lineups)
         return self._persist(forecast, constraints, recommendation)

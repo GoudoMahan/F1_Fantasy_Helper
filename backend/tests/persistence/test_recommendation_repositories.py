@@ -80,6 +80,18 @@ def test_save_same_forecast_and_constraints_reuses_recommendation(session: Sessi
     assert session.scalar(select(func.count(RecommendationRunRecord.id))) == 1
 
 
+def test_save_rejects_recommendation_without_lineups(session: Session) -> None:
+    # Arrange
+    forecast_run_id = _forecast_run_id(session)
+    constraints = LineupConstraints(budget_tenths=1000)
+    empty = replace(_recommendation(session, constraints), lineups=())
+
+    # Act / Assert
+    with pytest.raises(ValueError, match="recommendation lineup must be legal"):
+        RecommendationRepository(session).save(forecast_run_id, constraints, empty)
+    assert session.scalar(select(func.count(RecommendationRunRecord.id))) == 0
+
+
 def test_save_different_constraints_creates_another_recommendation(session: Session) -> None:
     # Arrange
     forecast_run_id = _forecast_run_id(session)
