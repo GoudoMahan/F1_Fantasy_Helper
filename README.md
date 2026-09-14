@@ -7,23 +7,23 @@
 ## 当前进度
 
 - 已实现总览、资产列表、单项趋势、横向对比、数据中心、下一站预测、个人阵容和规则页面。
-- 已保存 2026 Round 1–13 的 22 位车手与 11 支车队官方 Fantasy 快照；Round 1–12 为最终积分，Round 13 为意大利站赛前价格。
-- 已保存 Round 1–12 的官方排位、Sprint、发车位和正赛结果，并将可计算分项与官方 Fantasy 轮次总分对账。
+- 当前本机主数据库已保存 2026 Round 1–15 的 22 位车手与 11 支车队官方 Fantasy 快照；Round 1–14 为最终积分，Round 15 为阿塞拜疆站赛前价格。
+- 当前本机主数据库已保存 Round 1–14 的官方排位、Sprint、发车位和正赛结果，并将可计算分项与官方 Fantasy 轮次总分对账。
 - 已提供逐站积分/价格变化、近三站均值与波动、每百万积分效率等指标。
 - 已实现带固定随机种子的区间预测，以及稳健、均衡、激进三种合法阵容推荐。
 - 预测版本会保存模型、随机种子和输入快照，可重复生成并自动复用相同版本；滚动回测严格排除目标站及锁定时间后的数据。
 - 预测页已提供“逐站复盘”：模型回测按轮次展示 MAE、偏差、区间覆盖和价格方向；真实推荐只展示用户主动生成并保存的阵容。
 - 相同预测、预算和锁定/排除条件会复用同一推荐记录；赛果完整后按保存的 7 个资产计算普通实际总分。
-- Round 1–12 没有当时真实保存的推荐阵容，系统不会用历史重算结果回填或伪造记录。
+- 系统只复盘用户当时主动生成并保存的推荐阵容，不会用历史重算结果回填或伪造记录。
 - 每站保存官方队伍锁定时刻；普通周末按排位赛开始、Sprint 周末按 Sprint 开始计算，并在 Data Center 显示 UTC 时间。
-- 预测页会显示下一站锁定状态；截止后保留预测供复盘，但停用新的网页阵容生成操作，避免误认为仍可提交。
+- 当前站锁定后，预测页会自动选择下一场尚未锁定的赛事；历史预测仍保留用于复盘。
 - 阵容区间使用联合 Monte Carlo 模拟，保留同一比赛环境对多项资产的共同冲击，不再简单相加单项分位数。
 - 最多可保存三套本地阵容，可维护免费转会、Boost 与 Chip 状态，并给出转会、Boost 和附理由的 Chip 建议。
 - 已接入官方固定 JSON 数据源与受限本地 JSON 导入；刷新前会检查数量、名称、价格和选择率。
 
 ## 首次安装
 
-需要 Python 3.11、Node.js 20 或更高版本。
+需要 Python 3.11、Node.js 20 或更高版本。以下首次初始化和历史导入命令只能在 Git 主检出目录运行，不要在 `.worktrees` 下执行，以免写入工作树自己的数据库。
 
 ```powershell
 py -3.11 -m venv .venv
@@ -49,7 +49,7 @@ Set-Location ..
 .\scripts\start.ps1
 ```
 
-脚本会等待前后端就绪，然后打开 `http://127.0.0.1:5173`。在启动脚本所在的终端按 `Ctrl+C` 即可停止两个服务。
+脚本会先将规范数据库升级到当前结构，迁移成功后再等待前后端就绪并打开 `http://127.0.0.1:5173`。从 Git 工作树启动时，规范数据库仍是主检出目录的 `backend/data/f1_fantasy.db`。在启动脚本所在的终端按 `Ctrl+C` 即可停止两个服务。
 
 ## 数据刷新
 
@@ -60,7 +60,7 @@ Set-Location ..
 数据中心会显示 23 站的 Fantasy 快照、比赛结果和评分拆解覆盖情况。页面中的更新按钮只会出现在已加入官方来源白名单的轮次；更新失败不会覆盖已有成功数据。
 每站还会显示最近一次刷新尝试。若新响应未通过解析或完整性校验，页面标记“被拒绝，旧数据保留”，便于发现上游结构变化，同时继续使用最后一份有效快照。
 
-若要重新校验或回填官方历史，在 `backend` 目录运行：
+若要重新校验或回填官方历史，请先回到 Git 主检出目录，再在 `backend` 目录运行：
 
 ```powershell
 ..\.venv\Scripts\python.exe -m app.seed.import_2026 --validate
@@ -86,7 +86,7 @@ Windows Task Scheduler 可以在当前用户已登录的会话中每两小时执
 .\scripts\uninstall-season-task.ps1 -Season 2026
 ```
 
-任务名固定为 `F1FantasyHelper-Season-2026`，只接受 `-Season 2026`。安装脚本会先检查绝对项目路径、`backend` 目录和虚拟环境 Python；任务以当前用户的 `InteractiveToken`、`Limited` 权限运行，不保存账号密码，也不请求提权。调度器调用的命令是 `python -m app.jobs.season_cycle --season 2026 --trigger scheduled`，其 PowerShell 包装器默认隐藏窗口。
+任务名固定为 `F1FantasyHelper-Season-2026`，只接受 `-Season 2026`。安装脚本会先检查绝对项目路径、`backend` 目录、虚拟环境 Python 和数据库；从 Git 工作树安装时显式使用主检出目录的规范数据库，也可用 `-DatabasePath` 覆盖。任务以当前用户的 `InteractiveToken`、`Limited` 权限运行，不保存账号密码，也不请求提权。隐藏的 PowerShell 包装器调用统一的 `run-season-cycle.ps1`；该脚本先迁移同一数据库，成功后才运行赛季闭环。迁移失败不会继续刷新，并按启动异常发送通知。
 
 可用以下命令检查状态、立即触发和查看最近一次结果：
 
@@ -95,9 +95,8 @@ Get-ScheduledTask -TaskName "F1FantasyHelper-Season-2026"
 Start-ScheduledTask -TaskName "F1FantasyHelper-Season-2026"
 Get-ScheduledTaskInfo -TaskName "F1FantasyHelper-Season-2026"
 
-Set-Location backend
-..\.venv\Scripts\python.exe -m app.jobs.season_cycle --season 2026 --dry-run
-..\.venv\Scripts\python.exe -m app.jobs.season_cycle --season 2026 --trigger manual
+.\scripts\run-season-cycle.ps1 -Season 2026 -DryRun
+.\scripts\run-season-cycle.ps1 -Season 2026 -Trigger manual
 ```
 
 网页中的 Data Center 会显示每次运行和六个步骤的状态、轮次、重试次数及安全化错误摘要。若任务没有运行，先检查 `LastTaskResult`、项目路径和 `.venv\Scripts\python.exe`；若状态是“等待”，表示官方数据尚未完整发布，下一次两小时调度会继续处理。任务使用交互式登录令牌，因此用户注销期间不会显示 Toast；重新登录后 `StartWhenAvailable` 会补跑错过的计划。

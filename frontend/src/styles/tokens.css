@@ -1,7 +1,39 @@
+@font-face {
+  font-family: "F1 Display Local";
+  src: local("Formula1 Display Semi Bold"), local("Formula1 Display-SemiBold"), local("Formula1 Display-Bold"), local("F1TV-2022-Bold");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "F1 Text Local";
+  src: local("Formula1 TV-Regular"), local("F1TV-2022-Regular"), local("Formula1-Regular"), local("Formula1 Regular");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "F1 Text Local";
+  src: local("Formula1 TV-SemiBold"), local("F1TV-2022-SemiBold"), local("Formula1 Display Semi Bold"), local("Formula1 Display-SemiBold");
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "F1 Data Local";
+  src: local("Formula1 TV-Regular-Monospaced"), local("Formula1-Display-Leaderboard-Monospace DH"), local("F1DisplayRegularMonospaceDH"), local("F1Timer");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   color: #edf4ff;
   background: #07101b;
-  font-family: Inter, "Segoe UI", sans-serif;
+  font-family: var(--body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --track: #07101b;
@@ -14,8 +46,9 @@
   --amber: #f7bd4a;
   --green: #4be0b4;
   --red: #ff6b79;
-  --condensed: "Bahnschrift Condensed", "Arial Narrow", sans-serif;
-  --mono: "Cascadia Mono", Consolas, monospace;
+  --body: "F1 Text Local", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  --condensed: "F1 Display Local", "Bahnschrift Condensed", "Arial Narrow", "HarmonyOS Sans SC", sans-serif;
+  --mono: "F1 Data Local", "Cascadia Mono", Consolas, "HarmonyOS Sans SC", monospace;
 }
 
 * { box-sizing: border-box; }

@@ -1,6 +1,7 @@
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -10,7 +11,9 @@ from app.db import Base
 from app.main import create_app
 from app.persistence.forecast_models import ForecastRunRecord
 from app.persistence.recommendation_models import RecommendationRunRecord
+from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import load_seed
+from app.services import next_event
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
 
@@ -110,7 +113,7 @@ def test_optimizer_endpoint_persists_and_reuses_identical_recommendation() -> No
     assert second.json()["generatedAt"] == first.json()["generatedAt"]
 
 
-def test_optimizer_endpoint_after_lock_rejects_without_persisting_recommendation() -> None:
+def test_optimizer_endpoint_after_lock_recommends_for_later_unlocked_event() -> None:
     # Arrange
     factory = _seeded_factory()
     client = TestClient(
@@ -121,10 +124,37 @@ def test_optimizer_endpoint_after_lock_rejects_without_persisting_recommendation
     )
 
     # Act
-    locked_response = client.post("/api/recommendations/optimize", json={})
+    response = client.post("/api/recommendations/optimize", json={})
 
     # Assert
-    assert locked_response.status_code == 409
+    assert response.status_code == 200
+    assert response.json()["targetRound"] == 12
+    assert _count_recommendations(factory) == 1
+
+
+def test_optimizer_endpoint_rejects_after_final_event_lock(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    calendar = load_event_calendar()
+    monkeypatch.setattr(
+        next_event,
+        "load_event_calendar",
+        lambda: calendar.model_copy(update={"events": calendar.events[:11]}),
+    )
+    factory = _seeded_factory()
+    client = TestClient(
+        create_app(
+            session_factory=factory,
+            clock=lambda: datetime(2026, 7, 25, 14, 1, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    response = client.post("/api/recommendations/optimize", json={})
+
+    # Assert
+    assert response.status_code == 404
     assert _count_recommendations(factory) == 0
 
 

@@ -75,7 +75,7 @@ def test_next_forecast_tracks_current_official_calendar() -> None:
     assert body["isLocked"] is False
 
 
-def test_next_forecast_marks_event_locked_after_official_deadline() -> None:
+def test_next_forecast_selects_later_unlocked_event_after_official_deadline() -> None:
     # Arrange
     client = TestClient(
         create_app(
@@ -89,7 +89,9 @@ def test_next_forecast_marks_event_locked_after_official_deadline() -> None:
 
     # Assert
     assert response.status_code == 200
-    assert response.json()["isLocked"] is True
+    assert response.json()["targetRound"] == 14
+    assert response.json()["eventName"] == "Spanish Grand Prix"
+    assert response.json()["isLocked"] is False
 
 
 def test_generate_forecast_persists_and_reuses_versioned_run() -> None:

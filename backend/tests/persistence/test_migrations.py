@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, text
 
@@ -26,6 +27,11 @@ EXPECTED_TABLES = {
 }
 
 
+@pytest.fixture(autouse=True)
+def isolate_database_url_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("F1FH_DATABASE_URL", raising=False)
+
+
 def test_initial_migration_upgrades_and_downgrades(tmp_path: Path) -> None:
     # Arrange
     database_url = f"sqlite+pysqlite:///{(tmp_path / 'migration.db').as_posix()}"
@@ -42,6 +48,41 @@ def test_initial_migration_upgrades_and_downgrades(tmp_path: Path) -> None:
     # Assert
     assert upgraded_tables >= EXPECTED_TABLES
     assert EXPECTED_TABLES.isdisjoint(downgraded_tables)
+
+
+def test_migration_prefers_database_url_environment_variable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    # Arrange
+    configured_url = f"sqlite+pysqlite:///{(tmp_path / 'configured.db').as_posix()}"
+    environment_url = f"sqlite+pysqlite:///{(tmp_path / 'environment.db').as_posix()}"
+    config = Config(BACKEND_ROOT / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", configured_url)
+    monkeypatch.setenv("F1FH_DATABASE_URL", environment_url)
+
+    # Act
+    command.upgrade(config, "head")
+
+    # Assert
+    assert set(inspect(create_engine(environment_url)).get_table_names()) >= EXPECTED_TABLES
+    assert set(inspect(create_engine(configured_url)).get_table_names()).isdisjoint(
+        EXPECTED_TABLES
+    )
+
+
+def test_migration_accepts_percent_in_database_url(tmp_path: Path, monkeypatch) -> None:
+    # Arrange
+    percent_directory = tmp_path / "percent%directory"
+    percent_directory.mkdir()
+    database_url = f"sqlite+pysqlite:///{(percent_directory / 'migration.db').as_posix()}"
+    config = Config(BACKEND_ROOT / "alembic.ini")
+    monkeypatch.setenv("F1FH_DATABASE_URL", database_url)
+
+    # Act
+    command.upgrade(config, "head")
+
+    # Assert
+    assert set(inspect(create_engine(database_url)).get_table_names()) >= EXPECTED_TABLES
 
 
 def test_migration_head_matches_models(tmp_path: Path) -> None:
