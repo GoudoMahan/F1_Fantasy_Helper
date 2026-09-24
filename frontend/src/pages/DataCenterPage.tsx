@@ -89,14 +89,15 @@ function CoverageTable({ events }: { events: EventCoverage[] }) {
 
 function CoverageRow({ event }: { event: EventCoverage }) {
   const upcoming = event.lifecycle === "upcoming";
+  const current = event.lifecycle === "current";
   return (
     <tr>
       <td><strong>Round {event.roundNumber}</strong><small>{event.raceDate}</small></td>
       <td>{event.eventName}</td>
       <td><StatusTag value={event.fantasyPhase ? phaseLabels[event.fantasyPhase] : upcoming && !event.canRefresh ? "尚未到刷新窗口" : "未获取"} ready={event.fantasyPhase !== null} /></td>
       <td><AttemptStatus event={event} /></td>
-      <td><StatusTag value={event.hasRaceResult ? "已获取" : upcoming ? "尚未开赛" : "待补全"} ready={event.hasRaceResult} /></td>
-      <td><StatusTag value={event.hasScoreBreakdown ? "已完成" : upcoming ? "尚未开赛" : "待补全"} ready={event.hasScoreBreakdown} /></td>
+      <td><StatusTag value={event.hasRaceResult ? "已获取" : upcoming ? "尚未开赛" : current ? "尚未产生" : "待补全"} ready={event.hasRaceResult} /></td>
+      <td><StatusTag value={event.hasScoreBreakdown ? "已完成" : upcoming ? "尚未开赛" : current ? "尚未产生" : "待补全"} ready={event.hasScoreBreakdown} /></td>
       <td><CoverageState event={event} /></td>
     </tr>
   );
@@ -107,6 +108,11 @@ function CoverageState({ event }: { event: EventCoverage }) {
     return <StatusTag value={event.hasRaceResult && event.hasScoreBreakdown ? "历史数据完整" : "待补全"} ready={event.hasRaceResult && event.hasScoreBreakdown} />;
   }
   if (!event.canRefresh) return <span className="not-ready">尚未到刷新窗口</span>;
+  if (event.lifecycle === "current") {
+    if (event.hasRaceResult && event.hasScoreBreakdown) return <StatusTag value="比赛周数据已就绪" ready />;
+    if (event.hasRaceResult) return <StatusTag value="比赛结果已获取，评分尚未产生" ready={false} />;
+    return <StatusTag value={event.fantasyPhase ? "比赛周进行中，Fantasy 快照已获取" : "比赛周进行中，数据可刷新"} ready={event.fantasyPhase !== null} />;
+  }
   return <StatusTag value={event.fantasyPhase ? "赛前数据已就绪" : "可获取赛前数据"} ready={event.fantasyPhase !== null} />;
 }
 

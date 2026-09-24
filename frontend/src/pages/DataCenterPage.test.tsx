@@ -65,6 +65,36 @@ it("marks distant events as outside the refresh window", async () => {
   expect(screen.getAllByText("Round 16")[0].closest("tr")).not.toHaveTextContent("未获取");
 });
 
+it.each([
+  { description: "no snapshot yet", fantasyPhase: null, hasRaceResult: false, hasScoreBreakdown: false, expected: "比赛周进行中，数据可刷新" },
+  { description: "provisional snapshot", fantasyPhase: "provisional", hasRaceResult: false, hasScoreBreakdown: false, expected: "比赛周进行中，Fantasy 快照已获取" },
+  { description: "final snapshot and results", fantasyPhase: "final", hasRaceResult: true, hasScoreBreakdown: true, expected: "比赛周数据已就绪" },
+])("shows current-round status with $description", async ({ fantasyPhase, hasRaceResult, hasScoreBreakdown, expected }) => {
+  // Arrange
+  const currentStatus = {
+    ...statusFixture,
+    events: statusFixture.events.map((event) => event.roundNumber === 15
+      ? { ...event, lifecycle: "current", fantasyPhase, hasRaceResult, hasScoreBreakdown }
+      : event),
+  };
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path === "/api/ingestion/status") return Response.json(currentStatus);
+    if (path === "/api/season-runs") return Response.json({ items: [], total: 0 });
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<DataCenterPage />);
+
+  // Assert
+  const row = (await screen.findByText("Round 15")).closest("tr");
+  expect(row).toHaveTextContent(expected);
+  expect(row).not.toHaveTextContent("赛前数据已就绪");
+  expect(row).not.toHaveTextContent("待补全");
+  if (!hasRaceResult) expect(row).toHaveTextContent("尚未产生");
+});
+
 it("shows an empty recent-runs state and the data freshness timestamp", async () => {
   // Arrange
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
