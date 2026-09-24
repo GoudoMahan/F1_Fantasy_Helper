@@ -27,6 +27,7 @@ it("shows completed history and a single full-cycle action", async () => {
 
   // Assert
   expect(screen.getAllByText("Round 14")[0].closest("tr")).toHaveTextContent("历史数据完整");
+  expect(screen.getByText("待补全且可刷新").closest("span")).toHaveTextContent("1 待补全且可刷新");
   expect(screen.getByRole("button", { name: "运行完整闭环" })).toBeEnabled();
   expect(screen.queryByRole("button", { name: /更新 Round/ })).not.toBeInTheDocument();
 });

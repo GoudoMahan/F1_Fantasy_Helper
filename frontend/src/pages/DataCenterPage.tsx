@@ -21,13 +21,13 @@ export function DataCenterPage() {
   }
   const events = status.data.events;
   const completed = events.filter((event) => event.lifecycle === "completed" && event.hasScoreBreakdown).length;
-  const refreshable = events.filter((event) => event.canRefresh && !event.hasScoreBreakdown).length;
+  const refreshableIncomplete = events.filter((event) => event.canRefresh && !event.hasScoreBreakdown).length;
   const upcoming = events.filter((event) => event.lifecycle === "upcoming").length;
   return (
     <div className="page data-center-page">
       <DataCenterHeader season={status.data.season} nextEvent={status.data.nextEvent} checkedAt={status.data.checkedAt} />
       <CoverageRail events={events} />
-      <CoverageSummary completed={completed} refreshable={refreshable} upcoming={upcoming} />
+      <CoverageSummary completed={completed} refreshableIncomplete={refreshableIncomplete} upcoming={upcoming} />
       <CoverageTable events={events} />
       <SeasonRunPanel />
     </div>
@@ -66,11 +66,11 @@ function CoverageRail({ events }: { events: EventCoverage[] }) {
   );
 }
 
-function CoverageSummary({ completed, refreshable, upcoming }: { completed: number; refreshable: number; upcoming: number }) {
+function CoverageSummary({ completed, refreshableIncomplete, upcoming }: { completed: number; refreshableIncomplete: number; upcoming: number }) {
   return (
     <section className="coverage-summary" aria-label="数据覆盖摘要">
       <span><strong>{completed}</strong> 已完成评分拆解</span>
-      <span><strong>{refreshable}</strong> 当前可刷新</span>
+      <span><strong>{refreshableIncomplete}</strong> 待补全且可刷新</span>
       <span><strong>{upcoming}</strong> 尚未开赛</span>
     </section>
   );
