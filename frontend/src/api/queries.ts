@@ -25,7 +25,6 @@ import type {
   AssetDetail,
   AssetKind,
   DataCoverageStatus,
-  OfficialRoundRefreshResult,
   RuleSet,
   SeasonStatus,
 } from "./types";
@@ -179,22 +178,5 @@ export function useDataStatus(): UseQueryResult<DataCoverageStatus, Error> {
   return useQuery({
     queryKey: ["ingestion", "status"],
     queryFn: () => request<DataCoverageStatus>("/api/ingestion/status"),
-  });
-}
-
-export function useRefreshOfficialRound(): UseMutationResult<
-  OfficialRoundRefreshResult,
-  Error,
-  number
-> {
-  const client = useQueryClient();
-  return useMutation({
-    mutationKey: ["ingestion", "official-refresh"],
-    mutationFn: (roundNumber: number) =>
-      request<OfficialRoundRefreshResult>(`/api/ingestion/official/${roundNumber}`, {
-        method: "POST",
-      }),
-    onSettled: () => client.invalidateQueries({ queryKey: ["ingestion", "status"] }),
-    scope: { id: "official-round-refresh" },
   });
 }

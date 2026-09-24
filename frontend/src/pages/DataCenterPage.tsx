@@ -1,6 +1,6 @@
 import type { EventCoverage, SnapshotPhase } from "../api/types";
 import { formatUtc } from "../api/formatUtc";
-import { useDataStatus, useRefreshOfficialRound } from "../api/queries";
+import { useDataStatus } from "../api/queries";
 import { LoadState } from "../components/LoadState";
 import { SeasonRunPanel } from "../components/SeasonRunPanel";
 
@@ -13,27 +13,27 @@ const phaseLabels: Record<SnapshotPhase, string> = {
 
 export function DataCenterPage() {
   const status = useDataStatus();
-  const refresh = useRefreshOfficialRound();
   if (status.isPending || status.error) {
     return <LoadState loading={status.isPending} error={status.error} />;
   }
   if (!status.data || status.data.events.length === 0) {
     return <LoadState loading={false} error={null} empty />;
   }
-  const completed = status.data.events.filter((event) => event.hasScoreBreakdown).length;
+  const events = status.data.events;
+  const completed = events.filter((event) => event.lifecycle === "completed" && event.hasScoreBreakdown).length;
+  const refreshable = events.filter((event) => event.canRefresh && !event.hasScoreBreakdown).length;
+  const upcoming = events.filter((event) => event.lifecycle === "upcoming").length;
   return (
     <div className="page data-center-page">
       <DataCenterHeader season={status.data.season} nextEvent={status.data.nextEvent} checkedAt={status.data.checkedAt} />
-      <CoverageRail events={status.data.events} />
-      <CoverageSummary completed={completed} total={status.data.events.length} />
-      <RefreshNotice refresh={refresh} />
-      <CoverageTable events={status.data.events} refresh={refresh} />
+      <CoverageRail events={events} />
+      <CoverageSummary completed={completed} refreshable={refreshable} upcoming={upcoming} />
+      <CoverageTable events={events} />
       <SeasonRunPanel />
     </div>
   );
 }
 
-type RefreshMutation = ReturnType<typeof useRefreshOfficialRound>;
 type NextEvent = NonNullable<ReturnType<typeof useDataStatus>["data"]>["nextEvent"];
 
 function DataCenterHeader({ season, nextEvent, checkedAt }: { season: number; nextEvent: NextEvent; checkedAt: string }) {
@@ -66,47 +66,48 @@ function CoverageRail({ events }: { events: EventCoverage[] }) {
   );
 }
 
-function CoverageSummary({ completed, total }: { completed: number; total: number }) {
+function CoverageSummary({ completed, refreshable, upcoming }: { completed: number; refreshable: number; upcoming: number }) {
   return (
     <section className="coverage-summary" aria-label="数据覆盖摘要">
       <span><strong>{completed}</strong> 已完成评分拆解</span>
-      <span><strong>{total}</strong> 全赛季比赛</span>
-      <span><strong>{total - completed}</strong> 待赛或待补全</span>
+      <span><strong>{refreshable}</strong> 当前可刷新</span>
+      <span><strong>{upcoming}</strong> 尚未开赛</span>
     </section>
   );
 }
 
-function RefreshNotice({ refresh }: { refresh: RefreshMutation }) {
-  if (refresh.isError) return <p className="refresh-notice refresh-notice--error" role="alert">{refresh.error.message}</p>;
-  if (!refresh.data) return null;
-  const detail = refresh.data.errors.length > 0 ? ` · ${refresh.data.errors.join("；")}` : "";
-  return <p className="refresh-notice" role="status">Round {refresh.data.roundNumber} 已更新{detail}</p>;
-}
-
-function CoverageTable({ events, refresh }: { events: EventCoverage[]; refresh: RefreshMutation }) {
+function CoverageTable({ events }: { events: EventCoverage[] }) {
   return (
     <div className="coverage-table-wrap">
       <table className="coverage-table">
-        <thead><tr><th>轮次</th><th>比赛</th><th>Fantasy</th><th>最近刷新</th><th>比赛结果</th><th>评分拆解</th><th>操作</th></tr></thead>
-        <tbody>{events.map((event) => <CoverageRow key={event.roundNumber} event={event} refresh={refresh} />)}</tbody>
+        <thead><tr><th>轮次</th><th>比赛</th><th>Fantasy</th><th>最近刷新</th><th>比赛结果</th><th>评分拆解</th><th>数据状态</th></tr></thead>
+        <tbody>{events.map((event) => <CoverageRow key={event.roundNumber} event={event} />)}</tbody>
       </table>
     </div>
   );
 }
 
-function CoverageRow({ event, refresh }: { event: EventCoverage; refresh: RefreshMutation }) {
-  const pending = refresh.isPending && refresh.variables === event.roundNumber;
+function CoverageRow({ event }: { event: EventCoverage }) {
+  const upcoming = event.lifecycle === "upcoming";
   return (
     <tr>
       <td><strong>Round {event.roundNumber}</strong><small>{event.raceDate}</small></td>
       <td>{event.eventName}</td>
-      <td><StatusTag value={event.fantasyPhase ? phaseLabels[event.fantasyPhase] : "未获取"} ready={event.fantasyPhase !== null} /></td>
+      <td><StatusTag value={event.fantasyPhase ? phaseLabels[event.fantasyPhase] : upcoming && !event.canRefresh ? "尚未到刷新窗口" : "未获取"} ready={event.fantasyPhase !== null} /></td>
       <td><AttemptStatus event={event} /></td>
-      <td><StatusTag value={event.hasRaceResult ? "已获取" : "未获取"} ready={event.hasRaceResult} /></td>
-      <td><StatusTag value={event.hasScoreBreakdown ? "已完成" : "未完成"} ready={event.hasScoreBreakdown} /></td>
-      <td>{event.canRefresh ? <button className="refresh-button" disabled={refresh.isPending} onClick={() => refresh.mutate(event.roundNumber)}>{pending ? "更新中…" : `更新 Round ${event.roundNumber}`}</button> : <span className="not-ready">等待官方数据</span>}</td>
+      <td><StatusTag value={event.hasRaceResult ? "已获取" : upcoming ? "尚未开赛" : "待补全"} ready={event.hasRaceResult} /></td>
+      <td><StatusTag value={event.hasScoreBreakdown ? "已完成" : upcoming ? "尚未开赛" : "待补全"} ready={event.hasScoreBreakdown} /></td>
+      <td><CoverageState event={event} /></td>
     </tr>
   );
+}
+
+function CoverageState({ event }: { event: EventCoverage }) {
+  if (event.lifecycle === "completed") {
+    return <StatusTag value={event.hasRaceResult && event.hasScoreBreakdown ? "历史数据完整" : "待补全"} ready={event.hasRaceResult && event.hasScoreBreakdown} />;
+  }
+  if (!event.canRefresh) return <span className="not-ready">尚未到刷新窗口</span>;
+  return <StatusTag value={event.fantasyPhase ? "赛前数据已就绪" : "可获取赛前数据"} ready={event.fantasyPhase !== null} />;
 }
 
 function AttemptStatus({ event }: { event: EventCoverage }) {

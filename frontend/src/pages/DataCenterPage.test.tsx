@@ -10,19 +10,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-it("shows coverage and refreshes a verified round", async () => {
+it("shows completed history and a single full-cycle action", async () => {
   // Arrange
-  let statusRequests = 0;
-  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const path = typeof input === "string" ? input : input.toString();
-    if (path === "/api/ingestion/status") {
-      statusRequests += 1;
-      return Response.json(statusFixture);
-    }
+    if (path === "/api/ingestion/status") return Response.json(statusFixture);
     if (path === "/api/season-runs") return Response.json({ items: [], total: 0 });
-    if (path === "/api/ingestion/official/13" && init?.method === "POST") {
-      return Response.json(refreshFixture);
-    }
     return new Response("not found", { status: 404 });
   });
   vi.stubGlobal("fetch", fetchMock);
@@ -31,14 +24,45 @@ it("shows coverage and refreshes a verified round", async () => {
   renderWithProviders(<DataCenterPage />);
   expect((await screen.findAllByText("Italian Grand Prix"))[0]).toBeVisible();
   expect(screen.getByText("阵容锁定 2026-09-05 14:00 UTC · 排位赛")).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "更新 Round 13" }));
 
   // Assert
-  expect(screen.getByText("Round 12").closest("tr")).toHaveTextContent("已完成");
-  expect(screen.getByText("Round 13").closest("tr")).toHaveTextContent("赛前");
-  expect(screen.getByText("Round 13").closest("tr")).toHaveTextContent("被拒绝，旧数据保留");
-  expect(await screen.findByText("Round 13 已更新")).toBeVisible();
-  expect(statusRequests).toBeGreaterThan(1);
+  expect(screen.getAllByText("Round 14")[0].closest("tr")).toHaveTextContent("历史数据完整");
+  expect(screen.getByRole("button", { name: "运行完整闭环" })).toBeEnabled();
+  expect(screen.queryByRole("button", { name: /更新 Round/ })).not.toBeInTheDocument();
+});
+
+it("shows ready pre-race data for the next event", async () => {
+  // Arrange
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path === "/api/ingestion/status") return Response.json(statusFixture);
+    if (path === "/api/season-runs") return Response.json({ items: [], total: 0 });
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<DataCenterPage />);
+
+  // Assert
+  expect((await screen.findByText("Round 15")).closest("tr")).toHaveTextContent("赛前数据已就绪");
+  expect(screen.getByText("Round 15").closest("tr")).toHaveTextContent("尚未开赛");
+});
+
+it("marks distant events as outside the refresh window", async () => {
+  // Arrange
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path === "/api/ingestion/status") return Response.json(statusFixture);
+    if (path === "/api/season-runs") return Response.json({ items: [], total: 0 });
+    return new Response("not found", { status: 404 });
+  }));
+
+  // Act
+  renderWithProviders(<DataCenterPage />);
+
+  // Assert
+  expect((await screen.findAllByText("Round 16"))[0].closest("tr")).toHaveTextContent("尚未到刷新窗口");
+  expect(screen.getAllByText("Round 16")[0].closest("tr")).not.toHaveTextContent("未获取");
 });
 
 it("shows an empty recent-runs state and the data freshness timestamp", async () => {
@@ -168,19 +192,19 @@ const events = Array.from({ length: 23 }, (_, index) => {
   const roundNumber = index + 1;
   return {
     roundNumber,
-    eventName: roundNumber === 12 ? "Dutch Grand Prix" : roundNumber === 13 ? "Italian Grand Prix" : `Round ${roundNumber}`,
+    eventName: roundNumber === 15 ? "Italian Grand Prix" : `Round ${roundNumber}`,
     startDate: "2026-08-28",
     raceDate: "2026-08-30",
     lockSession: roundNumber === 12 ? "sprint" : "qualifying",
-    lockAt: roundNumber === 13 ? "2026-09-05T14:00:00Z" : "2026-08-29T14:00:00Z",
-    lifecycle: roundNumber <= 12 ? "completed" : "upcoming",
-    canRefresh: roundNumber <= 13,
-    fantasyPhase: roundNumber <= 12 ? "final" : roundNumber === 13 ? "pre_event" : null,
-    fantasyFetchedAt: roundNumber <= 13 ? "2026-08-30T08:00:00Z" : null,
-    latestAttemptStatus: roundNumber === 13 ? "rejected" : roundNumber <= 12 ? "complete" : null,
-    latestAttemptAt: roundNumber <= 13 ? "2026-08-30T09:00:00Z" : null,
-    hasRaceResult: roundNumber <= 12,
-    hasScoreBreakdown: roundNumber <= 12,
+    lockAt: roundNumber === 15 ? "2026-09-05T14:00:00Z" : "2026-08-29T14:00:00Z",
+    lifecycle: roundNumber <= 14 ? "completed" : "upcoming",
+    canRefresh: roundNumber <= 15,
+    fantasyPhase: roundNumber <= 14 ? "final" : roundNumber === 15 ? "pre_event" : null,
+    fantasyFetchedAt: roundNumber <= 15 ? "2026-08-30T08:00:00Z" : null,
+    latestAttemptStatus: roundNumber <= 14 ? "complete" : null,
+    latestAttemptAt: roundNumber <= 14 ? "2026-08-30T09:00:00Z" : null,
+    hasRaceResult: roundNumber <= 14,
+    hasScoreBreakdown: roundNumber <= 14,
   };
 });
 
@@ -188,23 +212,13 @@ const statusFixture = {
   season: 2026,
   checkedAt: "2026-08-30T12:00:00",
   nextEvent: {
-    roundNumber: 13,
+    roundNumber: 15,
     eventName: "Italian Grand Prix",
     raceDate: "2026-09-06",
     lockSession: "qualifying",
     lockAt: "2026-09-05T14:00:00Z",
   },
   events,
-};
-
-const refreshFixture = {
-  roundNumber: 13,
-  eventName: "Italian Grand Prix",
-  fantasyStatus: "reused",
-  fantasySnapshotId: 13,
-  resultSessionCount: 0,
-  scoreRowCount: 0,
-  errors: [],
 };
 
 const failedRun = {
