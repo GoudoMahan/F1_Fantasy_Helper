@@ -21,7 +21,7 @@ export function ForecastRankings({ drivers, constructors }: ForecastRankingsProp
           <button type="button" className={kind === "constructor" ? "active" : ""} aria-pressed={kind === "constructor"} onClick={() => setKind("constructor")}>车队</button>
         </div>
       </header>
-      <div className="forecast-rankings__scroll">
+      <div className="forecast-rankings__scroll" role="region" aria-label="预测排行横向滚动区域" tabIndex={0}>
         <table>
           <thead><tr><th scope="col">排名</th><th scope="col">名称</th><th scope="col">预计积分</th><th scope="col">P10–P90</th><th scope="col">风险</th><th scope="col">价格方向</th></tr></thead>
           <tbody>{assets.map((asset, index) => (

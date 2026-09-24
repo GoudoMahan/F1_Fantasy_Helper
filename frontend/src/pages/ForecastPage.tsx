@@ -16,11 +16,16 @@ const strategies: Array<[ForecastStrategy, string]> = [
   ["stable", "稳健"], ["balanced", "均衡"], ["aggressive", "激进"],
 ];
 
+type RecommendationState =
+  | { status: "pending" }
+  | { status: "success"; data: RecommendationSet }
+  | { status: "error"; error: Error };
+
 export function ForecastPage() {
   const [strategy, setStrategy] = useState<ForecastStrategy>("balanced");
   const [lockedIds, setLockedIds] = useState<number[]>([]);
   const [excludedIds, setExcludedIds] = useState<number[]>([]);
-  const [recommendation, setRecommendation] = useState<{ strategy: ForecastStrategy; data?: RecommendationSet; error?: Error } | null>(null);
+  const [recommendations, setRecommendations] = useState<Partial<Record<ForecastStrategy, RecommendationState>>>({});
   const forecast = useForecast(strategy);
   const backtest = useBacktest(strategy);
   const optimize = useOptimizeLineup();
@@ -28,18 +33,22 @@ export function ForecastPage() {
     return <LoadState loading={forecast.isLoading} error={forecast.error as Error | null} />;
   }
   if (!forecast.data) return <LoadState loading={false} error={null} empty />;
+  if (forecast.isPlaceholderData || forecast.data.strategy !== strategy) {
+    return <div className="load-state" role="status" aria-live="polite">正在读取当前策略预测…</div>;
+  }
   const constraints = { lockedIds, excludedIds, setLockedIds, setExcludedIds };
   const generate = async () => {
     const requestedStrategy = strategy;
-    setRecommendation(null);
+    setRecommendations((previous) => ({ ...previous, [requestedStrategy]: { status: "pending" } }));
     try {
       const data = await optimize.mutateAsync({ strategy: requestedStrategy, budgetTenths: 1000, lockedIds, excludedIds });
-      setRecommendation({ strategy: requestedStrategy, data });
+      setRecommendations((previous) => ({ ...previous, [requestedStrategy]: { status: "success", data } }));
     } catch (error) {
-      setRecommendation({ strategy: requestedStrategy, error: error instanceof Error ? error : new Error("推荐生成失败") });
+      setRecommendations((previous) => ({ ...previous, [requestedStrategy]: { status: "error", error: error instanceof Error ? error : new Error("推荐生成失败") } }));
     }
   };
-  const currentRecommendation = recommendation?.strategy === strategy ? recommendation : null;
+  const currentRecommendation = recommendations[strategy];
+  const isGenerating = currentRecommendation?.status === "pending";
   return (
     <div className="page forecast-page">
       <ForecastHeader forecast={forecast.data} />
@@ -47,11 +56,11 @@ export function ForecastPage() {
       <ForecastRankings drivers={forecast.data.drivers} constructors={forecast.data.constructors} />
       <section className="forecast-recommendations panel" aria-label="推荐阵容">
         <div className="panel__heading"><div><span>LINEUP OPTIMIZER</span><h2>推荐阵容</h2></div></div>
-        {!currentRecommendation && !optimize.isPending ? <p className="forecast-recommendations__state" role="status">尚未生成当前策略的推荐阵容。点击后才会保存本次推荐。</p> : null}
-        {optimize.isPending ? <p className="forecast-recommendations__state" role="status">正在搜索推荐阵容…</p> : null}
-        {currentRecommendation?.error ? <div className="forecast-recommendations__state" role="alert">{currentRecommendation.error.message}</div> : null}
-        <button className="primary-button" onClick={generate} disabled={optimize.isPending || forecast.data.isLocked}>{forecast.data.isLocked ? "阵容已锁定" : optimize.isPending ? "正在搜索…" : "生成推荐阵容"}</button>
-        {currentRecommendation?.data?.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />)}
+        {!currentRecommendation ? <p className="forecast-recommendations__state" role="status">尚未生成当前策略的推荐阵容。点击后才会保存本次推荐。</p> : null}
+        {isGenerating ? <p className="forecast-recommendations__state" role="status">正在搜索推荐阵容…</p> : null}
+        {currentRecommendation?.status === "error" ? <div className="forecast-recommendations__state" role="alert">{currentRecommendation.error.message}</div> : null}
+        <button className="primary-button" onClick={generate} disabled={isGenerating || forecast.data.isLocked}>{forecast.data.isLocked ? "阵容已锁定" : isGenerating ? "正在搜索…" : "生成推荐阵容"}</button>
+        {currentRecommendation?.status === "success" ? currentRecommendation.data.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />) : null}
       </section>
       <BacktestPanel strategy={strategy} backtest={backtest} />
       <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />

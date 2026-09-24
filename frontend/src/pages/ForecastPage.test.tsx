@@ -25,7 +25,9 @@ it("switches strategy and renders a legal explainable lineup", async () => {
       if (init?.method === "POST") return Response.json(recommendationFixture);
       if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
       if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
-      if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+      if (path.startsWith("/api/forecasts/next")) {
+        return Response.json({ ...forecastFixture, strategy: path.includes("strategy=stable") ? "stable" : "balanced" });
+      }
       return new Response("not found", { status: 404 });
     }),
   );
@@ -35,7 +37,7 @@ it("switches strategy and renders a legal explainable lineup", async () => {
   expect(await screen.findByText("Hungarian Grand Prix")).toBeVisible();
   expect(screen.getByText("阵容锁定 2026-07-25 14:00 UTC · 排位赛前可调整")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "稳健" }));
-  fireEvent.click(screen.getByRole("button", { name: "生成推荐阵容" }));
+  fireEvent.click(await screen.findByRole("button", { name: "生成推荐阵容" }));
 
   // Assert
   expect(await screen.findByText("合法性已复核")).toBeVisible();
@@ -203,6 +205,7 @@ it("shows every returned driver and constructor in switchable rankings", async (
   expect(within(rankings).getByRole("columnheader", { name: "P10–P90" })).toBeVisible();
   expect(within(rankings).getByRole("columnheader", { name: "风险" })).toBeVisible();
   expect(within(rankings).getByRole("columnheader", { name: "价格方向" })).toBeVisible();
+  expect(within(rankings).getByRole("region", { name: "预测排行横向滚动区域" })).toHaveAttribute("tabindex", "0");
 
   fireEvent.click(within(rankings).getByRole("button", { name: "车队" }));
   expect(within(rankings).getAllByRole("row")).toHaveLength(forecastFixture.constructors.length + 1);
@@ -235,15 +238,18 @@ it("does not show a previous strategy's recommendation after switching", async (
     if (init?.method === "POST") return Response.json(recommendationFixture);
     if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
     if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
-    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    if (path.startsWith("/api/forecasts/next")) {
+      return Response.json({ ...forecastFixture, strategy: path.includes("strategy=stable") ? "stable" : "balanced" });
+    }
     return new Response("not found", { status: 404 });
   }));
 
   renderWithProviders(<ForecastPage />);
-  const recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  let recommendations = await screen.findByRole("region", { name: "推荐阵容" });
   fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
   expect(await within(recommendations).findByText("合法性已复核")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "稳健" }));
+  recommendations = await screen.findByRole("region", { name: "推荐阵容" });
   expect(within(recommendations).getByText(/尚未生成/)).toBeVisible();
   expect(within(recommendations).queryByText("合法性已复核")).not.toBeInTheDocument();
 });
@@ -262,4 +268,78 @@ it("shows generation errors inside the recommendation region", async () => {
   const recommendations = await screen.findByRole("region", { name: "推荐阵容" });
   fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
   expect(await within(recommendations).findByRole("alert")).toBeVisible();
+});
+
+it("hides previous strategy forecast data while the next forecast is pending", async () => {
+  let resolveStable: ((response: Response) => void) | undefined;
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path === "/api/forecasts/next?strategy=stable") {
+      return new Promise<Response>((resolve) => { resolveStable = resolve; });
+    }
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+  expect(await screen.findByRole("region", { name: "资产预测排行" })).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "稳健" }));
+  expect(await screen.findByText(/正在读取当前策略预测/)).toBeVisible();
+  expect(screen.queryByRole("region", { name: "资产预测排行" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "重点资产预测" })).not.toBeInTheDocument();
+  expect(screen.queryByText("Driver 1")).not.toBeInTheDocument();
+
+  await act(async () => {
+    resolveStable?.(Response.json({
+      ...forecastFixture,
+      strategy: "stable",
+      drivers: forecastFixture.drivers.map((driver) => ({ ...driver, name: `Stable ${driver.name}` })),
+    }));
+  });
+  expect(await screen.findByRole("row", { name: /Stable Driver 1/ })).toBeVisible();
+});
+
+it("allows a new strategy request while an old request is pending and retains both results", async () => {
+  const resolvePosts: Record<string, (response: Response) => void> = {};
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (init?.method === "POST") {
+      const requestedStrategy = String(init.body).includes('"stable"') ? "stable" : "balanced";
+      return new Promise<Response>((resolve) => { resolvePosts[requestedStrategy] = resolve; });
+    }
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) {
+      return Response.json({ ...forecastFixture, strategy: path.includes("strategy=stable") ? "stable" : "balanced" });
+    }
+    return new Response("not found", { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+  let recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
+  expect(within(recommendations).getByText(/正在搜索推荐阵容/)).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "稳健" }));
+  recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  expect(within(recommendations).getByText(/尚未生成/)).toBeVisible();
+  expect(within(recommendations).getByRole("button", { name: "生成推荐阵容" })).toBeEnabled();
+  fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
+  await waitFor(() => { expect(resolvePosts.stable).toBeTypeOf("function"); });
+
+  await act(async () => {
+    resolvePosts.stable?.(Response.json({
+      ...recommendationFixture,
+      strategy: "stable",
+      lineups: [{ ...recommendationFixture.lineups[0], expected: 141 }],
+    }));
+  });
+  expect(await within(recommendations).findByText("141.0 PTS")).toBeVisible();
+  await act(async () => { resolvePosts.balanced?.(Response.json(recommendationFixture)); });
+  expect(within(recommendations).getByText("141.0 PTS")).toBeVisible();
+  expect(within(recommendations).queryByText("132.5 PTS")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "均衡" }));
+  recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  expect(within(recommendations).getByText("132.5 PTS")).toBeVisible();
 });
