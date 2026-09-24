@@ -2,6 +2,18 @@
 .forecast-toolbar > div > span { display: block; margin-bottom: 9px; color: var(--muted); font: .67rem var(--mono); text-transform: uppercase; }
 .primary-button { padding: 12px 18px; border: 1px solid var(--green); color: #06140f; background: var(--green); cursor: pointer; font-family: var(--condensed); font-weight: 700; letter-spacing: .015em; }
 .primary-button:disabled { opacity: .45; cursor: not-allowed; }
+.forecast-rankings { margin-top: 16px; }
+.forecast-rankings .panel__heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 20px 24px; }
+.forecast-rankings .panel__heading h2, .forecast-recommendations .panel__heading h2 { margin: 6px 0 0; font: 700 1.8rem var(--condensed); }
+.forecast-rankings__scroll { overflow-x: auto; }
+.forecast-rankings table { width: 100%; border-collapse: collapse; text-align: left; }
+.forecast-rankings th, .forecast-rankings td { padding: 10px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+.forecast-rankings thead th { color: var(--muted); font-size: .68rem; font-weight: 400; }
+.forecast-rankings tbody th { font-weight: 700; }
+.forecast-rankings tbody td { font: .72rem var(--mono); }
+.forecast-recommendations { margin-top: 16px; padding: 20px 24px; }
+.forecast-recommendations__state { margin: 16px 0; color: var(--muted); font-size: .78rem; }
+.forecast-recommendations [role="alert"] { color: var(--red); }
 .forecast-locks { margin-top: 16px; }
 .forecast-locks .panel__heading small { color: var(--muted); }
 .constraint-list { display: grid; grid-template-columns: repeat(3, 1fr); max-height: 260px; overflow: auto; }
@@ -133,6 +145,7 @@
 }
 
 @media (max-width: 620px) {
+  .forecast-rankings .panel__heading { align-items: stretch; flex-direction: column; }
   .forecast-toolbar, .saved-team, .lineup-card__summary { align-items: stretch; flex-direction: column; }
   .constraint-list, .forecast-grid, .asset-picker > div, .lineup-assets, .advice-panel, .strategy-grid { grid-template-columns: 1fr; }
   .lineup-card__summary > div:last-child, .advice-metrics { text-align: left; }

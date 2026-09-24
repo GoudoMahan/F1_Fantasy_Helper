@@ -183,3 +183,83 @@ function ReviewQueryObservers() {
 function requestCount(requests: string[], expected: string): number {
   return requests.filter((request) => request === expected).length;
 }
+
+it("shows every returned driver and constructor in switchable rankings", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+  const rankings = await screen.findByRole("region", { name: "资产预测排行" });
+  expect(within(rankings).getAllByRole("row")).toHaveLength(forecastFixture.drivers.length + 1);
+  expect(within(rankings).getByRole("row", { name: /Driver 6/ })).toBeVisible();
+  expect(within(rankings).getByRole("row", { name: /Driver 6/ })).toHaveTextContent("8.0–32.0");
+  expect(within(rankings).getByRole("row", { name: /Driver 6/ })).toHaveTextContent("低风险");
+  expect(within(rankings).getByRole("row", { name: /Driver 6/ })).toHaveTextContent("上涨 60%");
+  expect(within(rankings).getByRole("columnheader", { name: "P10–P90" })).toBeVisible();
+  expect(within(rankings).getByRole("columnheader", { name: "风险" })).toBeVisible();
+  expect(within(rankings).getByRole("columnheader", { name: "价格方向" })).toBeVisible();
+
+  fireEvent.click(within(rankings).getByRole("button", { name: "车队" }));
+  expect(within(rankings).getAllByRole("row")).toHaveLength(forecastFixture.constructors.length + 1);
+  expect(within(rankings).getByRole("row", { name: /Constructor 3/ })).toBeVisible();
+  expect(within(rankings).queryByRole("row", { name: /Driver 6/ })).not.toBeInTheDocument();
+});
+
+it("keeps recommendations ungenerated until the user clicks", async () => {
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (init?.method === "POST") return Response.json(recommendationFixture);
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+
+  renderWithProviders(<ForecastPage />);
+  const recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  expect(within(recommendations).getByText(/尚未生成/)).toBeVisible();
+  expect(fetchMock.mock.calls.some(([, init]) => init?.method === "POST")).toBe(false);
+  fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
+  expect(await within(recommendations).findByText("合法性已复核")).toBeVisible();
+});
+
+it("does not show a previous strategy's recommendation after switching", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (init?.method === "POST") return Response.json(recommendationFixture);
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+  const recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
+  expect(await within(recommendations).findByText("合法性已复核")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "稳健" }));
+  expect(within(recommendations).getByText(/尚未生成/)).toBeVisible();
+  expect(within(recommendations).queryByText("合法性已复核")).not.toBeInTheDocument();
+});
+
+it("shows generation errors inside the recommendation region", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = typeof input === "string" ? input : input.toString();
+    if (init?.method === "POST") return Response.json({ detail: "推荐暂不可用" }, { status: 500 });
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    if (path.startsWith("/api/forecasts/backtest")) return Response.json(backtestFixture);
+    if (path.startsWith("/api/forecasts/next")) return Response.json(forecastFixture);
+    return new Response("not found", { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+  const recommendations = await screen.findByRole("region", { name: "推荐阵容" });
+  fireEvent.click(within(recommendations).getByRole("button", { name: "生成推荐阵容" }));
+  expect(await within(recommendations).findByRole("alert")).toBeVisible();
+});

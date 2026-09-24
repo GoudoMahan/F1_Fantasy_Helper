@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { ForecastItem, ForecastStrategy } from "../api/intelligenceTypes";
+import type { ForecastItem, ForecastStrategy, RecommendationSet } from "../api/intelligenceTypes";
 import { formatUtc } from "../api/formatUtc";
 import { useBacktest, useForecast, useOptimizeLineup } from "../api/queries";
 import { BacktestPanel } from "../components/BacktestPanel";
@@ -8,6 +8,7 @@ import { DataFreshness } from "../components/DataFreshness";
 import { ExplanationList } from "../components/ExplanationList";
 import { ForecastInterval } from "../components/ForecastInterval";
 import { ForecastReviewPanel } from "../components/ForecastReviewPanel";
+import { ForecastRankings } from "../components/ForecastRankings";
 import { LineupCard } from "../components/LineupCard";
 import { LoadState } from "../components/LoadState";
 
@@ -19,6 +20,7 @@ export function ForecastPage() {
   const [strategy, setStrategy] = useState<ForecastStrategy>("balanced");
   const [lockedIds, setLockedIds] = useState<number[]>([]);
   const [excludedIds, setExcludedIds] = useState<number[]>([]);
+  const [recommendation, setRecommendation] = useState<{ strategy: ForecastStrategy; data?: RecommendationSet; error?: Error } | null>(null);
   const forecast = useForecast(strategy);
   const backtest = useBacktest(strategy);
   const optimize = useOptimizeLineup();
@@ -27,19 +29,36 @@ export function ForecastPage() {
   }
   if (!forecast.data) return <LoadState loading={false} error={null} empty />;
   const constraints = { lockedIds, excludedIds, setLockedIds, setExcludedIds };
-  const generate = () => optimize.mutate({ strategy, budgetTenths: 1000, lockedIds, excludedIds });
+  const generate = async () => {
+    const requestedStrategy = strategy;
+    setRecommendation(null);
+    try {
+      const data = await optimize.mutateAsync({ strategy: requestedStrategy, budgetTenths: 1000, lockedIds, excludedIds });
+      setRecommendation({ strategy: requestedStrategy, data });
+    } catch (error) {
+      setRecommendation({ strategy: requestedStrategy, error: error instanceof Error ? error : new Error("推荐生成失败") });
+    }
+  };
+  const currentRecommendation = recommendation?.strategy === strategy ? recommendation : null;
   return (
     <div className="page forecast-page">
       <ForecastHeader forecast={forecast.data} />
-      <ForecastToolbar strategy={strategy} pending={optimize.isPending} locked={forecast.data.isLocked} onStrategy={setStrategy} onGenerate={generate} />
+      <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
+      <ForecastRankings drivers={forecast.data.drivers} constructors={forecast.data.constructors} />
+      <section className="forecast-recommendations panel" aria-label="推荐阵容">
+        <div className="panel__heading"><div><span>LINEUP OPTIMIZER</span><h2>推荐阵容</h2></div></div>
+        {!currentRecommendation && !optimize.isPending ? <p className="forecast-recommendations__state" role="status">尚未生成当前策略的推荐阵容。点击后才会保存本次推荐。</p> : null}
+        {optimize.isPending ? <p className="forecast-recommendations__state" role="status">正在搜索推荐阵容…</p> : null}
+        {currentRecommendation?.error ? <div className="forecast-recommendations__state" role="alert">{currentRecommendation.error.message}</div> : null}
+        <button className="primary-button" onClick={generate} disabled={optimize.isPending || forecast.data.isLocked}>{forecast.data.isLocked ? "阵容已锁定" : optimize.isPending ? "正在搜索…" : "生成推荐阵容"}</button>
+        {currentRecommendation?.data?.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />)}
+      </section>
       <BacktestPanel strategy={strategy} backtest={backtest} />
       <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
         {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}
       </section>
-      {optimize.error ? <LoadState loading={false} error={optimize.error} /> : null}
-      {optimize.data?.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />)}
       <footer className="model-note">模型 {forecast.data.modelVersion} · 固定随机种子 {forecast.data.seed} · 价格方向为概率估计，官方价格公式未公开。</footer>
     </div>
   );
@@ -61,17 +80,13 @@ function ForecastHeader({ forecast }: { forecast: ForecastData }) {
 
 interface ToolbarProps {
   strategy: ForecastStrategy;
-  pending: boolean;
-  locked: boolean;
   onStrategy: (value: ForecastStrategy) => void;
-  onGenerate: () => void;
 }
 
-function ForecastToolbar({ strategy, pending, locked, onStrategy, onGenerate }: ToolbarProps) {
+function ForecastToolbar({ strategy, onStrategy }: ToolbarProps) {
   return (
     <section className="forecast-toolbar panel">
       <div><span>策略偏好</span><div className="segmented">{strategies.map(([value, label]) => <button key={value} className={strategy === value ? "active" : ""} onClick={() => onStrategy(value)}>{label}</button>)}</div></div>
-      <button className="primary-button" onClick={onGenerate} disabled={pending || locked}>{locked ? "阵容已锁定" : pending ? "正在搜索…" : "生成推荐阵容"}</button>
     </section>
   );
 }
