@@ -95,6 +95,28 @@ def test_data_status_reports_calendar_and_per_round_coverage(tmp_path: Path) -> 
     assert body["events"][13]["canRefresh"] is False
 
 
+def test_data_status_marks_rounds_through_next_event_refreshable(
+    tmp_path: Path,
+) -> None:
+    # Arrange
+    client = TestClient(
+        create_app(
+            session_factory=_session_factory(),
+            import_root=tmp_path,
+            clock=lambda: datetime(2026, 9, 14, 12, tzinfo=UTC),
+        )
+    )
+
+    # Act
+    response = client.get("/api/ingestion/status")
+
+    # Assert
+    events = response.json()["events"]
+    assert events[13]["canRefresh"] is True
+    assert events[14]["canRefresh"] is True
+    assert events[15]["canRefresh"] is False
+
+
 def test_official_refresh_rejects_round_outside_verified_fantasy_manifest(
     tmp_path: Path,
 ) -> None:

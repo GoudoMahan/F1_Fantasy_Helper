@@ -18,7 +18,6 @@ from app.persistence.models import (
 from app.seed.import_2026 import (
     CalendarEvent,
     load_event_calendar,
-    load_manifest,
     select_next_event,
 )
 
@@ -67,7 +66,7 @@ class DataCoverageStatus:
 @dataclass(frozen=True, kw_only=True)
 class _CoverageContext:
     today: date
-    refresh_rounds: set[int]
+    next_event_round: int | None
     sources: dict[int, SourceSnapshot]
     attempts: dict[int, SourceSnapshot]
     result_rounds: set[int]
@@ -81,15 +80,15 @@ class DataStatusService:
 
     def status(self) -> DataCoverageStatus:
         calendar = load_event_calendar()
-        refresh_rounds = {event.round_number for event in load_manifest().events}
         checked_at = self._clock()
+        next_event = select_next_event(calendar.events, checked_at)
         sources = self._latest_sources(calendar.season)
         attempts = self._latest_attempts(calendar.season)
         result_rounds = self._covered_rounds(calendar.season, SessionResult)
         score_rounds = self._covered_rounds(calendar.season, ScoreBreakdownRecord)
         context = _CoverageContext(
             today=checked_at.date(),
-            refresh_rounds=refresh_rounds,
+            next_event_round=next_event.round_number if next_event else None,
             sources=sources,
             attempts=attempts,
             result_rounds=result_rounds,
@@ -99,7 +98,6 @@ class DataStatusService:
             _coverage(event, context)
             for event in calendar.events
         )
-        next_event = select_next_event(calendar.events, checked_at)
         return DataCoverageStatus(
             season=calendar.season,
             checked_at=checked_at,
@@ -154,7 +152,10 @@ def _coverage(
         lock_session=event.lock_session,
         lock_at=event.lock_at,
         lifecycle=_lifecycle(event, context.today),
-        can_refresh=event.round_number in context.refresh_rounds,
+        can_refresh=(
+            event.race_date <= context.today
+            or event.round_number == context.next_event_round
+        ),
         fantasy_phase=SnapshotPhase(source.snapshot_phase) if source else None,
         fantasy_fetched_at=_aware(source.fetched_at) if source else None,
         latest_attempt_status=attempt.parse_status if attempt else None,
