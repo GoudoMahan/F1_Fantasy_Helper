@@ -89,14 +89,33 @@ def test_review_completed_forecast_stores_actual_error(session: Session) -> None
         )
     )
 
+    SnapshotRepository(session).save_validated(
+        replace(
+            seed,
+            snapshot_phase=SnapshotPhase.FINAL,
+            raw_content="corrected-round-11",
+            assets=tuple(replace(asset, round_points=7) for asset in seed.assets),
+        )
+    )
+    statements: list[str] = []
+
+    def capture(_conn, _cursor, statement, *_args):
+        statements.append(statement)
+
     # Act
-    summary = ForecastReviewRepository(session).review_completed(_clock())
+    engine = session.get_bind()
+    event.listen(engine, "before_cursor_execute", capture)
+    try:
+        summary = ForecastReviewRepository(session).review_completed(_clock())
+    finally:
+        event.remove(engine, "before_cursor_execute", capture)
 
     # Assert
     assert summary.reviewed_count == 33
     review = session.scalar(select(ForecastReviewRecord))
     assert review is not None
-    assert review.actual_points == 5
+    assert review.actual_points == 7
+    assert all("raw_content" not in statement for statement in statements)
 
 
 def test_save_recovers_when_concurrent_forecast_insert_wins(tmp_path: Path) -> None:

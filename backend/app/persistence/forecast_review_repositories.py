@@ -42,14 +42,14 @@ class ForecastReviewRepository:
     ) -> dict[int, tuple[ForecastPredictionRecord, int]]:
         rows = self._session.execute(_unreviewed_statement()).all()
         return {
-            prediction.id: (prediction, value.round_points)
-            for prediction, value, _source in rows
+            prediction.id: (prediction, points)
+            for prediction, points in rows
         }
 
 
 def _unreviewed_statement():
     return (
-        select(ForecastPredictionRecord, AssetSnapshot, SourceSnapshot)
+        select(ForecastPredictionRecord, AssetSnapshot.round_points)
         .join(ForecastRunRecord, ForecastPredictionRecord.run_id == ForecastRunRecord.id)
         .join(
             AssetSnapshot,
@@ -68,7 +68,7 @@ def _unreviewed_statement():
             AssetSnapshot.round_points.is_not(None),
             SourceSnapshot.snapshot_phase == "final",
         )
-        .order_by(SourceSnapshot.fetched_at)
+        .order_by(SourceSnapshot.fetched_at, SourceSnapshot.id)
     )
 
 
