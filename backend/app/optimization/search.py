@@ -16,9 +16,29 @@ def optimize_lineups(
     assets: tuple[CandidateAsset, ...],
     constraints: LineupConstraints,
     strategy: ForecastStrategy,
+    *,
+    best_only: bool = False,
 ) -> tuple[OptimizedLineup, ...]:
     drivers = tuple(asset for asset in assets if asset.kind is AssetKind.DRIVER)
     constructors = tuple(asset for asset in assets if asset.kind is AssetKind.CONSTRUCTOR)
+    if (
+        best_only
+        and constraints.current_ids
+        and constraints.free_transfers >= len(constraints.current_ids)
+        and constraints.budget_tenths >= sum(asset.price_tenths for asset in assets)
+        and not constraints.locked_ids and not constraints.excluded_ids
+        and len(constraints.current_ids) == constraints.driver_count + constraints.constructor_count
+    ):
+        # Limitless: additive objective, no binding budget or transfer costs.
+        def rank(asset: CandidateAsset) -> float:
+            return -_objective((asset,), strategy, constraints)
+
+        selected = (
+            *sorted(drivers, key=rank)[:constraints.driver_count],
+            *sorted(constructors, key=rank)[:constraints.constructor_count],
+        )
+        result = _build_result(selected, assets, constraints, strategy)
+        return (result,) if result else ()
     top: list[tuple[tuple[float, tuple[int, ...]], tuple[CandidateAsset, ...]]] = []
     for constructor_group in combinations(constructors, constraints.constructor_count):
         constructor_cost = sum(asset.price_tenths for asset in constructor_group)
@@ -31,7 +51,7 @@ def optimize_lineups(
             _consider(top, selected, strategy, constraints)
     results = tuple(
         result
-        for _, selected in top
+        for _, selected in (top[:1] if best_only else top)
         if (result := _build_result(selected, assets, constraints, strategy)) is not None
     )
     return results

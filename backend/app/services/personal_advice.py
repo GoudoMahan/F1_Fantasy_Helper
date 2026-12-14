@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 
 from sqlalchemy.orm import Session
@@ -86,12 +86,17 @@ def _advice_context(
     lookup = {asset.asset_id: asset for asset in candidates}
     if not current_ids.issubset(lookup):
         return None
+    if forecast.target_round == 1:
+        if team.active_chip in {"wildcard", "limitless"}:
+            team = replace(team, active_chip=None)
+        team = replace(team, free_transfers=len(team.asset_ids))
+    limitless = team.active_chip == "limitless"
     constraints = LineupConstraints(
-        budget_tenths=team.budget_tenths,
+        budget_tenths=sum(a.price_tenths for a in candidates) if limitless else team.budget_tenths,
         current_ids=current_ids,
         free_transfers=_free_transfers(team),
     )
-    optimized = optimize_lineups(candidates, constraints, strategy)
+    optimized = optimize_lineups(candidates, constraints, strategy, best_only=True)
     if not optimized:
         return None
     best = optimized[0]
@@ -109,7 +114,9 @@ def _advice_context(
 
 
 def _free_transfers(team: PersonalTeam) -> int:
-    return len(team.asset_ids) if team.active_chip == "wildcard" else team.free_transfers
+    if team.active_chip in {"wildcard", "limitless"}:
+        return len(team.asset_ids)
+    return team.free_transfers
 
 
 def _transfer_advice(

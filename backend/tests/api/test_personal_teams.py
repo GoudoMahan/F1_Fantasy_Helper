@@ -36,9 +36,9 @@ def test_personal_team_create_list_and_delete() -> None:
     assert advice.json()["eventName"] == "Hungarian Grand Prix"
     assert advice.json()["action"] in {"keep", "transfer"}
     assert "conservativeNetGain" in advice.json()
-    assert advice.json()["transferPenalty"] == max(
-        0, advice.json()["transferCount"] - 3
-    ) * 10
+    assert advice.json()["transferPenalty"] == 0
+    assert "恢复" in advice.json()["chipReason"]
+    assert advice.json()["transferCount"] > 3
     result = advice.json()
     held = {item["id"] for item in selected}
     if result["action"] == "transfer":
@@ -104,6 +104,15 @@ def test_budget_projection_skips_future_and_pre_event_snapshots():
     assert len(body["items"]) == 33
     assert body["items"][0]["changesTenths"] == [0, 0, 0]
     assert min(body["items"][0]["samples"]) > 0
+    selected = _selected_assets(client)
+    team = _create_team(client, selected).json()
+    result = client.get(f"/api/personal-teams/{team['id']}/chip-replay")
+    assert result.status_code == 200
+    rounds = result.json()["rounds"]
+    assert [row["roundNumber"] for row in rounds] == list(range(2, 8))
+    assert rounds[0]["x3Boost"] == 20
+    assert rounds[0]["limitless"] == rounds[0]["wildcard"] == 0
+    assert client.get("/api/personal-teams/999/chip-replay").status_code == 404
 
 
 def _selected_assets(client: TestClient) -> list[dict]:

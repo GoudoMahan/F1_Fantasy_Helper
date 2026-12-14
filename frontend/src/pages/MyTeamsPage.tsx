@@ -9,6 +9,7 @@ import {
 } from "../api/queries";
 import { LoadState } from "../components/LoadState";
 import { BudgetPlanner } from "../components/BudgetPlanner";
+import { ChipReplay } from "../components/ChipReplay";
 import { TeamBudget, useTeamBudget } from "../components/TeamBudget";
 import { formatChip, TeamStrategyEditor } from "../components/TeamStrategyEditor";
 
@@ -120,6 +121,7 @@ function SavedTeam({ team, onAdvice, onEdit, onDelete }: { team: PersonalTeam } 
       <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M · 预算 {(team.budgetTenths / 10).toFixed(1)}M · {team.freeTransfers} 次免费转会</p>{team.activeChip ? <p>当前 Chip · {formatChip(team.activeChip)}</p> : null}{team.usedChips.length ? <p>已用 · {team.usedChips.map(formatChip).join("、")}</p> : null}</div>
       <div className="team-actions"><button onClick={() => onEdit(team.id)}>编辑策略</button><button onClick={() => onAdvice(team.id)}>查看转会建议</button><button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
       <BudgetPlanner key={`${team.id}-${team.budgetTenths}-${team.assetIds.join(",")}`} team={team} />
+      <ChipReplay team={team} />
     </article>
   );
 }
@@ -136,7 +138,7 @@ function AdvicePanel({ loading, error, advice }: { loading: boolean; error: Erro
       <div className="advice-metrics"><strong className={advice.conservativeNetGain >= 0 ? "positive" : "negative"}>保守净收益 {signed(advice.conservativeNetGain)} PTS</strong><span>转会扣分 {advice.transferPenalty} PTS</span><span>不确定性缓冲 {advice.uncertaintyBuffer.toFixed(1)} PTS</span></div>
       <p>当前 {advice.currentExpected.toFixed(1)} → 候选 {advice.recommendedExpected.toFixed(1)} PTS</p>
       <p>扣分后净收益 {signed(advice.rawPointGain - advice.transferPenalty)} PTS</p>
-      <small>预计积分不含 Boost 和 Chip 加成。已启用 Wildcard 时免转会扣分。</small>
+      <small>预计积分不含倍率加成。Wildcard 和 Limitless 免转会扣分，Limitless 仅当轮不限预算。</small>
       {advice.action === "keep" && advice.transferCount > 0 && <h3>未采用的候选方案</h3>}
       {advice.transferCount > 0 && <div className="transfer-pairs"><AssetNames title="转出" assets={advice.outgoing} /><AssetNames title="转入" assets={advice.incoming} /></div>}
       <div className="strategy-advice"><h3>Boost · {advice.boostDriver.name}</h3><p>Chip · {advice.chipRecommendation ? formatChip(advice.chipRecommendation) : "保留"}</p><small>{advice.chipReason}</small></div>
