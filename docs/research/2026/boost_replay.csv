@@ -1,0 +1,85 @@
+budget_M,round,model,free,fee,cost_M,missing,previous_method_boost,optimized_boost,previous_method_net,optimized_net,delta,driver_1,driver_2,driver_3,driver_4,driver_5,constructor_1,constructor_2
+95,17,base,2,0,95.2,,Arvid Lindblad,Max Verstappen,196,190,-6,Max Verstappen,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+100,17,base,2,0,101.2,,Isack Hadjar,Max Verstappen,199,180,-19,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+105,17,base,2,0,107.3,,Isack Hadjar,Max Verstappen,174,223,49,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Racing Bulls
+95,17,gain,2,0,95.2,,Arvid Lindblad,Max Verstappen,196,190,-6,Max Verstappen,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+100,17,gain,2,0,101.2,,Isack Hadjar,Max Verstappen,199,180,-19,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+105,17,gain,2,0,107.3,,Isack Hadjar,Max Verstappen,174,223,49,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Racing Bulls
+95,17,finish,2,0,95.2,,Arvid Lindblad,Max Verstappen,196,190,-6,Max Verstappen,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+100,17,finish,2,0,102.3,,Isack Hadjar,Kimi Antonelli,199,192,-7,Kimi Antonelli,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Mercedes,Racing Bulls
+105,17,finish,2,0,107.3,,Isack Hadjar,Max Verstappen,174,223,49,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Racing Bulls
+95,17,joint,2,0,95.2,,Arvid Lindblad,Max Verstappen,196,190,-6,Max Verstappen,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Audi
+100,17,joint,2,0,102.3,,Isack Hadjar,Kimi Antonelli,199,192,-7,Kimi Antonelli,Liam Lawson,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Mercedes,Racing Bulls
+105,17,joint,2,0,107.3,,Isack Hadjar,Max Verstappen,174,223,49,Max Verstappen,Isack Hadjar,Arvid Lindblad,Sergio Perez,Nico Hulkenberg,Red Bull Racing,Racing Bulls
+95,18,base,2,10,97.6,,Liam Lawson,Max Verstappen,151,128,-23,Max Verstappen,Esteban Ocon,Liam Lawson,Oliver Bearman,Nico Hulkenberg,Ferrari,Haas F1 Team
+100,18,base,2,10,102.2,,Liam Lawson,Max Verstappen,160,166,6,Max Verstappen,Liam Lawson,Oliver Bearman,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,18,base,3,10,108.6,,Charles Leclerc,Max Verstappen,243,176,-67,Max Verstappen,Oliver Bearman,Sergio Perez,Fernando Alonso,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,18,gain,2,10,97.6,,Liam Lawson,Max Verstappen,151,128,-23,Max Verstappen,Esteban Ocon,Liam Lawson,Oliver Bearman,Nico Hulkenberg,Ferrari,Haas F1 Team
+100,18,gain,2,10,104.2,,Liam Lawson,Max Verstappen,176,182,6,Max Verstappen,Liam Lawson,Carlos Sainz,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,18,gain,3,0,109.8,,Charles Leclerc,Charles Leclerc,243,243,0,Charles Leclerc,Liam Lawson,Oliver Bearman,Sergio Perez,Nico Hulkenberg,Mercedes,Ferrari
+95,18,finish,2,0,98.4,,Liam Lawson,Kimi Antonelli,151,203,52,Kimi Antonelli,Esteban Ocon,Liam Lawson,Sergio Perez,Nico Hulkenberg,Ferrari,Racing Bulls
+100,18,finish,2,10,104.2,,Liam Lawson,Max Verstappen,176,182,6,Max Verstappen,Liam Lawson,Carlos Sainz,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,18,finish,3,0,108.7,,Isack Hadjar,Lewis Hamilton,192,181,-11,Lewis Hamilton,Liam Lawson,Oliver Bearman,Sergio Perez,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,18,joint,2,0,98.4,,Liam Lawson,Kimi Antonelli,151,203,52,Kimi Antonelli,Esteban Ocon,Liam Lawson,Sergio Perez,Nico Hulkenberg,Ferrari,Racing Bulls
+100,18,joint,2,10,104.2,,Liam Lawson,Max Verstappen,176,182,6,Max Verstappen,Liam Lawson,Carlos Sainz,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,18,joint,3,0,108.7,,Liam Lawson,Lewis Hamilton,164,181,17,Lewis Hamilton,Liam Lawson,Oliver Bearman,Sergio Perez,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,19,base,2,0,100.6,Esteban Ocon,Charles Leclerc,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Fernando Alonso,Nico Hulkenberg,Ferrari,Racing Bulls
+100,19,base,2,0,105.2,Esteban Ocon,Charles Leclerc,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,19,base,2,0,111.8,,Charles Leclerc,Charles Leclerc,192,192,0,Charles Leclerc,Liam Lawson,Sergio Perez,Fernando Alonso,Nico Hulkenberg,Mercedes,Ferrari
+95,19,gain,2,0,100.6,Esteban Ocon,Charles Leclerc,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Fernando Alonso,Nico Hulkenberg,Ferrari,Racing Bulls
+100,19,gain,2,0,105.2,Esteban Ocon,Charles Leclerc,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,19,gain,2,0,112.8,,Charles Leclerc,Charles Leclerc,186,186,0,Charles Leclerc,Liam Lawson,Alexander Albon,Fernando Alonso,Nico Hulkenberg,Mercedes,Ferrari
+95,19,finish,2,0,100.6,Esteban Ocon,Liam Lawson,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Fernando Alonso,Nico Hulkenberg,Ferrari,Racing Bulls
+100,19,finish,2,0,108.2,Esteban Ocon,Kimi Antonelli,Kimi Antonelli,,,,Kimi Antonelli,Esteban Ocon,Liam Lawson,Arvid Lindblad,Nico Hulkenberg,Ferrari,Racing Bulls
+105,19,finish,2,0,112.5,,Charles Leclerc,Charles Leclerc,216,216,0,Charles Leclerc,Liam Lawson,Oliver Bearman,Alexander Albon,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,19,joint,2,0,100.4,Esteban Ocon,Liam Lawson,Charles Leclerc,,,,Charles Leclerc,Esteban Ocon,Liam Lawson,Oliver Bearman,Fernando Alonso,Ferrari,Racing Bulls
+100,19,joint,2,0,108,Esteban Ocon,Liam Lawson,Kimi Antonelli,,,,Kimi Antonelli,Esteban Ocon,Liam Lawson,Oliver Bearman,Arvid Lindblad,Ferrari,Racing Bulls
+105,19,joint,2,0,112.5,,Charles Leclerc,Charles Leclerc,216,216,0,Charles Leclerc,Liam Lawson,Oliver Bearman,Alexander Albon,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,20,base,2,10,101.2,,Liam Lawson,Max Verstappen,172,255,83,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Nico Hulkenberg,Ferrari,Racing Bulls
+100,20,base,2,0,106.2,,Liam Lawson,Max Verstappen,193,241,48,Max Verstappen,Isack Hadjar,Liam Lawson,Sergio Perez,Nico Hulkenberg,Ferrari,Williams
+105,20,base,3,0,114.9,,Max Verstappen,Max Verstappen,287,287,0,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Mercedes,Ferrari
+95,20,gain,2,10,101.2,,Liam Lawson,Max Verstappen,172,255,83,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Nico Hulkenberg,Ferrari,Racing Bulls
+100,20,gain,2,10,109.6,,Liam Lawson,Lewis Hamilton,193,182,-11,Lewis Hamilton,Carlos Sainz,Sergio Perez,Alexander Albon,Nico Hulkenberg,Mercedes,Ferrari
+105,20,gain,3,0,114.7,,Max Verstappen,Max Verstappen,301,301,0,Max Verstappen,Liam Lawson,Sergio Perez,Alexander Albon,Nico Hulkenberg,Ferrari,Red Bull Racing
+95,20,finish,2,0,103.1,,Liam Lawson,Kimi Antonelli,186,183,-3,Kimi Antonelli,Liam Lawson,Gabriel Bortoleto,Fernando Alonso,Nico Hulkenberg,Ferrari,Racing Bulls
+100,20,finish,2,20,110.1,,Liam Lawson,Lewis Hamilton,213,207,-6,Lewis Hamilton,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Ferrari,Red Bull Racing
+105,20,finish,3,0,114.9,,Lewis Hamilton,Max Verstappen,208,287,79,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Mercedes,Ferrari
+95,20,joint,2,0,102.6,,Liam Lawson,Kimi Antonelli,186,158,-28,Kimi Antonelli,Liam Lawson,Arvid Lindblad,Gabriel Bortoleto,Nico Hulkenberg,Ferrari,Williams
+100,20,joint,2,10,110,,Liam Lawson,Lewis Hamilton,221,191,-30,Lewis Hamilton,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Nico Hulkenberg,Mercedes,Ferrari
+105,20,joint,3,0,113.3,,Lewis Hamilton,Lewis Hamilton,208,208,0,Lewis Hamilton,Liam Lawson,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Mercedes,Ferrari
+95,21,base,2,0,103.6,,Isack Hadjar,Max Verstappen,134,224,90,Max Verstappen,Liam Lawson,Carlos Sainz,Gabriel Bortoleto,Sergio Perez,Ferrari,Racing Bulls
+100,21,base,2,0,110.6,,Isack Hadjar,Max Verstappen,139,247,108,Max Verstappen,Isack Hadjar,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Mercedes,Audi
+105,21,base,2,0,114.6,,Max Verstappen,Max Verstappen,232,232,0,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Ferrari,Red Bull Racing
+95,21,gain,2,0,103,,Isack Hadjar,Max Verstappen,134,208,74,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Nico Hulkenberg,Ferrari,Racing Bulls
+100,21,gain,2,10,109.8,,Isack Hadjar,Max Verstappen,176,236,60,Max Verstappen,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Mercedes,Ferrari
+105,21,gain,2,0,114.6,,Max Verstappen,Max Verstappen,232,232,0,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Ferrari,Red Bull Racing
+95,21,finish,2,0,103.6,,Isack Hadjar,Max Verstappen,174,224,50,Max Verstappen,Liam Lawson,Carlos Sainz,Gabriel Bortoleto,Sergio Perez,Ferrari,Racing Bulls
+100,21,finish,2,0,110.6,,Isack Hadjar,Max Verstappen,139,247,108,Max Verstappen,Isack Hadjar,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Mercedes,Audi
+105,21,finish,2,0,114.6,,Max Verstappen,Max Verstappen,232,232,0,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Ferrari,Red Bull Racing
+95,21,joint,2,0,103.6,,Isack Hadjar,Max Verstappen,174,224,50,Max Verstappen,Liam Lawson,Carlos Sainz,Gabriel Bortoleto,Sergio Perez,Ferrari,Racing Bulls
+100,21,joint,2,10,109.8,,Isack Hadjar,Max Verstappen,139,236,97,Max Verstappen,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Mercedes,Ferrari
+105,21,joint,2,0,114.6,,Max Verstappen,Max Verstappen,232,232,0,Max Verstappen,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Alexander Albon,Ferrari,Red Bull Racing
+95,22,base,2,10,105.4,,Liam Lawson,Max Verstappen,154,174,20,Max Verstappen,Pierre Gasly,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Mercedes,Audi
+100,22,base,2,10,112.6,,Isack Hadjar,Max Verstappen,141,129,-12,Max Verstappen,Carlos Sainz,Gabriel Bortoleto,Sergio Perez,Lance Stroll,Ferrari,Red Bull Racing
+105,22,base,3,0,118.6,,Max Verstappen,Max Verstappen,151,151,0,Max Verstappen,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Ferrari,Red Bull Racing
+95,22,gain,2,20,106.8,,Isack Hadjar,Max Verstappen,162,157,-5,Max Verstappen,Pierre Gasly,Liam Lawson,Oliver Bearman,Gabriel Bortoleto,Mercedes,Audi
+100,22,gain,2,10,111.6,,Isack Hadjar,Max Verstappen,141,128,-13,Max Verstappen,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Fernando Alonso,Ferrari,Red Bull Racing
+105,22,gain,3,0,118.6,,Max Verstappen,Max Verstappen,151,151,0,Max Verstappen,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Ferrari,Red Bull Racing
+95,22,finish,2,10,105.4,,Liam Lawson,Max Verstappen,164,174,10,Max Verstappen,Pierre Gasly,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Mercedes,Audi
+100,22,finish,2,10,111.6,,Isack Hadjar,Max Verstappen,141,128,-13,Max Verstappen,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Fernando Alonso,Ferrari,Red Bull Racing
+105,22,finish,3,0,118.6,,Max Verstappen,Max Verstappen,151,151,0,Max Verstappen,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Ferrari,Red Bull Racing
+95,22,joint,2,10,105.4,,Isack Hadjar,Max Verstappen,183,174,-9,Max Verstappen,Pierre Gasly,Liam Lawson,Gabriel Bortoleto,Sergio Perez,Mercedes,Audi
+100,22,joint,2,10,112.3,,Isack Hadjar,Kimi Antonelli,141,198,57,Kimi Antonelli,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Sergio Perez,Ferrari,Red Bull Racing
+105,22,joint,3,0,118.6,,Max Verstappen,Max Verstappen,151,151,0,Max Verstappen,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Ferrari,Red Bull Racing
+95,23,base,2,0,110.4,,Liam Lawson,Kimi Antonelli,158,133,-25,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Liam Lawson,Gabriel Bortoleto,Mercedes,Audi
+100,23,base,2,10,114.8,,Isack Hadjar,Kimi Antonelli,171,125,-46,Kimi Antonelli,Pierre Gasly,Isack Hadjar,Franco Colapinto,Gabriel Bortoleto,Mercedes,Audi
+105,23,base,2,0,119.1,,Kimi Antonelli,Kimi Antonelli,192,192,0,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Mercedes,Ferrari
+95,23,gain,2,0,110.4,,Liam Lawson,Kimi Antonelli,158,133,-25,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Liam Lawson,Gabriel Bortoleto,Mercedes,Audi
+100,23,gain,2,10,114.8,,Isack Hadjar,Kimi Antonelli,177,125,-52,Kimi Antonelli,Pierre Gasly,Isack Hadjar,Franco Colapinto,Gabriel Bortoleto,Mercedes,Audi
+105,23,gain,2,0,119.1,,Kimi Antonelli,Kimi Antonelli,192,192,0,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Mercedes,Ferrari
+95,23,finish,2,0,110.4,,Liam Lawson,Kimi Antonelli,162,133,-29,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Liam Lawson,Gabriel Bortoleto,Mercedes,Audi
+100,23,finish,2,20,114.9,,Isack Hadjar,Kimi Antonelli,171,169,-2,Kimi Antonelli,Pierre Gasly,Gabriel Bortoleto,Sergio Perez,Rafael Câmara,Mercedes,Ferrari
+105,23,finish,2,0,119.1,,Kimi Antonelli,Kimi Antonelli,192,192,0,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Mercedes,Ferrari
+95,23,joint,2,0,110.4,,Liam Lawson,Kimi Antonelli,162,133,-29,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Liam Lawson,Gabriel Bortoleto,Mercedes,Audi
+100,23,joint,2,10,114.8,,Isack Hadjar,Kimi Antonelli,177,125,-52,Kimi Antonelli,Pierre Gasly,Isack Hadjar,Franco Colapinto,Gabriel Bortoleto,Mercedes,Audi
+105,23,joint,2,0,119.1,,Kimi Antonelli,Kimi Antonelli,192,192,0,Kimi Antonelli,Pierre Gasly,Franco Colapinto,Oliver Bearman,Gabriel Bortoleto,Mercedes,Ferrari
