@@ -1,11 +1,14 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { forecastFixture } from "../test/intelligenceFixtures";
 import { renderWithProviders } from "../test/render";
 import { MyTeamsPage } from "./MyTeamsPage";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 it("creates a seven-asset team and shows transfer advice", async () => {
   // Arrange
@@ -20,25 +23,72 @@ it("creates a seven-asset team and shows transfer advice", async () => {
     fireEvent.click(screen.getByLabelText(name));
   for (const name of ["Constructor 1", "Constructor 2"])
     fireEvent.click(screen.getByLabelText(name));
+  const budget = screen.getByLabelText("新建阵容总预算（M）");
+  expect(budget).toHaveValue(100);
+  for (const value of ["", "79.9", "100.01", "200.1"]) {
+    fireEvent.change(budget, { target: { value } });
+    expect(screen.getByRole("button", { name: "保存阵容" })).toBeDisabled();
+  }
+  fireEvent.change(budget, { target: { value: "125.4" } });
+  expect(screen.getByText("余额 45.4M")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "保存阵容" }));
 
   // Assert
   expect(await screen.findByText("匈牙利阵容")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "编辑策略" }));
+  const editBudget = screen.getByLabelText("编辑阵容总预算（M）");
+  expect(editBudget).toHaveValue(125.4);
+  fireEvent.change(editBudget, { target: { value: "79.9" } });
+  expect(screen.getByRole("button", { name: "保存策略" })).toBeDisabled();
+  fireEvent.change(editBudget, { target: { value: "105.2" } });
   fireEvent.change(screen.getByLabelText("免费转会"), { target: { value: "3" } });
   fireEvent.change(screen.getByLabelText("Boost 车手"), { target: { value: "1" } });
   fireEvent.change(screen.getByLabelText("当前 Chip"), { target: { value: "limitless" } });
   fireEvent.click(screen.getByLabelText("Wildcard 已使用"));
   fireEvent.click(screen.getByRole("button", { name: "保存策略" }));
   expect(await screen.findByText(/3 次免费转会/)).toBeVisible();
+  expect(screen.getByText(/预算 105.2M/)).toBeVisible();
   expect(screen.getByText("当前 Chip · Limitless")).toBeVisible();
   expect(screen.getByText("已用 · Wildcard")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "查看转会建议" }));
   expect(await screen.findByText("保守净收益 +6.0 PTS")).toBeVisible();
   expect(screen.getByText("转会扣分 0 PTS")).toBeVisible();
+  expect(screen.getByText("当前 120.0 → 候选 128.0 PTS")).toBeVisible();
+  expect(screen.getByText("扣分后净收益 +8.0 PTS")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "删除" }));
   expect(await screen.findByText("还没有保存的阵容")).toBeVisible();
   expect(screen.queryByText("保守净收益 +6.0 PTS")).not.toBeInTheDocument();
+});
+
+it("resets budget when switching teams and handles unavailable advice", async () => {
+  const teams = [1020, 1160].map((budgetTenths, id) => ({
+    id: id + 1, name: `阵容 ${id + 1}`, assetIds: [1, 2, 3, 4, 5, 7, 8],
+    totalCostTenths: 800, budgetTenths, freeTransfers: 2, boostedDriverId: null,
+    activeChip: null, usedChips: [],
+  }));
+  const fallback = createHandler(() => teams, () => {});
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    if (input.toString().endsWith("/1/advice")) return new Response("", { status: 404 });
+    if (input.toString().endsWith("/2/advice")) {
+      return Response.json({ ...adviceFixture, teamId: 2, action: "keep", transferPenalty: 10,
+        conservativeNetGain: -4 });
+    }
+    return fallback(input);
+  }));
+  renderWithProviders(<MyTeamsPage />);
+
+  const edit = await screen.findAllByRole("button", { name: "编辑策略" });
+  fireEvent.click(edit[0]);
+  fireEvent.change(screen.getByLabelText("编辑阵容总预算（M）"), { target: { value: "99" } });
+  fireEvent.click(edit[1]);
+
+  expect(screen.getByLabelText("编辑阵容总预算（M）")).toHaveValue(116);
+  const advice = screen.getAllByRole("button", { name: "查看转会建议" });
+  fireEvent.click(advice[0]);
+  expect(await screen.findByText(/暂无转会建议/)).toBeVisible();
+  fireEvent.click(advice[1]);
+  expect(await screen.findByText("未采用的候选方案")).toBeVisible();
+  expect(screen.getByText("扣分后净收益 -2.0 PTS")).toBeVisible();
 });
 
 function createHandler(getTeams: () => unknown[], setTeams: (teams: unknown[]) => void) {

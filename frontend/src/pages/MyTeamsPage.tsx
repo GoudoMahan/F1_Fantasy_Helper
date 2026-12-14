@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { ApiError } from "../api/client";
 import type { PersonalAdvice, PersonalTeam } from "../api/intelligenceTypes";
 import type { AssetItem } from "../api/types";
 import {
@@ -7,6 +8,8 @@ import {
   usePersonalAdvice, usePersonalTeams,
 } from "../api/queries";
 import { LoadState } from "../components/LoadState";
+import { BudgetPlanner } from "../components/BudgetPlanner";
+import { TeamBudget, useTeamBudget } from "../components/TeamBudget";
 import { formatChip, TeamStrategyEditor } from "../components/TeamStrategyEditor";
 
 export function MyTeamsPage() {
@@ -32,8 +35,8 @@ export function MyTeamsPage() {
       <header className="page-header"><p className="kicker">LOCAL GARAGE</p><h1>我的阵容</h1><p>最多保存三套本地阵容；不会连接或保存 F1 账号信息。</p></header>
       <TeamBuilder drivers={drivers.data?.items ?? []} constructors={constructors.data?.items ?? []} />
       <SavedTeams teams={teams.data?.items ?? []} onAdvice={setAdviceTeamId} onEdit={setEditTeamId} onDelete={removeTeam} />
-      {editingTeam ? <TeamStrategyEditor team={editingTeam} drivers={drivers.data?.items ?? []} onClose={() => setEditTeamId(null)} /> : null}
-      {adviceTeamId !== null ? <AdvicePanel loading={advice.isLoading} error={advice.error as Error | null} advice={advice.data} /> : null}
+      {editingTeam ? <TeamStrategyEditor key={editingTeam.id} team={editingTeam} drivers={drivers.data?.items ?? []} onClose={() => setEditTeamId(null)} /> : null}
+      {adviceTeamId !== null ? <AdvicePanel loading={advice.isFetching} error={advice.error as Error | null} advice={advice.data} /> : null}
     </div>
   );
 }
@@ -46,15 +49,17 @@ function TeamBuilder({ drivers, constructors }: { drivers: AssetItem[]; construc
   const assets = [...drivers, ...constructors];
   const ids = [...driverIds, ...constructorIds];
   const cost = totalCost(assets, ids);
-  const valid = name.trim() && driverIds.length === 5 && constructorIds.length === 2 && cost <= 1000;
+  const budget = useTeamBudget(cost);
+  const valid = name.trim() && driverIds.length === 5 && constructorIds.length === 2 && budget.valid;
   const save = () => createTeam.mutate(
-    { name: name.trim(), assetIds: ids, budgetTenths: 1000 },
-    { onSuccess: () => { setName(""); setDriverIds([]); setConstructorIds([]); } },
+    { name: name.trim(), assetIds: ids, budgetTenths: budget.tenths },
+    { onSuccess: () => { setName(""); setDriverIds([]); setConstructorIds([]); budget.setValue("100.0"); } },
   );
   return (
     <section className="team-builder panel">
-      <div className="panel__heading"><div><span>TEAM BUILDER</span><h2>新建阵容</h2></div><strong className={cost > 1000 ? "negative" : ""}>{(cost / 10).toFixed(1)} / 100.0M</strong></div>
+      <div className="panel__heading"><div><span>TEAM BUILDER</span><h2>新建阵容</h2></div><strong className={budget.valid ? "" : "negative"}>已选 {(cost / 10).toFixed(1)}M</strong></div>
       <div className="team-form">
+        <TeamBudget budget={budget} label="新建阵容总预算（M）" />
         <label className="field"><span>阵容名称</span><input aria-label="阵容名称" value={name} onChange={(event) => setName(event.target.value)} placeholder="例如：匈牙利阵容" /></label>
         <AssetPicker title="车手" assets={drivers} selected={driverIds} maximum={5} onChange={setDriverIds} />
         <AssetPicker title="车队" assets={constructors} selected={constructorIds} maximum={2} onChange={setConstructorIds} />
@@ -112,20 +117,28 @@ function SavedTeams({ teams, onAdvice, onEdit, onDelete }: SavedTeamsProps) {
 function SavedTeam({ team, onAdvice, onEdit, onDelete }: { team: PersonalTeam } & Omit<SavedTeamsProps, "teams">) {
   return (
     <article className="saved-team panel">
-      <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M · {team.freeTransfers} 次免费转会</p>{team.activeChip ? <p>当前 Chip · {formatChip(team.activeChip)}</p> : null}{team.usedChips.length ? <p>已用 · {team.usedChips.map(formatChip).join("、")}</p> : null}</div>
+      <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M · 预算 {(team.budgetTenths / 10).toFixed(1)}M · {team.freeTransfers} 次免费转会</p>{team.activeChip ? <p>当前 Chip · {formatChip(team.activeChip)}</p> : null}{team.usedChips.length ? <p>已用 · {team.usedChips.map(formatChip).join("、")}</p> : null}</div>
       <div className="team-actions"><button onClick={() => onEdit(team.id)}>编辑策略</button><button onClick={() => onAdvice(team.id)}>查看转会建议</button><button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
+      <BudgetPlanner key={`${team.id}-${team.budgetTenths}-${team.assetIds.join(",")}`} team={team} />
     </article>
   );
 }
 
 function AdvicePanel({ loading, error, advice }: { loading: boolean; error: Error | null; advice?: PersonalAdvice }) {
+  if (error instanceof ApiError && error.status === 404) {
+    return <p className="panel" role="status">暂无转会建议。请检查下一站预测是否已开放，以及阵容中的资产是否仍可用。</p>;
+  }
   if (loading || error) return <LoadState loading={loading} error={error} />;
   if (!advice) return null;
   return (
     <section className="advice-panel panel">
       <div><span className="kicker">TRANSFER ADVICE · ROUND {advice.targetRound}</span><h2>{advice.action === "transfer" ? "建议调整阵容" : "建议保持阵容"}</h2><p>{advice.eventName}</p></div>
       <div className="advice-metrics"><strong className={advice.conservativeNetGain >= 0 ? "positive" : "negative"}>保守净收益 {signed(advice.conservativeNetGain)} PTS</strong><span>转会扣分 {advice.transferPenalty} PTS</span><span>不确定性缓冲 {advice.uncertaintyBuffer.toFixed(1)} PTS</span></div>
-      <div className="transfer-pairs"><AssetNames title="转出" assets={advice.outgoing} /><AssetNames title="转入" assets={advice.incoming} /></div>
+      <p>当前 {advice.currentExpected.toFixed(1)} → 候选 {advice.recommendedExpected.toFixed(1)} PTS</p>
+      <p>扣分后净收益 {signed(advice.rawPointGain - advice.transferPenalty)} PTS</p>
+      <small>预计积分不含 Boost 和 Chip 加成。已启用 Wildcard 时免转会扣分。</small>
+      {advice.action === "keep" && advice.transferCount > 0 && <h3>未采用的候选方案</h3>}
+      {advice.transferCount > 0 && <div className="transfer-pairs"><AssetNames title="转出" assets={advice.outgoing} /><AssetNames title="转入" assets={advice.incoming} /></div>}
       <div className="strategy-advice"><h3>Boost · {advice.boostDriver.name}</h3><p>Chip · {advice.chipRecommendation ? formatChip(advice.chipRecommendation) : "保留"}</p><small>{advice.chipReason}</small></div>
     </section>
   );
