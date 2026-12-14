@@ -16,6 +16,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("keeps nonconsecutive historical rounds accessible without a next event", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+    const path = input.toString();
+    if (path.startsWith("/api/forecasts/backtest")) {
+      return Response.json({ ...backtestFixture, targetRounds: [13, 15] });
+    }
+    if (path.startsWith("/api/forecasts/reviews")) return Response.json(forecastReviewsFixture);
+    return Response.json({ detail: "Forecast data unavailable" }, { status: 404 });
+  }));
+
+  renderWithProviders(<ForecastPage />);
+
+  expect(await screen.findByText(/Round 13、15/)).toBeVisible();
+  expect(await screen.findByRole("button", { name: "真实推荐" })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "保存当前预测版本" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "生成推荐阵容" })).toBeNull();
+});
+
 it("switches strategy and renders a legal explainable lineup", async () => {
   // Arrange
   vi.stubGlobal(

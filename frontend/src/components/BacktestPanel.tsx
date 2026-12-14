@@ -3,11 +3,12 @@ import { useGenerateForecast } from "../api/queries";
 import type { useBacktest } from "../api/queries";
 
 interface BacktestPanelProps {
+  historical?: boolean;
   strategy: ForecastStrategy;
   backtest: ReturnType<typeof useBacktest>;
 }
 
-export function BacktestPanel({ strategy, backtest }: BacktestPanelProps) {
+export function BacktestPanel({ strategy, backtest, historical }: BacktestPanelProps) {
   const generation = useGenerateForecast();
   if (backtest.isPending) {
     return <section className="backtest-panel panel" aria-busy="true">正在计算无泄漏回测…</section>;
@@ -19,7 +20,7 @@ export function BacktestPanel({ strategy, backtest }: BacktestPanelProps) {
     <section className="backtest-panel panel" aria-label="模型回测">
       <BacktestHeading report={backtest.data} />
       <BacktestMetrics report={backtest.data} />
-      <button className="archive-button" disabled={generation.isPending} onClick={() => generation.mutate(strategy)}>{generation.isPending ? "保存中…" : "保存当前预测版本"}</button>
+      {!historical && <button className="archive-button" disabled={generation.isPending} onClick={() => generation.mutate(strategy)}>{generation.isPending ? "保存中…" : "保存当前预测版本"}</button>}
       <GenerationStatus generation={generation} />
     </section>
   );
@@ -29,7 +30,14 @@ type Report = NonNullable<ReturnType<typeof useBacktest>["data"]>;
 type Generation = ReturnType<typeof useGenerateForecast>;
 
 function BacktestHeading({ report }: { report: Report }) {
-  return <div><span>ROLLING BACKTEST</span><strong>{report.observationCount} 个历史观测</strong><small>Round {report.targetRounds.join("–")} · 仅使用锁定前快照</small></div>;
+  return (
+    <div>
+      <span>ROLLING BACKTEST</span>
+      <strong>{report.observationCount} 个历史观测</strong>
+      <small>Round {report.targetRounds.join("、")} · 仅计入锁定前已有上站最终成绩的样本</small>
+      {report.stale && <small role="status">更新失败，显示上次缓存的回测结果</small>}
+    </div>
+  );
 }
 
 function BacktestMetrics({ report }: { report: Report }) {

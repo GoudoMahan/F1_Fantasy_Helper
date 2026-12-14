@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { ApiError } from "../api/client";
 import type { ForecastItem, ForecastStrategy, RecommendationSet } from "../api/intelligenceTypes";
 import { formatUtc } from "../api/formatUtc";
 import { useBacktest, useForecast, useOptimizeLineup } from "../api/queries";
@@ -29,6 +30,19 @@ export function ForecastPage() {
   const forecast = useForecast(strategy);
   const backtest = useBacktest(strategy);
   const optimize = useOptimizeLineup();
+  if (forecast.error instanceof ApiError && forecast.error.status === 404) {
+    return (
+      <div className="page forecast-page">
+        <header className="page-header">
+          <h1>历史预测复盘</h1>
+          <p>暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。</p>
+        </header>
+        <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
+        <BacktestPanel strategy={strategy} backtest={backtest} historical />
+        <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
+      </div>
+    );
+  }
   if (forecast.isLoading || forecast.error) {
     return <LoadState loading={forecast.isLoading} error={forecast.error as Error | null} />;
   }
