@@ -15,6 +15,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("shows the cost of spending a chip early even without comparable hindsight rounds", async () => {
+  const outlook = { historical: true, throughRound: 20, rounds: [21, 22, 23], options: [
+    { chip: "limitless", nowGain: 10, laterGain: 22, laterRound: 23, budgets: [1050, 1052, 1054] },
+  ] };
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ season: 2026, rounds: [], outlook })));
+  renderWithProviders(<ChipReplay team={team} />);
+  fireEvent.click(screen.getByText("Chip 逐站复盘"));
+  const row = await screen.findByRole("row", { name: /Limitless/ });
+  expect(row).toHaveTextContent("R23");
+  expect(row).toHaveTextContent("-12");
+  expect(row).toHaveTextContent("105.4M");
+  expect(screen.getByText(/历史推演/)).toHaveTextContent("R20");
+});
+
 it("loads on demand and compares only later eligible rounds for each chip", async () => {
   const rounds = [
     { roundNumber: 7, eventName: "C", base: 192, wildcard: 10, limitless: 45, x3Boost: 30 },

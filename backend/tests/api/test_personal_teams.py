@@ -94,8 +94,10 @@ def test_budget_projection_skips_future_and_pre_event_snapshots():
                 seed, round_number=number, raw_content=f"round-{number}",
                 fetched_at=now.replace(day=number + 6),
                 snapshot_phase=SnapshotPhase.PRE_EVENT if number == 8 else SnapshotPhase.FINAL,
-                assets=tuple(replace(a, round_points=10, round_change_tenths=0)
-                             for a in seed.assets),
+                assets=tuple(
+                    replace(a, round_points=10 if number <= 4 else 50, round_change_tenths=0)
+                    for a in seed.assets
+                ),
             ))
     client = TestClient(create_app(session_factory=factory, clock=lambda: now))
     body = client.get("/api/budget-projections").json()
@@ -112,6 +114,13 @@ def test_budget_projection_skips_future_and_pre_event_snapshots():
     assert [row["roundNumber"] for row in rounds] == list(range(2, 8))
     assert rounds[0]["x3Boost"] == 20
     assert rounds[0]["limitless"] == rounds[0]["wildcard"] == 0
+    outlook = result.json()["outlook"]
+    assert outlook["historical"] and outlook["throughRound"] == 4
+    assert outlook["rounds"] == [5, 6, 7]
+    assert [row["chip"] for row in outlook["options"]] == ["limitless", "x3_boost"]
+    assert outlook["options"][1]["nowGain"] == 20
+    assert outlook["options"][1]["laterGain"] == 20
+    assert rounds[-1]["x3Boost"] == 100
     assert client.get("/api/personal-teams/999/chip-replay").status_code == 404
 
 

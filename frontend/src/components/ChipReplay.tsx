@@ -53,11 +53,38 @@ export function ChipReplay({ team }: { team: PersonalTeam }) {
   );
 }
 
+interface Outlook {
+  throughRound: number;
+  historical: boolean;
+  rounds: number[];
+  options: { chip: string; nowGain: number; laterGain: number; laterRound: number | null; budgets: number[] }[];
+}
+
+function ChipWindow({ outlook }: { outlook?: Outlook | null }) {
+  if (!outlook) return <p>暂无法推演。请检查赛前锁定时间、历史数据和截点预算。</p>;
+  const { historical, rounds, options, throughRound } = outlook;
+  return <>
+    <h4>{historical ? "历史推演（非实时推荐）" : "赛前推演"} · 使用截至 R{throughRound} 的成绩</h4>
+    <p>{rounds.map(n => `R${n}`).join(" → ")} · 每张卡单独模拟，比较整个窗口比不用卡多得的净分。沿用保存的预算、阵容和免费次数，排除已用卡，忽略预选卡。</p>
+    {options.length ? <table aria-label="跨轮 Chip 收益推演">
+      <thead><tr><th>Chip</th><th>首站用</th><th>保留</th><th>首站用 − 保留</th><th>首站用后的各站赛前预算</th></tr></thead>
+      <tbody>{options.map(item => <tr key={item.chip}>
+        <th>{chips.find(c => c.id === item.chip)?.label}</th>
+        <td>{signed(item.nowGain)}</td>
+        <td>{item.laterRound ? `R${item.laterRound} · ${signed(item.laterGain)}` : "不用 · 0"}</td>
+        <td>{signed(Number((item.nowGain - item.laterGain).toFixed(2)))}</td>
+        <td>{item.budgets.map(b => (b / 10).toFixed(1) + "M").join(" → ")}</td>
+      </tr>)}</tbody>
+    </table> : <p>三张模拟卡均已使用。</p>}
+    <p>正差值倾向首站使用，负值倾向保留。按均衡模型估分，同赛制不足三站则用全部历史。逐次试换，非全局最优。持仓随估价更新，样本不足时价格不变。免转会卡后按两次免费转会估算。</p>
+  </>;
+}
+
 function ReplayContent({ team }: { team: PersonalTeam }) {
   const [selected, setSelected] = useState<number>();
   const query = useQuery({
-    queryKey: ["personal-teams", team.id, "chip-replay", team.budgetTenths, team.assetIds, team.freeTransfers],
-    queryFn: ({ signal }) => request<{ season: number; rounds: Round[] }>(
+    queryKey: ["personal-teams", team.id, "chip-replay", team.budgetTenths, team.assetIds, team.freeTransfers, team.usedChips],
+    queryFn: ({ signal }) => request<{ season: number; rounds: Round[]; outlook?: Outlook | null }>(
       `/api/personal-teams/${team.id}/chip-replay`, { signal },
     ),
   });
@@ -65,11 +92,14 @@ function ReplayContent({ team }: { team: PersonalTeam }) {
   if (query.isError) return <p role="alert">Chip 复盘加载失败，请稍后重试。</p>;
   const rounds = [...query.data.rounds].sort((a, b) => a.roundNumber - b.roundNumber);
   const current = rounds.find((round) => round.roundNumber === selected) ?? rounds[0];
-  if (!current) return <p>暂无可比轮次。可能缺少赛果、当时阵容超预算或有资产未参赛。</p>;
+  const windowPanel = <ChipWindow outlook={query.data.outlook} />;
+  if (!current) return <>{windowPanel}<p>暂无可比轮次。可能缺少赛果、当时阵容超预算或有资产未参赛。</p></>;
   const later = rounds.filter((round) => round.roundNumber > current.roundNumber);
   const plan = bestSchedule([current, ...later], team.usedChips);
   return (
     <>
+      {windowPanel}
+      <h4>赛后复盘</h4>
       <p>固定当前阵容、预算和免费转会次数，按赛后成绩逐站独立试算理论上限。跳过数据不足、超预算或有资产未参赛的轮次。</p>
       <div className="review-round-selector">
         <label>复盘轮次 <select aria-label="复盘轮次" value={current.roundNumber}

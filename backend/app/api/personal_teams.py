@@ -26,9 +26,25 @@ class ChipRoundSchema(ApiModel):
     x3_boost: int
 
 
+class ChipOptionSchema(ApiModel):
+    chip: str
+    budgets: tuple[int, ...]
+    now_gain: float
+    later_gain: float
+    later_round: int | None
+
+
+class ChipOutlookSchema(ApiModel):
+    historical: bool
+    through_round: int
+    rounds: tuple[int, ...]
+    options: tuple[ChipOptionSchema, ...]
+
+
 class ChipReplaySchema(ApiModel):
     season: int
     rounds: tuple[ChipRoundSchema, ...]
+    outlook: ChipOutlookSchema | None
 
 
 class ProjectionSchema(ApiModel):

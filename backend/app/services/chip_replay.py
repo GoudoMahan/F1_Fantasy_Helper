@@ -11,6 +11,7 @@ from app.domain.personal_teams import PersonalTeam
 from app.optimization.search import transfer_cost
 from app.seed.import_2026 import load_event_calendar
 from app.services.budget_projections import Point, final_points
+from app.services.chip_outlook import outlook
 
 
 def _opening(row: Point) -> int:
@@ -81,4 +82,5 @@ def replay(session: Session, team: PersonalTeam, now: datetime) -> dict:
             base, wildcard, limitless, triple = scores
             rounds.append(dict(round_number=event.round_number, event_name=event.event_name,
                                base=base, wildcard=wildcard, limitless=limitless, x3_boost=triple))
-    return {"season": calendar.season, "rounds": rounds}
+    return {"season": calendar.season, "rounds": rounds,
+            "outlook": outlook(calendar, history, team, now)}
