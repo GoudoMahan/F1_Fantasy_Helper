@@ -1,4 +1,5 @@
 from app.jobs.price_replay import Result, evaluate, signals
+from app.jobs.price_validation import estimate, replay
 
 
 def test_price_signals_use_previous_results_at_exact_threshold():
@@ -23,3 +24,23 @@ def test_replay_excludes_listing_repricing_and_return_after_gap(tmp_path):
     metrics = evaluate(path, first_round=1)
     assert metrics["driver", "points_per_m"] == (1, 1, 0.1)
     assert metrics["driver", "persist"] == (1, 1, 0.1)
+
+
+def test_probabilities_respect_observed_bounds_and_smoothing():
+    lower = estimate([-6, -2, 6], 30)
+    upper = estimate([-6, 2, 6], 340)
+    assert lower.probabilities == (0, 0.6, 0.4)
+    assert upper.probabilities == (0.4, 0.6, 0)
+    assert lower.expected_m == 0.2
+    assert upper.expected_m == -0.2
+    assert lower.median_m == upper.median_m == 0.0
+
+
+def test_price_training_waits_for_entire_round():
+    rows = [
+        {"round": str(number), "asset_id": asset, "kind": "driver",
+         "price_M": str(10 + number), "feed_delta_M": "1", "points": "20"}
+        for number in range(1, 5) for asset in ("1", "2")
+    ]
+    results = list(replay(rows, first_round=3))
+    assert [item[1].samples for item in results] == [0, 0, 2, 2]

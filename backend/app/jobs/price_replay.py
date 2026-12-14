@@ -35,6 +35,13 @@ def signals(history: list[Result]) -> dict[str, int]:
     }
 
 
+def parse_result(row: dict[str, str]) -> Result:
+    return Result(
+        int(row["points"]), int(Decimal(row["price_M"]) * 10),
+        int(Decimal(row["feed_delta_M"]) * 10),
+    )
+
+
 def evaluate(path: Path, first_round: int = 15) -> dict:
     histories = defaultdict(list)
     last_round = {}
@@ -43,10 +50,7 @@ def evaluate(path: Path, first_round: int = 15) -> dict:
         rows = sorted(csv.DictReader(stream), key=lambda row: int(row["round"]))
     for row in rows:
         number, asset = int(row["round"]), row["asset_id"]
-        current = Result(
-            int(row["points"]), int(Decimal(row["price_M"]) * 10),
-            int(Decimal(row["feed_delta_M"]) * 10),
-        )
+        current = parse_result(row)
         history = histories[asset]
         if last_round.get(asset) != number - 1:
             history.clear()
