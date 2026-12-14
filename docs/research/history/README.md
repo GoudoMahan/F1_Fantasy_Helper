@@ -1,5 +1,16 @@
 # 2024–2025 正赛历史与跨年验证
 
+## 排位与正赛发车位
+
+[qualifying_grid.csv](qualifying_grid.csv) 汇总 48 站的 96 张 F1 官网表。来源见 [races.csv](races.csv)，把每站链接末尾 race-result 分别替换为 qualifying 和 starting-grid。按赛季、轮次、车手全名取并集，核对车号，不按行号关联。发车表是官网公布的排序，不是实际发车证明。
+
+| 赛季 | 排位行 | 发车表行 | 两项均为数字 | 其中不同 |
+|---|---:|---:|---:|---:|
+| 2024 | 478 | 479 | 472 | 101 |
+| 2025 | 479 | 480 | 472 | 92 |
+
+保留排位 NC 和 DQ。2024 荷兰站 Logan Sargeant、2025 巴西站 Gabriel Bortoleto 仅在发车表有记录，排位留空。2025 西班牙站 Lance Stroll 在两表均为 14，正赛表没有他。959 行覆盖全部 958 条正赛记录。差值不直接解释为罚退。
+
 2026-12-14 从 F1 官方 [2024](https://www.formula1.com/en/results/2024/races) 和 [2025](https://www.formula1.com/en/results/2025/races) 年度正赛索引逐站读取。仅作离线研究，不写入 Fantasy 快照。没有排位、冲刺赛、故障原因或 Fantasy 得分。
 
 - [races.csv](races.csv) 每站的原始链接、场地键和行数。按赛季与轮次关联 [results.csv](results.csv)，再按车手姓名识别同一人，不跨年沿用车号。车队为官网当年显示名，未合并更名车队。
