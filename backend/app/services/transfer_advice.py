@@ -32,7 +32,8 @@ def evaluate_transfer(scenario: TransferScenario) -> TransferAdvice:
     transfer_count = len(outgoing)
     penalty = transfer_cost(transfer_count, scenario.free_transfers)
     raw_gain = scenario.recommended_expected - scenario.current_expected
-    conservative = raw_gain - penalty - scenario.uncertainty_buffer
+    buffer = scenario.uncertainty_buffer if transfer_count else 0.0
+    conservative = round(raw_gain - penalty - buffer, 2)
     return TransferAdvice(
         action="transfer" if conservative > 0 else "keep",
         outgoing_ids=outgoing,
@@ -40,6 +41,6 @@ def evaluate_transfer(scenario: TransferScenario) -> TransferAdvice:
         transfer_count=transfer_count,
         transfer_penalty=penalty,
         raw_point_gain=round(raw_gain, 2),
-        uncertainty_buffer=scenario.uncertainty_buffer,
+        uncertainty_buffer=buffer,
         conservative_net_gain=round(conservative, 2),
     )
