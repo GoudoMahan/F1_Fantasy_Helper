@@ -1,9 +1,9 @@
 import json
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from hashlib import sha256
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.persistence.models import AssetRecord, AssetSnapshot, Event, SourceSnapshot
@@ -22,25 +22,16 @@ class BacktestInputSignatureQuery:
         self._session = session
 
     def get(self) -> BacktestInputSignature | None:
-        through_round = self._through_round()
+        calendar = load_event_calendar()
+        rows = self._signature_rows()
+        locks = {event.round_number: event.lock_at for event in calendar.events}
+        through_round = _last_evaluable_round(rows, locks)
         if through_round is None:
             return None
-        rows = self._signature_rows()
-        configuration = (MODEL_VERSION, MODEL_SEED, load_event_calendar().model_dump_json())
+        configuration = ("prior-final-v1", MODEL_VERSION, MODEL_SEED, calendar.model_dump_json())
         return BacktestInputSignature(
             through_round=through_round,
             fingerprint=_rows_fingerprint([*rows, configuration]),
-        )
-
-    def _through_round(self) -> int | None:
-        return self._session.scalar(
-            select(func.max(Event.round_number))
-            .join(AssetSnapshot, AssetSnapshot.event_id == Event.id)
-            .join(SourceSnapshot, AssetSnapshot.source_snapshot_id == SourceSnapshot.id)
-            .where(
-                AssetSnapshot.round_points.is_not(None),
-                SourceSnapshot.snapshot_phase == "final",
-            )
         )
 
     def _signature_rows(self) -> list[tuple]:
@@ -64,10 +55,25 @@ class BacktestInputSignatureQuery:
                 .join(Event, AssetSnapshot.event_id == Event.id)
                 .join(SourceSnapshot, AssetSnapshot.source_snapshot_id == SourceSnapshot.id)
                 .join(AssetRecord, AssetSnapshot.asset_id == AssetRecord.id)
-                .where(SourceSnapshot.parse_status == "complete")
+                .where(
+                    SourceSnapshot.parse_status == "complete",
+                    SourceSnapshot.snapshot_phase == "final",
+                    AssetSnapshot.round_points.is_not(None),
+                )
                 .order_by(Event.round_number, AssetSnapshot.asset_id, SourceSnapshot.id)
             ).all()
         )
+
+
+def _last_evaluable_round(rows: list[tuple], locks: dict[int, datetime]) -> int | None:
+    actuals = {(row.round_number, row.asset_id) for row in rows}
+    eligible = []
+    for row in rows:
+        target = row.round_number + 1
+        fetched = row.fetched_at.replace(tzinfo=row.fetched_at.tzinfo or UTC)
+        if target in locks and fetched < locks[target] and (target, row.asset_id) in actuals:
+            eligible.append(target)
+    return max(eligible, default=None)
 
 
 def _rows_fingerprint(rows: list[tuple]) -> str:

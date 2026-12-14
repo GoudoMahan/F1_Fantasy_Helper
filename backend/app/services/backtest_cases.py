@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.domain.assets import AssetKind
 from app.forecasting.backtest import BacktestCase, BacktestSnapshot
@@ -42,6 +42,7 @@ class BacktestCaseBuilder:
             _case(event.round_number, lock_time, points, actual)
             for asset_id, actual in actuals.items()
             if (points := history.get(asset_id))
+            and points[-1].round_number == event.round_number - 1
         )
 
     def _history_before(
@@ -59,34 +60,40 @@ class BacktestCaseBuilder:
 
     def _actuals(self, target_round: int) -> dict[int, tuple[int, int]]:
         rows = self._session.execute(
-            select(AssetSnapshot, SourceSnapshot)
+            select(
+                AssetSnapshot.asset_id,
+                AssetSnapshot.round_points,
+                AssetSnapshot.round_change_tenths,
+            )
+            .select_from(AssetSnapshot)
             .join(Event, AssetSnapshot.event_id == Event.id)
             .join(SourceSnapshot, AssetSnapshot.source_snapshot_id == SourceSnapshot.id)
             .where(
                 Event.round_number == target_round,
+                SourceSnapshot.parse_status == "complete",
                 AssetSnapshot.round_points.is_not(None),
                 SourceSnapshot.snapshot_phase == "final",
             )
-            .order_by(SourceSnapshot.fetched_at)
+            .order_by(SourceSnapshot.fetched_at, SourceSnapshot.id)
         ).all()
-        return {
-            value.asset_id: (value.round_points, value.round_change_tenths)
-            for value, _source in rows
-        }
+        return {asset_id: (points, change) for asset_id, points, change in rows}
 
 
 def _history_statement(target_round: int, lock_time: datetime):
     return (
         select(AssetRecord, AssetSnapshot, Event, SourceSnapshot)
+        .options(defer(SourceSnapshot.raw_content))
         .join(AssetSnapshot, AssetSnapshot.asset_id == AssetRecord.id)
         .join(Event, AssetSnapshot.event_id == Event.id)
         .join(SourceSnapshot, AssetSnapshot.source_snapshot_id == SourceSnapshot.id)
         .where(
             Event.round_number < target_round,
+            SourceSnapshot.snapshot_phase == "final",
+            AssetSnapshot.round_points.is_not(None),
             SourceSnapshot.fetched_at < lock_time,
             SourceSnapshot.parse_status == "complete",
         )
-        .order_by(AssetRecord.id, Event.round_number, SourceSnapshot.fetched_at)
+        .order_by(AssetRecord.id, Event.round_number, SourceSnapshot.fetched_at, SourceSnapshot.id)
     )
 
 
