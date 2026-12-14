@@ -1,0 +1,959 @@
+season,round,driver,number,team,position,status,laps,championship_points
+2024,1,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,57,26
+2024,1,Sergio Perez,11,Red Bull Racing Honda RBPT,2,FIN,57,18
+2024,1,Carlos Sainz,55,Ferrari,3,FIN,57,15
+2024,1,Charles Leclerc,16,Ferrari,4,FIN,57,12
+2024,1,George Russell,63,Mercedes,5,FIN,57,10
+2024,1,Lando Norris,4,McLaren Mercedes,6,FIN,57,8
+2024,1,Lewis Hamilton,44,Mercedes,7,FIN,57,6
+2024,1,Oscar Piastri,81,McLaren Mercedes,8,FIN,57,4
+2024,1,Fernando Alonso,14,Aston Martin Aramco Mercedes,9,FIN,57,2
+2024,1,Lance Stroll,18,Aston Martin Aramco Mercedes,10,FIN,57,1
+2024,1,Zhou Guanyu,24,Kick Sauber Ferrari,11,FIN,56,0
+2024,1,Kevin Magnussen,20,Haas Ferrari,12,FIN,56,0
+2024,1,Daniel Ricciardo,3,RB Honda RBPT,13,FIN,56,0
+2024,1,Yuki Tsunoda,22,RB Honda RBPT,14,FIN,56,0
+2024,1,Alexander Albon,23,Williams Mercedes,15,FIN,56,0
+2024,1,Nico Hulkenberg,27,Haas Ferrari,16,FIN,56,0
+2024,1,Esteban Ocon,31,Alpine Renault,17,FIN,56,0
+2024,1,Pierre Gasly,10,Alpine Renault,18,FIN,56,0
+2024,1,Valtteri Bottas,77,Kick Sauber Ferrari,19,FIN,56,0
+2024,1,Logan Sargeant,2,Williams Mercedes,20,FIN,55,0
+2024,2,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,50,25
+2024,2,Sergio Perez,11,Red Bull Racing Honda RBPT,2,FIN,50,18
+2024,2,Charles Leclerc,16,Ferrari,3,FIN,50,16
+2024,2,Oscar Piastri,81,McLaren Mercedes,4,FIN,50,12
+2024,2,Fernando Alonso,14,Aston Martin Aramco Mercedes,5,FIN,50,10
+2024,2,George Russell,63,Mercedes,6,FIN,50,8
+2024,2,Oliver Bearman,38,Ferrari,7,FIN,50,6
+2024,2,Lando Norris,4,McLaren Mercedes,8,FIN,50,4
+2024,2,Lewis Hamilton,44,Mercedes,9,FIN,50,2
+2024,2,Nico Hulkenberg,27,Haas Ferrari,10,FIN,50,1
+2024,2,Alexander Albon,23,Williams Mercedes,11,FIN,50,0
+2024,2,Kevin Magnussen,20,Haas Ferrari,12,FIN,50,0
+2024,2,Esteban Ocon,31,Alpine Renault,13,FIN,49,0
+2024,2,Logan Sargeant,2,Williams Mercedes,14,FIN,49,0
+2024,2,Yuki Tsunoda,22,RB Honda RBPT,15,FIN,49,0
+2024,2,Daniel Ricciardo,3,RB Honda RBPT,16,FIN,49,0
+2024,2,Valtteri Bottas,77,Kick Sauber Ferrari,17,FIN,49,0
+2024,2,Zhou Guanyu,24,Kick Sauber Ferrari,18,FIN,49,0
+2024,2,Lance Stroll,18,Aston Martin Aramco Mercedes,NC,DNF,5,0
+2024,2,Pierre Gasly,10,Alpine Renault,NC,DNF,1,0
+2024,3,Carlos Sainz,55,Ferrari,1,FIN,58,25
+2024,3,Charles Leclerc,16,Ferrari,2,FIN,58,19
+2024,3,Lando Norris,4,McLaren Mercedes,3,FIN,58,15
+2024,3,Oscar Piastri,81,McLaren Mercedes,4,FIN,58,12
+2024,3,Sergio Perez,11,Red Bull Racing Honda RBPT,5,FIN,58,10
+2024,3,Lance Stroll,18,Aston Martin Aramco Mercedes,6,FIN,58,8
+2024,3,Yuki Tsunoda,22,RB Honda RBPT,7,FIN,58,6
+2024,3,Fernando Alonso,14,Aston Martin Aramco Mercedes,8,FIN,58,4
+2024,3,Nico Hulkenberg,27,Haas Ferrari,9,FIN,58,2
+2024,3,Kevin Magnussen,20,Haas Ferrari,10,FIN,57,1
+2024,3,Alexander Albon,23,Williams Mercedes,11,FIN,57,0
+2024,3,Daniel Ricciardo,3,RB Honda RBPT,12,FIN,57,0
+2024,3,Pierre Gasly,10,Alpine Renault,13,FIN,57,0
+2024,3,Valtteri Bottas,77,Kick Sauber Ferrari,14,FIN,57,0
+2024,3,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,57,0
+2024,3,Esteban Ocon,31,Alpine Renault,16,FIN,57,0
+2024,3,George Russell,63,Mercedes,17,DNF,56,0
+2024,3,Lewis Hamilton,44,Mercedes,NC,DNF,15,0
+2024,3,Max Verstappen,1,Red Bull Racing Honda RBPT,NC,DNF,3,0
+2024,4,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,53,26
+2024,4,Sergio Perez,11,Red Bull Racing Honda RBPT,2,FIN,53,18
+2024,4,Carlos Sainz,55,Ferrari,3,FIN,53,15
+2024,4,Charles Leclerc,16,Ferrari,4,FIN,53,12
+2024,4,Lando Norris,4,McLaren Mercedes,5,FIN,53,10
+2024,4,Fernando Alonso,14,Aston Martin Aramco Mercedes,6,FIN,53,8
+2024,4,George Russell,63,Mercedes,7,FIN,53,6
+2024,4,Oscar Piastri,81,McLaren Mercedes,8,FIN,53,4
+2024,4,Lewis Hamilton,44,Mercedes,9,FIN,53,2
+2024,4,Yuki Tsunoda,22,RB Honda RBPT,10,FIN,52,1
+2024,4,Nico Hulkenberg,27,Haas Ferrari,11,FIN,52,0
+2024,4,Lance Stroll,18,Aston Martin Aramco Mercedes,12,FIN,52,0
+2024,4,Kevin Magnussen,20,Haas Ferrari,13,FIN,52,0
+2024,4,Valtteri Bottas,77,Kick Sauber Ferrari,14,FIN,52,0
+2024,4,Esteban Ocon,31,Alpine Renault,15,FIN,52,0
+2024,4,Pierre Gasly,10,Alpine Renault,16,FIN,52,0
+2024,4,Logan Sargeant,2,Williams Mercedes,17,FIN,52,0
+2024,4,Zhou Guanyu,24,Kick Sauber Ferrari,NC,DNF,12,0
+2024,4,Daniel Ricciardo,3,RB Honda RBPT,NC,DNF,0,0
+2024,4,Alexander Albon,23,Williams Mercedes,NC,DNF,0,0
+2024,5,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,56,25
+2024,5,Lando Norris,4,McLaren Mercedes,2,FIN,56,18
+2024,5,Sergio Perez,11,Red Bull Racing Honda RBPT,3,FIN,56,15
+2024,5,Charles Leclerc,16,Ferrari,4,FIN,56,12
+2024,5,Carlos Sainz,55,Ferrari,5,FIN,56,10
+2024,5,George Russell,63,Mercedes,6,FIN,56,8
+2024,5,Fernando Alonso,14,Aston Martin Aramco Mercedes,7,FIN,56,7
+2024,5,Oscar Piastri,81,McLaren Mercedes,8,FIN,56,4
+2024,5,Lewis Hamilton,44,Mercedes,9,FIN,56,2
+2024,5,Nico Hulkenberg,27,Haas Ferrari,10,FIN,56,1
+2024,5,Esteban Ocon,31,Alpine Renault,11,FIN,56,0
+2024,5,Alexander Albon,23,Williams Mercedes,12,FIN,56,0
+2024,5,Pierre Gasly,10,Alpine Renault,13,FIN,56,0
+2024,5,Zhou Guanyu,24,Kick Sauber Ferrari,14,FIN,56,0
+2024,5,Lance Stroll,18,Aston Martin Aramco Mercedes,15,FIN,56,0
+2024,5,Kevin Magnussen,20,Haas Ferrari,16,FIN,56,0
+2024,5,Logan Sargeant,2,Williams Mercedes,17,FIN,56,0
+2024,5,Daniel Ricciardo,3,RB Honda RBPT,NC,DNF,33,0
+2024,5,Yuki Tsunoda,22,RB Honda RBPT,NC,DNF,26,0
+2024,5,Valtteri Bottas,77,Kick Sauber Ferrari,NC,DNF,19,0
+2024,6,Lando Norris,4,McLaren Mercedes,1,FIN,57,25
+2024,6,Max Verstappen,1,Red Bull Racing Honda RBPT,2,FIN,57,18
+2024,6,Charles Leclerc,16,Ferrari,3,FIN,57,15
+2024,6,Sergio Perez,11,Red Bull Racing Honda RBPT,4,FIN,57,12
+2024,6,Carlos Sainz,55,Ferrari,5,FIN,57,10
+2024,6,Lewis Hamilton,44,Mercedes,6,FIN,57,8
+2024,6,Yuki Tsunoda,22,RB Honda RBPT,7,FIN,57,6
+2024,6,George Russell,63,Mercedes,8,FIN,57,4
+2024,6,Fernando Alonso,14,Aston Martin Aramco Mercedes,9,FIN,57,2
+2024,6,Esteban Ocon,31,Alpine Renault,10,FIN,57,1
+2024,6,Nico Hulkenberg,27,Haas Ferrari,11,FIN,57,0
+2024,6,Pierre Gasly,10,Alpine Renault,12,FIN,57,0
+2024,6,Oscar Piastri,81,McLaren Mercedes,13,FIN,57,0
+2024,6,Zhou Guanyu,24,Kick Sauber Ferrari,14,FIN,57,0
+2024,6,Daniel Ricciardo,3,RB Honda RBPT,15,FIN,57,0
+2024,6,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,57,0
+2024,6,Lance Stroll,18,Aston Martin Aramco Mercedes,17,FIN,57,0
+2024,6,Alexander Albon,23,Williams Mercedes,18,FIN,57,0
+2024,6,Kevin Magnussen,20,Haas Ferrari,19,FIN,57,0
+2024,6,Logan Sargeant,2,Williams Mercedes,NC,DNF,27,0
+2024,7,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,63,25
+2024,7,Lando Norris,4,McLaren Mercedes,2,FIN,63,18
+2024,7,Charles Leclerc,16,Ferrari,3,FIN,63,15
+2024,7,Oscar Piastri,81,McLaren Mercedes,4,FIN,63,12
+2024,7,Carlos Sainz,55,Ferrari,5,FIN,63,10
+2024,7,Lewis Hamilton,44,Mercedes,6,FIN,63,8
+2024,7,George Russell,63,Mercedes,7,FIN,63,7
+2024,7,Sergio Perez,11,Red Bull Racing Honda RBPT,8,FIN,63,4
+2024,7,Lance Stroll,18,Aston Martin Aramco Mercedes,9,FIN,63,2
+2024,7,Yuki Tsunoda,22,RB Honda RBPT,10,FIN,62,1
+2024,7,Nico Hulkenberg,27,Haas Ferrari,11,FIN,62,0
+2024,7,Kevin Magnussen,20,Haas Ferrari,12,FIN,62,0
+2024,7,Daniel Ricciardo,3,RB Honda RBPT,13,FIN,62,0
+2024,7,Esteban Ocon,31,Alpine Renault,14,FIN,62,0
+2024,7,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,62,0
+2024,7,Pierre Gasly,10,Alpine Renault,16,FIN,62,0
+2024,7,Logan Sargeant,2,Williams Mercedes,17,FIN,62,0
+2024,7,Valtteri Bottas,77,Kick Sauber Ferrari,18,FIN,62,0
+2024,7,Fernando Alonso,14,Aston Martin Aramco Mercedes,19,FIN,62,0
+2024,7,Alexander Albon,23,Williams Mercedes,NC,DNF,51,0
+2024,8,Charles Leclerc,16,Ferrari,1,FIN,78,25
+2024,8,Oscar Piastri,81,McLaren Mercedes,2,FIN,78,18
+2024,8,Carlos Sainz,55,Ferrari,3,FIN,78,15
+2024,8,Lando Norris,4,McLaren Mercedes,4,FIN,78,12
+2024,8,George Russell,63,Mercedes,5,FIN,78,10
+2024,8,Max Verstappen,1,Red Bull Racing Honda RBPT,6,FIN,78,8
+2024,8,Lewis Hamilton,44,Mercedes,7,FIN,78,7
+2024,8,Yuki Tsunoda,22,RB Honda RBPT,8,FIN,77,4
+2024,8,Alexander Albon,23,Williams Mercedes,9,FIN,77,2
+2024,8,Pierre Gasly,10,Alpine Renault,10,FIN,77,1
+2024,8,Fernando Alonso,14,Aston Martin Aramco Mercedes,11,FIN,76,0
+2024,8,Daniel Ricciardo,3,RB Honda RBPT,12,FIN,76,0
+2024,8,Valtteri Bottas,77,Kick Sauber Ferrari,13,FIN,76,0
+2024,8,Lance Stroll,18,Aston Martin Aramco Mercedes,14,FIN,76,0
+2024,8,Logan Sargeant,2,Williams Mercedes,15,FIN,76,0
+2024,8,Zhou Guanyu,24,Kick Sauber Ferrari,16,FIN,76,0
+2024,8,Esteban Ocon,31,Alpine Renault,NC,DNF,0,0
+2024,8,Sergio Perez,11,Red Bull Racing Honda RBPT,NC,DNF,0,0
+2024,8,Nico Hulkenberg,27,Haas Ferrari,NC,DNF,0,0
+2024,8,Kevin Magnussen,20,Haas Ferrari,NC,DNF,0,0
+2024,9,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,70,25
+2024,9,Lando Norris,4,McLaren Mercedes,2,FIN,70,18
+2024,9,George Russell,63,Mercedes,3,FIN,70,15
+2024,9,Lewis Hamilton,44,Mercedes,4,FIN,70,13
+2024,9,Oscar Piastri,81,McLaren Mercedes,5,FIN,70,10
+2024,9,Fernando Alonso,14,Aston Martin Aramco Mercedes,6,FIN,70,8
+2024,9,Lance Stroll,18,Aston Martin Aramco Mercedes,7,FIN,70,6
+2024,9,Daniel Ricciardo,3,RB Honda RBPT,8,FIN,70,4
+2024,9,Pierre Gasly,10,Alpine Renault,9,FIN,70,2
+2024,9,Esteban Ocon,31,Alpine Renault,10,FIN,70,1
+2024,9,Nico Hulkenberg,27,Haas Ferrari,11,FIN,70,0
+2024,9,Kevin Magnussen,20,Haas Ferrari,12,FIN,70,0
+2024,9,Valtteri Bottas,77,Kick Sauber Ferrari,13,FIN,70,0
+2024,9,Yuki Tsunoda,22,RB Honda RBPT,14,FIN,70,0
+2024,9,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,69,0
+2024,9,Carlos Sainz,55,Ferrari,NC,DNF,52,0
+2024,9,Alexander Albon,23,Williams Mercedes,NC,DNF,52,0
+2024,9,Sergio Perez,11,Red Bull Racing Honda RBPT,NC,DNF,51,0
+2024,9,Charles Leclerc,16,Ferrari,NC,DNF,40,0
+2024,9,Logan Sargeant,2,Williams Mercedes,NC,DNF,23,0
+2024,10,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,66,25
+2024,10,Lando Norris,4,McLaren Mercedes,2,FIN,66,19
+2024,10,Lewis Hamilton,44,Mercedes,3,FIN,66,15
+2024,10,George Russell,63,Mercedes,4,FIN,66,12
+2024,10,Charles Leclerc,16,Ferrari,5,FIN,66,10
+2024,10,Carlos Sainz,55,Ferrari,6,FIN,66,8
+2024,10,Oscar Piastri,81,McLaren Mercedes,7,FIN,66,6
+2024,10,Sergio Perez,11,Red Bull Racing Honda RBPT,8,FIN,66,4
+2024,10,Pierre Gasly,10,Alpine Renault,9,FIN,66,2
+2024,10,Esteban Ocon,31,Alpine Renault,10,FIN,66,1
+2024,10,Nico Hulkenberg,27,Haas Ferrari,11,FIN,66,0
+2024,10,Fernando Alonso,14,Aston Martin Aramco Mercedes,12,FIN,65,0
+2024,10,Zhou Guanyu,24,Kick Sauber Ferrari,13,FIN,65,0
+2024,10,Lance Stroll,18,Aston Martin Aramco Mercedes,14,FIN,65,0
+2024,10,Daniel Ricciardo,3,RB Honda RBPT,15,FIN,65,0
+2024,10,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,65,0
+2024,10,Kevin Magnussen,20,Haas Ferrari,17,FIN,65,0
+2024,10,Alexander Albon,23,Williams Mercedes,18,FIN,65,0
+2024,10,Yuki Tsunoda,22,RB Honda RBPT,19,FIN,65,0
+2024,10,Logan Sargeant,2,Williams Mercedes,20,FIN,64,0
+2024,11,George Russell,63,Mercedes,1,FIN,71,25
+2024,11,Oscar Piastri,81,McLaren Mercedes,2,FIN,71,18
+2024,11,Carlos Sainz,55,Ferrari,3,FIN,71,15
+2024,11,Lewis Hamilton,44,Mercedes,4,FIN,71,12
+2024,11,Max Verstappen,1,Red Bull Racing Honda RBPT,5,FIN,71,10
+2024,11,Nico Hulkenberg,27,Haas Ferrari,6,FIN,71,8
+2024,11,Sergio Perez,11,Red Bull Racing Honda RBPT,7,FIN,71,6
+2024,11,Kevin Magnussen,20,Haas Ferrari,8,FIN,71,4
+2024,11,Daniel Ricciardo,3,RB Honda RBPT,9,FIN,71,2
+2024,11,Pierre Gasly,10,Alpine Renault,10,FIN,71,1
+2024,11,Charles Leclerc,16,Ferrari,11,FIN,71,0
+2024,11,Esteban Ocon,31,Alpine Renault,12,FIN,71,0
+2024,11,Lance Stroll,18,Aston Martin Aramco Mercedes,13,FIN,70,0
+2024,11,Yuki Tsunoda,22,RB Honda RBPT,14,FIN,70,0
+2024,11,Alexander Albon,23,Williams Mercedes,15,FIN,70,0
+2024,11,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,70,0
+2024,11,Zhou Guanyu,24,Kick Sauber Ferrari,17,FIN,70,0
+2024,11,Fernando Alonso,14,Aston Martin Aramco Mercedes,18,FIN,70,0
+2024,11,Logan Sargeant,2,Williams Mercedes,19,FIN,69,0
+2024,11,Lando Norris,4,McLaren Mercedes,20,FIN,64,0
+2024,12,Lewis Hamilton,44,Mercedes,1,FIN,52,25
+2024,12,Max Verstappen,1,Red Bull Racing Honda RBPT,2,FIN,52,18
+2024,12,Lando Norris,4,McLaren Mercedes,3,FIN,52,15
+2024,12,Oscar Piastri,81,McLaren Mercedes,4,FIN,52,12
+2024,12,Carlos Sainz,55,Ferrari,5,FIN,52,11
+2024,12,Nico Hulkenberg,27,Haas Ferrari,6,FIN,52,8
+2024,12,Lance Stroll,18,Aston Martin Aramco Mercedes,7,FIN,52,6
+2024,12,Fernando Alonso,14,Aston Martin Aramco Mercedes,8,FIN,52,4
+2024,12,Alexander Albon,23,Williams Mercedes,9,FIN,52,2
+2024,12,Yuki Tsunoda,22,RB Honda RBPT,10,FIN,52,1
+2024,12,Logan Sargeant,2,Williams Mercedes,11,FIN,52,0
+2024,12,Kevin Magnussen,20,Haas Ferrari,12,FIN,52,0
+2024,12,Daniel Ricciardo,3,RB Honda RBPT,13,FIN,51,0
+2024,12,Charles Leclerc,16,Ferrari,14,FIN,51,0
+2024,12,Valtteri Bottas,77,Kick Sauber Ferrari,15,FIN,51,0
+2024,12,Esteban Ocon,31,Alpine Renault,16,FIN,50,0
+2024,12,Sergio Perez,11,Red Bull Racing Honda RBPT,17,FIN,50,0
+2024,12,Zhou Guanyu,24,Kick Sauber Ferrari,18,FIN,50,0
+2024,12,George Russell,63,Mercedes,NC,DNF,33,0
+2024,12,Pierre Gasly,10,Alpine Renault,NC,DNS,0,0
+2024,13,Oscar Piastri,81,McLaren Mercedes,1,FIN,70,25
+2024,13,Lando Norris,4,McLaren Mercedes,2,FIN,70,18
+2024,13,Lewis Hamilton,44,Mercedes,3,FIN,70,15
+2024,13,Charles Leclerc,16,Ferrari,4,FIN,70,12
+2024,13,Max Verstappen,1,Red Bull Racing Honda RBPT,5,FIN,70,10
+2024,13,Carlos Sainz,55,Ferrari,6,FIN,70,8
+2024,13,Sergio Perez,11,Red Bull Racing Honda RBPT,7,FIN,70,6
+2024,13,George Russell,63,Mercedes,8,FIN,70,5
+2024,13,Yuki Tsunoda,22,RB Honda RBPT,9,FIN,70,2
+2024,13,Lance Stroll,18,Aston Martin Aramco Mercedes,10,FIN,70,1
+2024,13,Fernando Alonso,14,Aston Martin Aramco Mercedes,11,FIN,70,0
+2024,13,Daniel Ricciardo,3,RB Honda RBPT,12,FIN,69,0
+2024,13,Nico Hulkenberg,27,Haas Ferrari,13,FIN,69,0
+2024,13,Alexander Albon,23,Williams Mercedes,14,FIN,69,0
+2024,13,Kevin Magnussen,20,Haas Ferrari,15,FIN,69,0
+2024,13,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,69,0
+2024,13,Logan Sargeant,2,Williams Mercedes,17,FIN,69,0
+2024,13,Esteban Ocon,31,Alpine Renault,18,FIN,69,0
+2024,13,Zhou Guanyu,24,Kick Sauber Ferrari,19,FIN,69,0
+2024,13,Pierre Gasly,10,Alpine Renault,NC,DNF,33,0
+2024,14,George Russell,63,Mercedes,DQ,DSQ,44,0
+2024,14,Lewis Hamilton,44,Mercedes,1,FIN,44,25
+2024,14,Oscar Piastri,81,McLaren Mercedes,2,FIN,44,18
+2024,14,Charles Leclerc,16,Ferrari,3,FIN,44,15
+2024,14,Max Verstappen,1,Red Bull Racing Honda RBPT,4,FIN,44,12
+2024,14,Lando Norris,4,McLaren Mercedes,5,FIN,44,10
+2024,14,Carlos Sainz,55,Ferrari,6,FIN,44,8
+2024,14,Sergio Perez,11,Red Bull Racing Honda RBPT,7,FIN,44,7
+2024,14,Fernando Alonso,14,Aston Martin Aramco Mercedes,8,FIN,44,4
+2024,14,Esteban Ocon,31,Alpine Renault,9,FIN,44,2
+2024,14,Daniel Ricciardo,3,RB Honda RBPT,10,FIN,44,1
+2024,14,Lance Stroll,18,Aston Martin Aramco Mercedes,11,FIN,44,0
+2024,14,Alexander Albon,23,Williams Mercedes,12,FIN,44,0
+2024,14,Pierre Gasly,10,Alpine Renault,13,FIN,44,0
+2024,14,Kevin Magnussen,20,Haas Ferrari,14,FIN,44,0
+2024,14,Valtteri Bottas,77,Kick Sauber Ferrari,15,FIN,44,0
+2024,14,Yuki Tsunoda,22,RB Honda RBPT,16,FIN,44,0
+2024,14,Logan Sargeant,2,Williams Mercedes,17,FIN,44,0
+2024,14,Nico Hulkenberg,27,Haas Ferrari,18,FIN,44,0
+2024,14,Zhou Guanyu,24,Kick Sauber Ferrari,NC,DNF,5,0
+2024,15,Lando Norris,4,McLaren Mercedes,1,FIN,72,26
+2024,15,Max Verstappen,1,Red Bull Racing Honda RBPT,2,FIN,72,18
+2024,15,Charles Leclerc,16,Ferrari,3,FIN,72,15
+2024,15,Oscar Piastri,81,McLaren Mercedes,4,FIN,72,12
+2024,15,Carlos Sainz,55,Ferrari,5,FIN,72,10
+2024,15,Sergio Perez,11,Red Bull Racing Honda RBPT,6,FIN,72,8
+2024,15,George Russell,63,Mercedes,7,FIN,72,6
+2024,15,Lewis Hamilton,44,Mercedes,8,FIN,72,4
+2024,15,Pierre Gasly,10,Alpine Renault,9,FIN,71,2
+2024,15,Fernando Alonso,14,Aston Martin Aramco Mercedes,10,FIN,71,1
+2024,15,Nico Hulkenberg,27,Haas Ferrari,11,FIN,71,0
+2024,15,Daniel Ricciardo,3,RB Honda RBPT,12,FIN,71,0
+2024,15,Lance Stroll,18,Aston Martin Aramco Mercedes,13,FIN,71,0
+2024,15,Alexander Albon,23,Williams Mercedes,14,FIN,71,0
+2024,15,Esteban Ocon,31,Alpine Renault,15,FIN,71,0
+2024,15,Logan Sargeant,2,Williams Mercedes,16,FIN,71,0
+2024,15,Yuki Tsunoda,22,RB Honda RBPT,17,FIN,71,0
+2024,15,Kevin Magnussen,20,Haas Ferrari,18,FIN,71,0
+2024,15,Valtteri Bottas,77,Kick Sauber Ferrari,19,FIN,70,0
+2024,15,Zhou Guanyu,24,Kick Sauber Ferrari,20,FIN,70,0
+2024,16,Charles Leclerc,16,Ferrari,1,FIN,53,25
+2024,16,Oscar Piastri,81,McLaren Mercedes,2,FIN,53,18
+2024,16,Lando Norris,4,McLaren Mercedes,3,FIN,53,16
+2024,16,Carlos Sainz,55,Ferrari,4,FIN,53,12
+2024,16,Lewis Hamilton,44,Mercedes,5,FIN,53,10
+2024,16,Max Verstappen,1,Red Bull Racing Honda RBPT,6,FIN,53,8
+2024,16,George Russell,63,Mercedes,7,FIN,53,6
+2024,16,Sergio Perez,11,Red Bull Racing Honda RBPT,8,FIN,53,4
+2024,16,Alexander Albon,23,Williams Mercedes,9,FIN,53,2
+2024,16,Kevin Magnussen,20,Haas Ferrari,10,FIN,53,1
+2024,16,Fernando Alonso,14,Aston Martin Aramco Mercedes,11,FIN,53,0
+2024,16,Franco Colapinto,43,Williams Mercedes,12,FIN,53,0
+2024,16,Daniel Ricciardo,3,RB Honda RBPT,13,FIN,53,0
+2024,16,Esteban Ocon,31,Alpine Renault,14,FIN,52,0
+2024,16,Pierre Gasly,10,Alpine Renault,15,FIN,52,0
+2024,16,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,52,0
+2024,16,Nico Hulkenberg,27,Haas Ferrari,17,FIN,52,0
+2024,16,Zhou Guanyu,24,Kick Sauber Ferrari,18,FIN,52,0
+2024,16,Lance Stroll,18,Aston Martin Aramco Mercedes,19,FIN,52,0
+2024,16,Yuki Tsunoda,22,RB Honda RBPT,NC,DNF,7,0
+2024,17,Oscar Piastri,81,McLaren Mercedes,1,FIN,51,25
+2024,17,Charles Leclerc,16,Ferrari,2,FIN,51,18
+2024,17,George Russell,63,Mercedes,3,FIN,51,15
+2024,17,Lando Norris,4,McLaren Mercedes,4,FIN,51,13
+2024,17,Max Verstappen,1,Red Bull Racing Honda RBPT,5,FIN,51,10
+2024,17,Fernando Alonso,14,Aston Martin Aramco Mercedes,6,FIN,51,8
+2024,17,Alexander Albon,23,Williams Mercedes,7,FIN,51,6
+2024,17,Franco Colapinto,43,Williams Mercedes,8,FIN,51,4
+2024,17,Lewis Hamilton,44,Mercedes,9,FIN,51,2
+2024,17,Oliver Bearman,50,Haas Ferrari,10,FIN,51,1
+2024,17,Nico Hulkenberg,27,Haas Ferrari,11,FIN,51,0
+2024,17,Pierre Gasly,10,Alpine Renault,12,FIN,51,0
+2024,17,Daniel Ricciardo,3,RB Honda RBPT,13,FIN,51,0
+2024,17,Zhou Guanyu,24,Kick Sauber Ferrari,14,FIN,51,0
+2024,17,Esteban Ocon,31,Alpine Renault,15,FIN,50,0
+2024,17,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,50,0
+2024,17,Sergio Perez,11,Red Bull Racing Honda RBPT,17,DNF,49,0
+2024,17,Carlos Sainz,55,Ferrari,18,DNF,49,0
+2024,17,Lance Stroll,18,Aston Martin Aramco Mercedes,19,DNF,45,0
+2024,17,Yuki Tsunoda,22,RB Honda RBPT,NC,DNF,14,0
+2024,18,Lando Norris,4,McLaren Mercedes,1,FIN,62,25
+2024,18,Max Verstappen,1,Red Bull Racing Honda RBPT,2,FIN,62,18
+2024,18,Oscar Piastri,81,McLaren Mercedes,3,FIN,62,15
+2024,18,George Russell,63,Mercedes,4,FIN,62,12
+2024,18,Charles Leclerc,16,Ferrari,5,FIN,62,10
+2024,18,Lewis Hamilton,44,Mercedes,6,FIN,62,8
+2024,18,Carlos Sainz,55,Ferrari,7,FIN,62,6
+2024,18,Fernando Alonso,14,Aston Martin Aramco Mercedes,8,FIN,61,4
+2024,18,Nico Hulkenberg,27,Haas Ferrari,9,FIN,61,2
+2024,18,Sergio Perez,11,Red Bull Racing Honda RBPT,10,FIN,61,1
+2024,18,Franco Colapinto,43,Williams Mercedes,11,FIN,61,0
+2024,18,Yuki Tsunoda,22,RB Honda RBPT,12,FIN,61,0
+2024,18,Esteban Ocon,31,Alpine Renault,13,FIN,61,0
+2024,18,Lance Stroll,18,Aston Martin Aramco Mercedes,14,FIN,61,0
+2024,18,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,61,0
+2024,18,Valtteri Bottas,77,Kick Sauber Ferrari,16,FIN,61,0
+2024,18,Pierre Gasly,10,Alpine Renault,17,FIN,61,0
+2024,18,Daniel Ricciardo,3,RB Honda RBPT,18,FIN,61,0
+2024,18,Kevin Magnussen,20,Haas Ferrari,19,DNF,57,0
+2024,18,Alexander Albon,23,Williams Mercedes,NC,DNF,15,0
+2024,19,Charles Leclerc,16,Ferrari,1,FIN,56,25
+2024,19,Carlos Sainz,55,Ferrari,2,FIN,56,18
+2024,19,Max Verstappen,1,Red Bull Racing Honda RBPT,3,FIN,56,15
+2024,19,Lando Norris,4,McLaren Mercedes,4,FIN,56,12
+2024,19,Oscar Piastri,81,McLaren Mercedes,5,FIN,56,10
+2024,19,George Russell,63,Mercedes,6,FIN,56,8
+2024,19,Sergio Perez,11,Red Bull Racing Honda RBPT,7,FIN,56,6
+2024,19,Nico Hulkenberg,27,Haas Ferrari,8,FIN,56,4
+2024,19,Liam Lawson,30,RB Honda RBPT,9,FIN,56,2
+2024,19,Franco Colapinto,43,Williams Mercedes,10,FIN,56,1
+2024,19,Kevin Magnussen,20,Haas Ferrari,11,FIN,56,0
+2024,19,Pierre Gasly,10,Alpine Renault,12,FIN,56,0
+2024,19,Fernando Alonso,14,Aston Martin Aramco Mercedes,13,FIN,55,0
+2024,19,Yuki Tsunoda,22,RB Honda RBPT,14,FIN,55,0
+2024,19,Lance Stroll,18,Aston Martin Aramco Mercedes,15,FIN,55,0
+2024,19,Alexander Albon,23,Williams Mercedes,16,FIN,55,0
+2024,19,Valtteri Bottas,77,Kick Sauber Ferrari,17,FIN,55,0
+2024,19,Esteban Ocon,31,Alpine Renault,18,FIN,55,0
+2024,19,Zhou Guanyu,24,Kick Sauber Ferrari,19,FIN,55,0
+2024,19,Lewis Hamilton,44,Mercedes,NC,DNF,1,0
+2024,20,Carlos Sainz,55,Ferrari,1,FIN,71,25
+2024,20,Lando Norris,4,McLaren Mercedes,2,FIN,71,18
+2024,20,Charles Leclerc,16,Ferrari,3,FIN,71,16
+2024,20,Lewis Hamilton,44,Mercedes,4,FIN,71,12
+2024,20,George Russell,63,Mercedes,5,FIN,71,10
+2024,20,Max Verstappen,1,Red Bull Racing Honda RBPT,6,FIN,71,8
+2024,20,Kevin Magnussen,20,Haas Ferrari,7,FIN,71,6
+2024,20,Oscar Piastri,81,McLaren Mercedes,8,FIN,71,4
+2024,20,Nico Hulkenberg,27,Haas Ferrari,9,FIN,70,2
+2024,20,Pierre Gasly,10,Alpine Renault,10,FIN,70,1
+2024,20,Lance Stroll,18,Aston Martin Aramco Mercedes,11,FIN,70,0
+2024,20,Franco Colapinto,43,Williams Mercedes,12,FIN,70,0
+2024,20,Esteban Ocon,31,Alpine Renault,13,FIN,70,0
+2024,20,Valtteri Bottas,77,Kick Sauber Ferrari,14,FIN,70,0
+2024,20,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,70,0
+2024,20,Liam Lawson,30,RB Honda RBPT,16,FIN,70,0
+2024,20,Sergio Perez,11,Red Bull Racing Honda RBPT,17,FIN,70,0
+2024,20,Fernando Alonso,14,Aston Martin Aramco Mercedes,NC,DNF,15,0
+2024,20,Alexander Albon,23,Williams Mercedes,NC,DNF,0,0
+2024,20,Yuki Tsunoda,22,RB Honda RBPT,NC,DNF,0,0
+2024,21,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,69,26
+2024,21,Esteban Ocon,31,Alpine Renault,2,FIN,69,18
+2024,21,Pierre Gasly,10,Alpine Renault,3,FIN,69,15
+2024,21,George Russell,63,Mercedes,4,FIN,69,12
+2024,21,Charles Leclerc,16,Ferrari,5,FIN,69,10
+2024,21,Lando Norris,4,McLaren Mercedes,6,FIN,69,8
+2024,21,Yuki Tsunoda,22,RB Honda RBPT,7,FIN,69,6
+2024,21,Oscar Piastri,81,McLaren Mercedes,8,FIN,69,4
+2024,21,Liam Lawson,30,RB Honda RBPT,9,FIN,69,2
+2024,21,Lewis Hamilton,44,Mercedes,10,FIN,69,1
+2024,21,Sergio Perez,11,Red Bull Racing Honda RBPT,11,FIN,69,0
+2024,21,Oliver Bearman,50,Haas Ferrari,12,FIN,69,0
+2024,21,Valtteri Bottas,77,Kick Sauber Ferrari,13,FIN,69,0
+2024,21,Fernando Alonso,14,Aston Martin Aramco Mercedes,14,FIN,69,0
+2024,21,Zhou Guanyu,24,Kick Sauber Ferrari,15,FIN,69,0
+2024,21,Carlos Sainz,55,Ferrari,NC,DNF,38,0
+2024,21,Franco Colapinto,43,Williams Mercedes,NC,DNF,30,0
+2024,21,Alexander Albon,23,Williams Mercedes,NC,DNS,0,0
+2024,21,Lance Stroll,18,Aston Martin Aramco Mercedes,NC,DNS,0,0
+2024,21,Nico Hulkenberg,27,Haas Ferrari,DQ,DSQ,,0
+2024,22,George Russell,63,Mercedes,1,FIN,50,25
+2024,22,Lewis Hamilton,44,Mercedes,2,FIN,50,18
+2024,22,Carlos Sainz,55,Ferrari,3,FIN,50,15
+2024,22,Charles Leclerc,16,Ferrari,4,FIN,50,12
+2024,22,Max Verstappen,1,Red Bull Racing Honda RBPT,5,FIN,50,10
+2024,22,Lando Norris,4,McLaren Mercedes,6,FIN,50,9
+2024,22,Oscar Piastri,81,McLaren Mercedes,7,FIN,50,6
+2024,22,Nico Hulkenberg,27,Haas Ferrari,8,FIN,50,4
+2024,22,Yuki Tsunoda,22,RB Honda RBPT,9,FIN,50,2
+2024,22,Sergio Perez,11,Red Bull Racing Honda RBPT,10,FIN,50,1
+2024,22,Fernando Alonso,14,Aston Martin Aramco Mercedes,11,FIN,50,0
+2024,22,Kevin Magnussen,20,Haas Ferrari,12,FIN,50,0
+2024,22,Zhou Guanyu,24,Kick Sauber Ferrari,13,FIN,50,0
+2024,22,Franco Colapinto,43,Williams Mercedes,14,FIN,50,0
+2024,22,Lance Stroll,18,Aston Martin Aramco Mercedes,15,FIN,50,0
+2024,22,Liam Lawson,30,RB Honda RBPT,16,FIN,50,0
+2024,22,Esteban Ocon,31,Alpine Renault,17,FIN,49,0
+2024,22,Valtteri Bottas,77,Kick Sauber Ferrari,18,FIN,49,0
+2024,22,Alexander Albon,23,Williams Mercedes,NC,DNF,25,0
+2024,22,Pierre Gasly,10,Alpine Renault,NC,DNF,15,0
+2024,23,Max Verstappen,1,Red Bull Racing Honda RBPT,1,FIN,57,25
+2024,23,Charles Leclerc,16,Ferrari,2,FIN,57,18
+2024,23,Oscar Piastri,81,McLaren Mercedes,3,FIN,57,15
+2024,23,George Russell,63,Mercedes,4,FIN,57,12
+2024,23,Pierre Gasly,10,Alpine Renault,5,FIN,57,10
+2024,23,Carlos Sainz,55,Ferrari,6,FIN,57,8
+2024,23,Fernando Alonso,14,Aston Martin Aramco Mercedes,7,FIN,57,6
+2024,23,Zhou Guanyu,24,Kick Sauber Ferrari,8,FIN,57,4
+2024,23,Kevin Magnussen,20,Haas Ferrari,9,FIN,57,2
+2024,23,Lando Norris,4,McLaren Mercedes,10,FIN,57,2
+2024,23,Valtteri Bottas,77,Kick Sauber Ferrari,11,FIN,57,0
+2024,23,Lewis Hamilton,44,Mercedes,12,FIN,57,0
+2024,23,Yuki Tsunoda,22,RB Honda RBPT,13,FIN,57,0
+2024,23,Liam Lawson,30,RB Honda RBPT,14,FIN,57,0
+2024,23,Alexander Albon,23,Williams Mercedes,15,FIN,56,0
+2024,23,Nico Hulkenberg,27,Haas Ferrari,NC,DNF,39,0
+2024,23,Sergio Perez,11,Red Bull Racing Honda RBPT,NC,DNF,38,0
+2024,23,Lance Stroll,18,Aston Martin Aramco Mercedes,NC,DNF,8,0
+2024,23,Franco Colapinto,43,Williams Mercedes,NC,DNF,0,0
+2024,23,Esteban Ocon,31,Alpine Renault,NC,DNF,0,0
+2024,24,Lando Norris,4,McLaren Mercedes,1,FIN,58,25
+2024,24,Carlos Sainz,55,Ferrari,2,FIN,58,18
+2024,24,Charles Leclerc,16,Ferrari,3,FIN,58,15
+2024,24,Lewis Hamilton,44,Mercedes,4,FIN,58,12
+2024,24,George Russell,63,Mercedes,5,FIN,58,10
+2024,24,Max Verstappen,1,Red Bull Racing Honda RBPT,6,FIN,58,8
+2024,24,Pierre Gasly,10,Alpine Renault,7,FIN,58,6
+2024,24,Nico Hulkenberg,27,Haas Ferrari,8,FIN,58,4
+2024,24,Fernando Alonso,14,Aston Martin Aramco Mercedes,9,FIN,58,2
+2024,24,Oscar Piastri,81,McLaren Mercedes,10,FIN,58,1
+2024,24,Alexander Albon,23,Williams Mercedes,11,FIN,57,0
+2024,24,Yuki Tsunoda,22,RB Honda RBPT,12,FIN,57,0
+2024,24,Zhou Guanyu,24,Kick Sauber Ferrari,13,FIN,57,0
+2024,24,Lance Stroll,18,Aston Martin Aramco Mercedes,14,FIN,57,0
+2024,24,Jack Doohan,61,Alpine Renault,15,FIN,57,0
+2024,24,Kevin Magnussen,20,Haas Ferrari,16,FIN,57,0
+2024,24,Liam Lawson,30,RB Honda RBPT,17,DNF,55,0
+2024,24,Valtteri Bottas,77,Kick Sauber Ferrari,NC,DNF,30,0
+2024,24,Franco Colapinto,43,Williams Mercedes,NC,DNF,26,0
+2024,24,Sergio Perez,11,Red Bull Racing Honda RBPT,NC,DNF,0,0
+2025,1,Lando Norris,4,McLaren,1,FIN,57,25
+2025,1,Max Verstappen,1,Red Bull Racing,2,FIN,57,18
+2025,1,George Russell,63,Mercedes,3,FIN,57,15
+2025,1,Kimi Antonelli,12,Mercedes,4,FIN,57,12
+2025,1,Alexander Albon,23,Williams,5,FIN,57,10
+2025,1,Lance Stroll,18,Aston Martin,6,FIN,57,8
+2025,1,Nico Hulkenberg,27,Kick Sauber,7,FIN,57,6
+2025,1,Charles Leclerc,16,Ferrari,8,FIN,57,4
+2025,1,Oscar Piastri,81,McLaren,9,FIN,57,2
+2025,1,Lewis Hamilton,44,Ferrari,10,FIN,57,1
+2025,1,Pierre Gasly,10,Alpine,11,FIN,57,0
+2025,1,Yuki Tsunoda,22,Racing Bulls,12,FIN,57,0
+2025,1,Esteban Ocon,31,Haas F1 Team,13,FIN,57,0
+2025,1,Oliver Bearman,87,Haas F1 Team,14,FIN,57,0
+2025,1,Liam Lawson,30,Red Bull Racing,NC,DNF,46,0
+2025,1,Gabriel Bortoleto,5,Kick Sauber,NC,DNF,45,0
+2025,1,Fernando Alonso,14,Aston Martin,NC,DNF,32,0
+2025,1,Carlos Sainz,55,Williams,NC,DNF,0,0
+2025,1,Jack Doohan,7,Alpine,NC,DNF,0,0
+2025,1,Isack Hadjar,6,Racing Bulls,NC,DNS,0,0
+2025,2,Oscar Piastri,81,McLaren,1,FIN,56,25
+2025,2,Lando Norris,4,McLaren,2,FIN,56,18
+2025,2,George Russell,63,Mercedes,3,FIN,56,15
+2025,2,Max Verstappen,1,Red Bull Racing,4,FIN,56,12
+2025,2,Esteban Ocon,31,Haas F1 Team,5,FIN,56,10
+2025,2,Kimi Antonelli,12,Mercedes,6,FIN,56,8
+2025,2,Alexander Albon,23,Williams,7,FIN,56,6
+2025,2,Oliver Bearman,87,Haas F1 Team,8,FIN,56,4
+2025,2,Lance Stroll,18,Aston Martin,9,FIN,56,2
+2025,2,Carlos Sainz,55,Williams,10,FIN,56,1
+2025,2,Isack Hadjar,6,Racing Bulls,11,FIN,56,0
+2025,2,Liam Lawson,30,Red Bull Racing,12,FIN,56,0
+2025,2,Jack Doohan,7,Alpine,13,FIN,56,0
+2025,2,Gabriel Bortoleto,5,Kick Sauber,14,FIN,55,0
+2025,2,Nico Hulkenberg,27,Kick Sauber,15,FIN,55,0
+2025,2,Yuki Tsunoda,22,Racing Bulls,16,FIN,55,0
+2025,2,Fernando Alonso,14,Aston Martin,NC,DNF,4,0
+2025,2,Charles Leclerc,16,Ferrari,DQ,DSQ,,0
+2025,2,Lewis Hamilton,44,Ferrari,DQ,DSQ,,0
+2025,2,Pierre Gasly,10,Alpine,DQ,DSQ,,0
+2025,3,Max Verstappen,1,Red Bull Racing,1,FIN,53,25
+2025,3,Lando Norris,4,McLaren,2,FIN,53,18
+2025,3,Oscar Piastri,81,McLaren,3,FIN,53,15
+2025,3,Charles Leclerc,16,Ferrari,4,FIN,53,12
+2025,3,George Russell,63,Mercedes,5,FIN,53,10
+2025,3,Kimi Antonelli,12,Mercedes,6,FIN,53,8
+2025,3,Lewis Hamilton,44,Ferrari,7,FIN,53,6
+2025,3,Isack Hadjar,6,Racing Bulls,8,FIN,53,4
+2025,3,Alexander Albon,23,Williams,9,FIN,53,2
+2025,3,Oliver Bearman,87,Haas F1 Team,10,FIN,53,1
+2025,3,Fernando Alonso,14,Aston Martin,11,FIN,53,0
+2025,3,Yuki Tsunoda,22,Red Bull Racing,12,FIN,53,0
+2025,3,Pierre Gasly,10,Alpine,13,FIN,53,0
+2025,3,Carlos Sainz,55,Williams,14,FIN,53,0
+2025,3,Jack Doohan,7,Alpine,15,FIN,53,0
+2025,3,Nico Hulkenberg,27,Kick Sauber,16,FIN,53,0
+2025,3,Liam Lawson,30,Racing Bulls,17,FIN,53,0
+2025,3,Esteban Ocon,31,Haas F1 Team,18,FIN,53,0
+2025,3,Gabriel Bortoleto,5,Kick Sauber,19,FIN,53,0
+2025,3,Lance Stroll,18,Aston Martin,20,FIN,52,0
+2025,4,Oscar Piastri,81,McLaren,1,FIN,57,25
+2025,4,George Russell,63,Mercedes,2,FIN,57,18
+2025,4,Lando Norris,4,McLaren,3,FIN,57,15
+2025,4,Charles Leclerc,16,Ferrari,4,FIN,57,12
+2025,4,Lewis Hamilton,44,Ferrari,5,FIN,57,10
+2025,4,Max Verstappen,1,Red Bull Racing,6,FIN,57,8
+2025,4,Pierre Gasly,10,Alpine,7,FIN,57,6
+2025,4,Esteban Ocon,31,Haas F1 Team,8,FIN,57,4
+2025,4,Yuki Tsunoda,22,Red Bull Racing,9,FIN,57,2
+2025,4,Oliver Bearman,87,Haas F1 Team,10,FIN,57,1
+2025,4,Kimi Antonelli,12,Mercedes,11,FIN,57,0
+2025,4,Alexander Albon,23,Williams,12,FIN,57,0
+2025,4,Isack Hadjar,6,Racing Bulls,13,FIN,57,0
+2025,4,Jack Doohan,7,Alpine,14,FIN,57,0
+2025,4,Fernando Alonso,14,Aston Martin,15,FIN,57,0
+2025,4,Liam Lawson,30,Racing Bulls,16,FIN,57,0
+2025,4,Lance Stroll,18,Aston Martin,17,FIN,57,0
+2025,4,Gabriel Bortoleto,5,Kick Sauber,18,FIN,57,0
+2025,4,Carlos Sainz,55,Williams,NC,DNF,45,0
+2025,4,Nico Hulkenberg,27,Kick Sauber,DQ,DSQ,,0
+2025,5,Oscar Piastri,81,McLaren,1,FIN,50,25
+2025,5,Max Verstappen,1,Red Bull Racing,2,FIN,50,18
+2025,5,Charles Leclerc,16,Ferrari,3,FIN,50,15
+2025,5,Lando Norris,4,McLaren,4,FIN,50,12
+2025,5,George Russell,63,Mercedes,5,FIN,50,10
+2025,5,Kimi Antonelli,12,Mercedes,6,FIN,50,8
+2025,5,Lewis Hamilton,44,Ferrari,7,FIN,50,6
+2025,5,Carlos Sainz,55,Williams,8,FIN,50,4
+2025,5,Alexander Albon,23,Williams,9,FIN,50,2
+2025,5,Isack Hadjar,6,Racing Bulls,10,FIN,50,1
+2025,5,Fernando Alonso,14,Aston Martin,11,FIN,50,0
+2025,5,Liam Lawson,30,Racing Bulls,12,FIN,50,0
+2025,5,Oliver Bearman,87,Haas F1 Team,13,FIN,50,0
+2025,5,Esteban Ocon,31,Haas F1 Team,14,FIN,50,0
+2025,5,Nico Hulkenberg,27,Kick Sauber,15,FIN,49,0
+2025,5,Lance Stroll,18,Aston Martin,16,FIN,49,0
+2025,5,Jack Doohan,7,Alpine,17,FIN,49,0
+2025,5,Gabriel Bortoleto,5,Kick Sauber,18,FIN,49,0
+2025,5,Yuki Tsunoda,22,Red Bull Racing,NC,DNF,1,0
+2025,5,Pierre Gasly,10,Alpine,NC,DNF,0,0
+2025,6,Oscar Piastri,81,McLaren,1,FIN,57,25
+2025,6,Lando Norris,4,McLaren,2,FIN,57,18
+2025,6,George Russell,63,Mercedes,3,FIN,57,15
+2025,6,Max Verstappen,1,Red Bull Racing,4,FIN,57,12
+2025,6,Alexander Albon,23,Williams,5,FIN,57,10
+2025,6,Kimi Antonelli,12,Mercedes,6,FIN,57,8
+2025,6,Charles Leclerc,16,Ferrari,7,FIN,57,6
+2025,6,Lewis Hamilton,44,Ferrari,8,FIN,57,4
+2025,6,Carlos Sainz,55,Williams,9,FIN,57,2
+2025,6,Yuki Tsunoda,22,Red Bull Racing,10,FIN,57,1
+2025,6,Isack Hadjar,6,Racing Bulls,11,FIN,57,0
+2025,6,Esteban Ocon,31,Haas F1 Team,12,FIN,57,0
+2025,6,Pierre Gasly,10,Alpine,13,FIN,57,0
+2025,6,Nico Hulkenberg,27,Kick Sauber,14,FIN,56,0
+2025,6,Fernando Alonso,14,Aston Martin,15,FIN,56,0
+2025,6,Lance Stroll,18,Aston Martin,16,FIN,56,0
+2025,6,Liam Lawson,30,Racing Bulls,NC,DNF,36,0
+2025,6,Gabriel Bortoleto,5,Kick Sauber,NC,DNF,30,0
+2025,6,Oliver Bearman,87,Haas F1 Team,NC,DNF,27,0
+2025,6,Jack Doohan,7,Alpine,NC,DNF,0,0
+2025,7,Max Verstappen,1,Red Bull Racing,1,FIN,63,25
+2025,7,Lando Norris,4,McLaren,2,FIN,63,18
+2025,7,Oscar Piastri,81,McLaren,3,FIN,63,15
+2025,7,Lewis Hamilton,44,Ferrari,4,FIN,63,12
+2025,7,Alexander Albon,23,Williams,5,FIN,63,10
+2025,7,Charles Leclerc,16,Ferrari,6,FIN,63,8
+2025,7,George Russell,63,Mercedes,7,FIN,63,6
+2025,7,Carlos Sainz,55,Williams,8,FIN,63,4
+2025,7,Isack Hadjar,6,Racing Bulls,9,FIN,63,2
+2025,7,Yuki Tsunoda,22,Red Bull Racing,10,FIN,63,1
+2025,7,Fernando Alonso,14,Aston Martin,11,FIN,63,0
+2025,7,Nico Hulkenberg,27,Kick Sauber,12,FIN,63,0
+2025,7,Pierre Gasly,10,Alpine,13,FIN,63,0
+2025,7,Liam Lawson,30,Racing Bulls,14,FIN,63,0
+2025,7,Lance Stroll,18,Aston Martin,15,FIN,63,0
+2025,7,Franco Colapinto,43,Alpine,16,FIN,63,0
+2025,7,Oliver Bearman,87,Haas F1 Team,17,FIN,63,0
+2025,7,Gabriel Bortoleto,5,Kick Sauber,18,FIN,63,0
+2025,7,Kimi Antonelli,12,Mercedes,NC,DNF,44,0
+2025,7,Esteban Ocon,31,Haas F1 Team,NC,DNF,27,0
+2025,8,Lando Norris,4,McLaren,1,FIN,78,25
+2025,8,Charles Leclerc,16,Ferrari,2,FIN,78,18
+2025,8,Oscar Piastri,81,McLaren,3,FIN,78,15
+2025,8,Max Verstappen,1,Red Bull Racing,4,FIN,78,12
+2025,8,Lewis Hamilton,44,Ferrari,5,FIN,78,10
+2025,8,Isack Hadjar,6,Racing Bulls,6,FIN,77,8
+2025,8,Esteban Ocon,31,Haas F1 Team,7,FIN,77,6
+2025,8,Liam Lawson,30,Racing Bulls,8,FIN,77,4
+2025,8,Alexander Albon,23,Williams,9,FIN,76,2
+2025,8,Carlos Sainz,55,Williams,10,FIN,76,1
+2025,8,George Russell,63,Mercedes,11,FIN,76,0
+2025,8,Oliver Bearman,87,Haas F1 Team,12,FIN,76,0
+2025,8,Franco Colapinto,43,Alpine,13,FIN,76,0
+2025,8,Gabriel Bortoleto,5,Kick Sauber,14,FIN,76,0
+2025,8,Lance Stroll,18,Aston Martin,15,FIN,76,0
+2025,8,Nico Hulkenberg,27,Kick Sauber,16,FIN,76,0
+2025,8,Yuki Tsunoda,22,Red Bull Racing,17,FIN,76,0
+2025,8,Kimi Antonelli,12,Mercedes,18,FIN,75,0
+2025,8,Fernando Alonso,14,Aston Martin,NC,DNF,36,0
+2025,8,Pierre Gasly,10,Alpine,NC,DNF,7,0
+2025,9,Oscar Piastri,81,McLaren,1,FIN,66,25
+2025,9,Lando Norris,4,McLaren,2,FIN,66,18
+2025,9,Charles Leclerc,16,Ferrari,3,FIN,66,15
+2025,9,George Russell,63,Mercedes,4,FIN,66,12
+2025,9,Nico Hulkenberg,27,Kick Sauber,5,FIN,66,10
+2025,9,Lewis Hamilton,44,Ferrari,6,FIN,66,8
+2025,9,Isack Hadjar,6,Racing Bulls,7,FIN,66,6
+2025,9,Pierre Gasly,10,Alpine,8,FIN,66,4
+2025,9,Fernando Alonso,14,Aston Martin,9,FIN,66,2
+2025,9,Max Verstappen,1,Red Bull Racing,10,FIN,66,1
+2025,9,Liam Lawson,30,Racing Bulls,11,FIN,66,0
+2025,9,Gabriel Bortoleto,5,Kick Sauber,12,FIN,66,0
+2025,9,Yuki Tsunoda,22,Red Bull Racing,13,FIN,66,0
+2025,9,Carlos Sainz,55,Williams,14,FIN,66,0
+2025,9,Franco Colapinto,43,Alpine,15,FIN,66,0
+2025,9,Esteban Ocon,31,Haas F1 Team,16,FIN,66,0
+2025,9,Oliver Bearman,87,Haas F1 Team,17,FIN,66,0
+2025,9,Kimi Antonelli,12,Mercedes,NC,DNF,53,0
+2025,9,Alexander Albon,23,Williams,NC,DNF,27,0
+2025,10,George Russell,63,Mercedes,1,FIN,70,25
+2025,10,Max Verstappen,1,Red Bull Racing,2,FIN,70,18
+2025,10,Kimi Antonelli,12,Mercedes,3,FIN,70,15
+2025,10,Oscar Piastri,81,McLaren,4,FIN,70,12
+2025,10,Charles Leclerc,16,Ferrari,5,FIN,70,10
+2025,10,Lewis Hamilton,44,Ferrari,6,FIN,70,8
+2025,10,Fernando Alonso,14,Aston Martin,7,FIN,70,6
+2025,10,Nico Hulkenberg,27,Kick Sauber,8,FIN,70,4
+2025,10,Esteban Ocon,31,Haas F1 Team,9,FIN,69,2
+2025,10,Carlos Sainz,55,Williams,10,FIN,69,1
+2025,10,Oliver Bearman,87,Haas F1 Team,11,FIN,69,0
+2025,10,Yuki Tsunoda,22,Red Bull Racing,12,FIN,69,0
+2025,10,Franco Colapinto,43,Alpine,13,FIN,69,0
+2025,10,Gabriel Bortoleto,5,Kick Sauber,14,FIN,69,0
+2025,10,Pierre Gasly,10,Alpine,15,FIN,69,0
+2025,10,Isack Hadjar,6,Racing Bulls,16,FIN,69,0
+2025,10,Lance Stroll,18,Aston Martin,17,FIN,69,0
+2025,10,Lando Norris,4,McLaren,18,DNF,66,0
+2025,10,Liam Lawson,30,Racing Bulls,NC,DNF,53,0
+2025,10,Alexander Albon,23,Williams,NC,DNF,46,0
+2025,11,Lando Norris,4,McLaren,1,FIN,70,25
+2025,11,Oscar Piastri,81,McLaren,2,FIN,70,18
+2025,11,Charles Leclerc,16,Ferrari,3,FIN,70,15
+2025,11,Lewis Hamilton,44,Ferrari,4,FIN,70,12
+2025,11,George Russell,63,Mercedes,5,FIN,70,10
+2025,11,Liam Lawson,30,Racing Bulls,6,FIN,70,8
+2025,11,Fernando Alonso,14,Aston Martin,7,FIN,69,6
+2025,11,Gabriel Bortoleto,5,Kick Sauber,8,FIN,69,4
+2025,11,Nico Hulkenberg,27,Kick Sauber,9,FIN,69,2
+2025,11,Esteban Ocon,31,Haas F1 Team,10,FIN,69,1
+2025,11,Oliver Bearman,87,Haas F1 Team,11,FIN,69,0
+2025,11,Isack Hadjar,6,Racing Bulls,12,FIN,69,0
+2025,11,Pierre Gasly,10,Alpine,13,FIN,69,0
+2025,11,Lance Stroll,18,Aston Martin,14,FIN,69,0
+2025,11,Franco Colapinto,43,Alpine,15,FIN,69,0
+2025,11,Yuki Tsunoda,22,Red Bull Racing,16,FIN,68,0
+2025,11,Alexander Albon,23,Williams,NC,DNF,15,0
+2025,11,Max Verstappen,1,Red Bull Racing,NC,DNF,0,0
+2025,11,Kimi Antonelli,12,Mercedes,NC,DNF,0,0
+2025,11,Carlos Sainz,55,Williams,NC,DNS,0,0
+2025,12,Lando Norris,4,McLaren,1,FIN,52,25
+2025,12,Oscar Piastri,81,McLaren,2,FIN,52,18
+2025,12,Nico Hulkenberg,27,Kick Sauber,3,FIN,52,15
+2025,12,Lewis Hamilton,44,Ferrari,4,FIN,52,12
+2025,12,Max Verstappen,1,Red Bull Racing,5,FIN,52,10
+2025,12,Pierre Gasly,10,Alpine,6,FIN,52,8
+2025,12,Lance Stroll,18,Aston Martin,7,FIN,52,6
+2025,12,Alexander Albon,23,Williams,8,FIN,52,4
+2025,12,Fernando Alonso,14,Aston Martin,9,FIN,52,2
+2025,12,George Russell,63,Mercedes,10,FIN,52,1
+2025,12,Oliver Bearman,87,Haas F1 Team,11,FIN,52,0
+2025,12,Carlos Sainz,55,Williams,12,FIN,52,0
+2025,12,Esteban Ocon,31,Haas F1 Team,13,FIN,52,0
+2025,12,Charles Leclerc,16,Ferrari,14,FIN,52,0
+2025,12,Yuki Tsunoda,22,Red Bull Racing,15,FIN,51,0
+2025,12,Kimi Antonelli,12,Mercedes,NC,DNF,23,0
+2025,12,Isack Hadjar,6,Racing Bulls,NC,DNF,17,0
+2025,12,Gabriel Bortoleto,5,Kick Sauber,NC,DNF,3,0
+2025,12,Liam Lawson,30,Racing Bulls,NC,DNF,0,0
+2025,12,Franco Colapinto,43,Alpine,NC,DNS,0,0
+2025,13,Oscar Piastri,81,McLaren,1,FIN,44,25
+2025,13,Lando Norris,4,McLaren,2,FIN,44,18
+2025,13,Charles Leclerc,16,Ferrari,3,FIN,44,15
+2025,13,Max Verstappen,1,Red Bull Racing,4,FIN,44,12
+2025,13,George Russell,63,Mercedes,5,FIN,44,10
+2025,13,Alexander Albon,23,Williams,6,FIN,44,8
+2025,13,Lewis Hamilton,44,Ferrari,7,FIN,44,6
+2025,13,Liam Lawson,30,Racing Bulls,8,FIN,44,4
+2025,13,Gabriel Bortoleto,5,Kick Sauber,9,FIN,44,2
+2025,13,Pierre Gasly,10,Alpine,10,FIN,44,1
+2025,13,Oliver Bearman,87,Haas F1 Team,11,FIN,44,0
+2025,13,Nico Hulkenberg,27,Kick Sauber,12,FIN,44,0
+2025,13,Yuki Tsunoda,22,Red Bull Racing,13,FIN,44,0
+2025,13,Lance Stroll,18,Aston Martin,14,FIN,44,0
+2025,13,Esteban Ocon,31,Haas F1 Team,15,FIN,44,0
+2025,13,Kimi Antonelli,12,Mercedes,16,FIN,44,0
+2025,13,Fernando Alonso,14,Aston Martin,17,FIN,44,0
+2025,13,Carlos Sainz,55,Williams,18,FIN,44,0
+2025,13,Franco Colapinto,43,Alpine,19,FIN,44,0
+2025,13,Isack Hadjar,6,Racing Bulls,20,FIN,43,0
+2025,14,Lando Norris,4,McLaren,1,FIN,70,25
+2025,14,Oscar Piastri,81,McLaren,2,FIN,70,18
+2025,14,George Russell,63,Mercedes,3,FIN,70,15
+2025,14,Charles Leclerc,16,Ferrari,4,FIN,70,12
+2025,14,Fernando Alonso,14,Aston Martin,5,FIN,70,10
+2025,14,Gabriel Bortoleto,5,Kick Sauber,6,FIN,70,8
+2025,14,Lance Stroll,18,Aston Martin,7,FIN,70,6
+2025,14,Liam Lawson,30,Racing Bulls,8,FIN,70,4
+2025,14,Max Verstappen,1,Red Bull Racing,9,FIN,70,2
+2025,14,Kimi Antonelli,12,Mercedes,10,FIN,69,1
+2025,14,Isack Hadjar,6,Racing Bulls,11,FIN,69,0
+2025,14,Lewis Hamilton,44,Ferrari,12,FIN,69,0
+2025,14,Nico Hulkenberg,27,Kick Sauber,13,FIN,69,0
+2025,14,Carlos Sainz,55,Williams,14,FIN,69,0
+2025,14,Alexander Albon,23,Williams,15,FIN,69,0
+2025,14,Esteban Ocon,31,Haas F1 Team,16,FIN,69,0
+2025,14,Yuki Tsunoda,22,Red Bull Racing,17,FIN,69,0
+2025,14,Franco Colapinto,43,Alpine,18,FIN,69,0
+2025,14,Pierre Gasly,10,Alpine,19,FIN,69,0
+2025,14,Oliver Bearman,87,Haas F1 Team,NC,DNF,48,0
+2025,15,Oscar Piastri,81,McLaren,1,FIN,72,25
+2025,15,Max Verstappen,1,Red Bull Racing,2,FIN,72,18
+2025,15,Isack Hadjar,6,Racing Bulls,3,FIN,72,15
+2025,15,George Russell,63,Mercedes,4,FIN,72,12
+2025,15,Alexander Albon,23,Williams,5,FIN,72,10
+2025,15,Oliver Bearman,87,Haas F1 Team,6,FIN,72,8
+2025,15,Lance Stroll,18,Aston Martin,7,FIN,72,6
+2025,15,Fernando Alonso,14,Aston Martin,8,FIN,72,4
+2025,15,Yuki Tsunoda,22,Red Bull Racing,9,FIN,72,2
+2025,15,Esteban Ocon,31,Haas F1 Team,10,FIN,72,1
+2025,15,Franco Colapinto,43,Alpine,11,FIN,72,0
+2025,15,Liam Lawson,30,Racing Bulls,12,FIN,72,0
+2025,15,Carlos Sainz,55,Williams,13,FIN,72,0
+2025,15,Nico Hulkenberg,27,Kick Sauber,14,FIN,72,0
+2025,15,Gabriel Bortoleto,5,Kick Sauber,15,FIN,72,0
+2025,15,Kimi Antonelli,12,Mercedes,16,FIN,72,0
+2025,15,Pierre Gasly,10,Alpine,17,FIN,72,0
+2025,15,Lando Norris,4,McLaren,18,DNF,64,0
+2025,15,Charles Leclerc,16,Ferrari,NC,DNF,52,0
+2025,15,Lewis Hamilton,44,Ferrari,NC,DNF,22,0
+2025,16,Max Verstappen,1,Red Bull Racing,1,FIN,53,25
+2025,16,Lando Norris,4,McLaren,2,FIN,53,18
+2025,16,Oscar Piastri,81,McLaren,3,FIN,53,15
+2025,16,Charles Leclerc,16,Ferrari,4,FIN,53,12
+2025,16,George Russell,63,Mercedes,5,FIN,53,10
+2025,16,Lewis Hamilton,44,Ferrari,6,FIN,53,8
+2025,16,Alexander Albon,23,Williams,7,FIN,53,6
+2025,16,Gabriel Bortoleto,5,Kick Sauber,8,FIN,53,4
+2025,16,Kimi Antonelli,12,Mercedes,9,FIN,53,2
+2025,16,Isack Hadjar,6,Racing Bulls,10,FIN,53,1
+2025,16,Carlos Sainz,55,Williams,11,FIN,53,0
+2025,16,Oliver Bearman,87,Haas F1 Team,12,FIN,53,0
+2025,16,Yuki Tsunoda,22,Red Bull Racing,13,FIN,53,0
+2025,16,Liam Lawson,30,Racing Bulls,14,FIN,53,0
+2025,16,Esteban Ocon,31,Haas F1 Team,15,FIN,52,0
+2025,16,Pierre Gasly,10,Alpine,16,FIN,52,0
+2025,16,Franco Colapinto,43,Alpine,17,FIN,52,0
+2025,16,Lance Stroll,18,Aston Martin,18,FIN,52,0
+2025,16,Fernando Alonso,14,Aston Martin,NC,DNF,24,0
+2025,16,Nico Hulkenberg,27,Kick Sauber,NC,DNS,0,0
+2025,17,Max Verstappen,1,Red Bull Racing,1,FIN,51,25
+2025,17,George Russell,63,Mercedes,2,FIN,51,18
+2025,17,Carlos Sainz,55,Williams,3,FIN,51,15
+2025,17,Kimi Antonelli,12,Mercedes,4,FIN,51,12
+2025,17,Liam Lawson,30,Racing Bulls,5,FIN,51,10
+2025,17,Yuki Tsunoda,22,Red Bull Racing,6,FIN,51,8
+2025,17,Lando Norris,4,McLaren,7,FIN,51,6
+2025,17,Lewis Hamilton,44,Ferrari,8,FIN,51,4
+2025,17,Charles Leclerc,16,Ferrari,9,FIN,51,2
+2025,17,Isack Hadjar,6,Racing Bulls,10,FIN,51,1
+2025,17,Gabriel Bortoleto,5,Kick Sauber,11,FIN,51,0
+2025,17,Oliver Bearman,87,Haas F1 Team,12,FIN,51,0
+2025,17,Alexander Albon,23,Williams,13,FIN,51,0
+2025,17,Esteban Ocon,31,Haas F1 Team,14,FIN,51,0
+2025,17,Fernando Alonso,14,Aston Martin,15,FIN,51,0
+2025,17,Nico Hulkenberg,27,Kick Sauber,16,FIN,51,0
+2025,17,Lance Stroll,18,Aston Martin,17,FIN,51,0
+2025,17,Pierre Gasly,10,Alpine,18,FIN,50,0
+2025,17,Franco Colapinto,43,Alpine,19,FIN,50,0
+2025,17,Oscar Piastri,81,McLaren,NC,DNF,0,0
+2025,18,George Russell,63,Mercedes,1,FIN,62,25
+2025,18,Max Verstappen,1,Red Bull Racing,2,FIN,62,18
+2025,18,Lando Norris,4,McLaren,3,FIN,62,15
+2025,18,Oscar Piastri,81,McLaren,4,FIN,62,12
+2025,18,Kimi Antonelli,12,Mercedes,5,FIN,62,10
+2025,18,Charles Leclerc,16,Ferrari,6,FIN,62,8
+2025,18,Fernando Alonso,14,Aston Martin,7,FIN,62,6
+2025,18,Lewis Hamilton,44,Ferrari,8,FIN,62,4
+2025,18,Oliver Bearman,87,Haas F1 Team,9,FIN,62,2
+2025,18,Carlos Sainz,55,Williams,10,FIN,61,1
+2025,18,Isack Hadjar,6,Racing Bulls,11,FIN,61,0
+2025,18,Yuki Tsunoda,22,Red Bull Racing,12,FIN,61,0
+2025,18,Lance Stroll,18,Aston Martin,13,FIN,61,0
+2025,18,Alexander Albon,23,Williams,14,FIN,61,0
+2025,18,Liam Lawson,30,Racing Bulls,15,FIN,61,0
+2025,18,Franco Colapinto,43,Alpine,16,FIN,61,0
+2025,18,Gabriel Bortoleto,5,Kick Sauber,17,FIN,61,0
+2025,18,Esteban Ocon,31,Haas F1 Team,18,FIN,61,0
+2025,18,Pierre Gasly,10,Alpine,19,FIN,61,0
+2025,18,Nico Hulkenberg,27,Kick Sauber,20,FIN,61,0
+2025,19,Max Verstappen,1,Red Bull Racing,1,FIN,56,25
+2025,19,Lando Norris,4,McLaren,2,FIN,56,18
+2025,19,Charles Leclerc,16,Ferrari,3,FIN,56,15
+2025,19,Lewis Hamilton,44,Ferrari,4,FIN,56,12
+2025,19,Oscar Piastri,81,McLaren,5,FIN,56,10
+2025,19,George Russell,63,Mercedes,6,FIN,56,8
+2025,19,Yuki Tsunoda,22,Red Bull Racing,7,FIN,56,6
+2025,19,Nico Hulkenberg,27,Kick Sauber,8,FIN,56,4
+2025,19,Oliver Bearman,87,Haas F1 Team,9,FIN,56,2
+2025,19,Fernando Alonso,14,Aston Martin,10,FIN,56,1
+2025,19,Liam Lawson,30,Racing Bulls,11,FIN,56,0
+2025,19,Lance Stroll,18,Aston Martin,12,FIN,56,0
+2025,19,Kimi Antonelli,12,Mercedes,13,FIN,56,0
+2025,19,Alexander Albon,23,Williams,14,FIN,56,0
+2025,19,Esteban Ocon,31,Haas F1 Team,15,FIN,56,0
+2025,19,Isack Hadjar,6,Racing Bulls,16,FIN,56,0
+2025,19,Franco Colapinto,43,Alpine,17,FIN,55,0
+2025,19,Gabriel Bortoleto,5,Kick Sauber,18,FIN,55,0
+2025,19,Pierre Gasly,10,Alpine,19,FIN,55,0
+2025,19,Carlos Sainz,55,Williams,NC,DNF,5,0
+2025,20,Lando Norris,4,McLaren,1,FIN,71,25
+2025,20,Charles Leclerc,16,Ferrari,2,FIN,71,18
+2025,20,Max Verstappen,1,Red Bull Racing,3,FIN,71,15
+2025,20,Oliver Bearman,87,Haas F1 Team,4,FIN,71,12
+2025,20,Oscar Piastri,81,McLaren,5,FIN,71,10
+2025,20,Kimi Antonelli,12,Mercedes,6,FIN,71,8
+2025,20,George Russell,63,Mercedes,7,FIN,71,6
+2025,20,Lewis Hamilton,44,Ferrari,8,FIN,71,4
+2025,20,Esteban Ocon,31,Haas F1 Team,9,FIN,71,2
+2025,20,Gabriel Bortoleto,5,Kick Sauber,10,FIN,71,1
+2025,20,Yuki Tsunoda,22,Red Bull Racing,11,FIN,71,0
+2025,20,Alexander Albon,23,Williams,12,FIN,70,0
+2025,20,Isack Hadjar,6,Racing Bulls,13,FIN,70,0
+2025,20,Lance Stroll,18,Aston Martin,14,FIN,70,0
+2025,20,Pierre Gasly,10,Alpine,15,FIN,70,0
+2025,20,Franco Colapinto,43,Alpine,16,FIN,70,0
+2025,20,Carlos Sainz,55,Williams,17,DNF,67,0
+2025,20,Fernando Alonso,14,Aston Martin,NC,DNF,34,0
+2025,20,Nico Hulkenberg,27,Kick Sauber,NC,DNF,25,0
+2025,20,Liam Lawson,30,Racing Bulls,NC,DNF,5,0
+2025,21,Lando Norris,4,McLaren,1,FIN,71,25
+2025,21,Kimi Antonelli,12,Mercedes,2,FIN,71,18
+2025,21,Max Verstappen,1,Red Bull Racing,3,FIN,71,15
+2025,21,George Russell,63,Mercedes,4,FIN,71,12
+2025,21,Oscar Piastri,81,McLaren,5,FIN,71,10
+2025,21,Oliver Bearman,87,Haas F1 Team,6,FIN,71,8
+2025,21,Liam Lawson,30,Racing Bulls,7,FIN,71,6
+2025,21,Isack Hadjar,6,Racing Bulls,8,FIN,71,4
+2025,21,Nico Hulkenberg,27,Kick Sauber,9,FIN,71,2
+2025,21,Pierre Gasly,10,Alpine,10,FIN,71,1
+2025,21,Alexander Albon,23,Williams,11,FIN,71,0
+2025,21,Esteban Ocon,31,Haas F1 Team,12,FIN,71,0
+2025,21,Carlos Sainz,55,Williams,13,FIN,71,0
+2025,21,Fernando Alonso,14,Aston Martin,14,FIN,71,0
+2025,21,Franco Colapinto,43,Alpine,15,FIN,71,0
+2025,21,Lance Stroll,18,Aston Martin,16,FIN,71,0
+2025,21,Yuki Tsunoda,22,Red Bull Racing,17,FIN,71,0
+2025,21,Lewis Hamilton,44,Ferrari,NC,DNF,37,0
+2025,21,Charles Leclerc,16,Ferrari,NC,DNF,5,0
+2025,21,Gabriel Bortoleto,5,Kick Sauber,NC,DNF,0,0
+2025,22,Max Verstappen,1,Red Bull Racing,1,FIN,50,25
+2025,22,George Russell,63,Mercedes,2,FIN,50,18
+2025,22,Kimi Antonelli,12,Mercedes,3,FIN,50,15
+2025,22,Charles Leclerc,16,Ferrari,4,FIN,50,12
+2025,22,Carlos Sainz,55,Williams,5,FIN,50,10
+2025,22,Isack Hadjar,6,Racing Bulls,6,FIN,50,8
+2025,22,Nico Hulkenberg,27,Kick Sauber,7,FIN,50,6
+2025,22,Lewis Hamilton,44,Ferrari,8,FIN,50,4
+2025,22,Esteban Ocon,31,Haas F1 Team,9,FIN,50,2
+2025,22,Oliver Bearman,87,Haas F1 Team,10,FIN,50,1
+2025,22,Fernando Alonso,14,Aston Martin,11,FIN,50,0
+2025,22,Yuki Tsunoda,22,Red Bull Racing,12,FIN,50,0
+2025,22,Pierre Gasly,10,Alpine,13,FIN,50,0
+2025,22,Liam Lawson,30,Racing Bulls,14,FIN,49,0
+2025,22,Franco Colapinto,43,Alpine,15,FIN,49,0
+2025,22,Alexander Albon,23,Williams,NC,DNF,35,0
+2025,22,Gabriel Bortoleto,5,Kick Sauber,NC,DNF,2,0
+2025,22,Lance Stroll,18,Aston Martin,NC,DNF,0,0
+2025,22,Lando Norris,4,McLaren,DQ,DSQ,,0
+2025,22,Oscar Piastri,81,McLaren,DQ,DSQ,,0
+2025,23,Max Verstappen,1,Red Bull Racing,1,FIN,57,25
+2025,23,Oscar Piastri,81,McLaren,2,FIN,57,18
+2025,23,Carlos Sainz,55,Williams,3,FIN,57,15
+2025,23,Lando Norris,4,McLaren,4,FIN,57,12
+2025,23,Kimi Antonelli,12,Mercedes,5,FIN,57,10
+2025,23,George Russell,63,Mercedes,6,FIN,57,8
+2025,23,Fernando Alonso,14,Aston Martin,7,FIN,57,6
+2025,23,Charles Leclerc,16,Ferrari,8,FIN,57,4
+2025,23,Liam Lawson,30,Racing Bulls,9,FIN,57,2
+2025,23,Yuki Tsunoda,22,Red Bull Racing,10,FIN,57,1
+2025,23,Alexander Albon,23,Williams,11,FIN,57,0
+2025,23,Lewis Hamilton,44,Ferrari,12,FIN,57,0
+2025,23,Gabriel Bortoleto,5,Kick Sauber,13,FIN,57,0
+2025,23,Franco Colapinto,43,Alpine,14,FIN,56,0
+2025,23,Esteban Ocon,31,Haas F1 Team,15,FIN,56,0
+2025,23,Pierre Gasly,10,Alpine,16,FIN,56,0
+2025,23,Lance Stroll,18,Aston Martin,17,DNF,55,0
+2025,23,Isack Hadjar,6,Racing Bulls,18,DNF,55,0
+2025,23,Oliver Bearman,87,Haas F1 Team,NC,DNF,41,0
+2025,23,Nico Hulkenberg,27,Kick Sauber,NC,DNF,6,0
+2025,24,Max Verstappen,1,Red Bull Racing,1,FIN,58,25
+2025,24,Oscar Piastri,81,McLaren,2,FIN,58,18
+2025,24,Lando Norris,4,McLaren,3,FIN,58,15
+2025,24,Charles Leclerc,16,Ferrari,4,FIN,58,12
+2025,24,George Russell,63,Mercedes,5,FIN,58,10
+2025,24,Fernando Alonso,14,Aston Martin,6,FIN,58,8
+2025,24,Esteban Ocon,31,Haas F1 Team,7,FIN,58,6
+2025,24,Lewis Hamilton,44,Ferrari,8,FIN,58,4
+2025,24,Nico Hulkenberg,27,Kick Sauber,9,FIN,58,2
+2025,24,Lance Stroll,18,Aston Martin,10,FIN,58,1
+2025,24,Gabriel Bortoleto,5,Kick Sauber,11,FIN,58,0
+2025,24,Oliver Bearman,87,Haas F1 Team,12,FIN,58,0
+2025,24,Carlos Sainz,55,Williams,13,FIN,58,0
+2025,24,Yuki Tsunoda,22,Red Bull Racing,14,FIN,58,0
+2025,24,Kimi Antonelli,12,Mercedes,15,FIN,58,0
+2025,24,Alexander Albon,23,Williams,16,FIN,58,0
+2025,24,Isack Hadjar,6,Racing Bulls,17,FIN,57,0
+2025,24,Liam Lawson,30,Racing Bulls,18,FIN,57,0
+2025,24,Pierre Gasly,10,Alpine,19,FIN,57,0
+2025,24,Franco Colapinto,43,Alpine,20,FIN,57,0
