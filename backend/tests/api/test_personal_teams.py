@@ -36,9 +36,12 @@ def test_personal_team_create_list_and_delete() -> None:
     assert advice.json()["transferPenalty"] == max(
         0, advice.json()["transferCount"] - 3
     ) * 10
-    assert advice.json()["boostDriver"]["assetId"] in {
-        item["id"] for item in selected[:5]
-    }
+    result = advice.json()
+    held = {item["id"] for item in selected}
+    if result["action"] == "transfer":
+        held -= {item["assetId"] for item in result["outgoing"]}
+        held.update(item["assetId"] for item in result["incoming"])
+    assert result["boostDriver"]["assetId"] in held
     assert advice.json()["chipRecommendation"] == "limitless"
     assert "当前策略" in advice.json()["chipReason"]
     assert deleted.status_code == 204

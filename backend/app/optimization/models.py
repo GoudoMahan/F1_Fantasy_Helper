@@ -23,6 +23,8 @@ class LineupConstraints:
     constructor_count: int = 2
     locked_ids: frozenset[int] = frozenset()
     excluded_ids: frozenset[int] = frozenset()
+    current_ids: frozenset[int] = frozenset()
+    free_transfers: int = 0
 
 
 @dataclass(frozen=True, kw_only=True)

@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from app.optimization.search import transfer_cost
+
 
 @dataclass(frozen=True, kw_only=True)
 class TransferScenario:
@@ -28,7 +30,7 @@ def evaluate_transfer(scenario: TransferScenario) -> TransferAdvice:
     outgoing = tuple(sorted(scenario.current_ids - scenario.recommended_ids))
     incoming = tuple(sorted(scenario.recommended_ids - scenario.current_ids))
     transfer_count = len(outgoing)
-    penalty = max(0, transfer_count - scenario.free_transfers) * 10
+    penalty = transfer_cost(transfer_count, scenario.free_transfers)
     raw_gain = scenario.recommended_expected - scenario.current_expected
     conservative = raw_gain - penalty - scenario.uncertainty_buffer
     return TransferAdvice(

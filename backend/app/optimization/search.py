@@ -28,7 +28,7 @@ def optimize_lineups(
             selected = (*driver_group, *constructor_group)
             if not _passes_fast_constraints(selected, constraints):
                 continue
-            _consider(top, selected, strategy)
+            _consider(top, selected, strategy, constraints)
     results = tuple(
         result
         for _, selected in top
@@ -41,9 +41,10 @@ def _consider(
     top: list[tuple[tuple[float, tuple[int, ...]], tuple[CandidateAsset, ...]]],
     selected: tuple[CandidateAsset, ...],
     strategy: ForecastStrategy,
+    constraints: LineupConstraints,
 ) -> None:
     ids = tuple(asset.asset_id for asset in selected)
-    key = (-_objective(selected, strategy), ids)
+    key = (-_objective(selected, strategy, constraints), ids)
     if len(top) == 3 and key >= top[-1][0]:
         return
     top.append((key, selected))
@@ -79,7 +80,7 @@ def _build_result(
     if not legality.is_legal:
         return None
     distribution = simulate_lineup_distribution(selected, _lineup_seed(selected))
-    objective = _objective(selected, strategy)
+    objective = _objective(selected, strategy, constraints)
     return OptimizedLineup(
         lineup=lineup,
         total_cost_tenths=legality.total_cost_tenths,
@@ -99,8 +100,12 @@ def _build_result(
 def _objective(
     selected: tuple[CandidateAsset, ...],
     strategy: ForecastStrategy,
+    constraints: LineupConstraints,
 ) -> float:
     expected = sum(asset.expected for asset in selected)
+    if constraints.current_ids:
+        changes = sum(asset.asset_id not in constraints.current_ids for asset in selected)
+        expected -= transfer_cost(changes, constraints.free_transfers)
     volatility = sum(asset.volatility for asset in selected)
     negative_risk = sum(asset.negative_probability for asset in selected)
     upside = sum(asset.p90 - asset.expected for asset in selected)
@@ -109,6 +114,10 @@ def _objective(
     if strategy is ForecastStrategy.AGGRESSIVE:
         return expected + 0.20 * upside - 2 * negative_risk
     return expected - 0.15 * volatility - 5 * negative_risk
+
+
+def transfer_cost(changes: int, free_transfers: int) -> int:
+    return max(0, changes - free_transfers) * 10
 
 
 def _lineup_seed(selected: tuple[CandidateAsset, ...]) -> int:

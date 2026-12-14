@@ -82,13 +82,19 @@ def _advice_context(
 ) -> AdviceBuildContext | None:
     views = (*forecast.drivers, *forecast.constructors)
     candidates = tuple(_candidate(view) for view in views)
-    constraints = LineupConstraints(budget_tenths=team.budget_tenths)
+    current_ids = frozenset(team.asset_ids)
+    lookup = {asset.asset_id: asset for asset in candidates}
+    if not current_ids.issubset(lookup):
+        return None
+    constraints = LineupConstraints(
+        budget_tenths=team.budget_tenths,
+        current_ids=current_ids,
+        free_transfers=_free_transfers(team),
+    )
     optimized = optimize_lineups(candidates, constraints, strategy)
     if not optimized:
         return None
     best = optimized[0]
-    current_ids = frozenset(team.asset_ids)
-    lookup = {asset.asset_id: asset for asset in candidates}
     current_expected = sum(lookup[item].expected for item in current_ids)
     transfer = _transfer_advice(team, current_expected, best)
     return AdviceBuildContext(
@@ -100,6 +106,10 @@ def _advice_context(
         recommended_expected=best.expected,
         strategy_advice=_strategy_advice(team, candidates, transfer),
     )
+
+
+def _free_transfers(team: PersonalTeam) -> int:
+    return len(team.asset_ids) if team.active_chip == "wildcard" else team.free_transfers
 
 
 def _transfer_advice(
@@ -115,7 +125,7 @@ def _transfer_advice(
             current_expected=current_expected,
             recommended_expected=best.expected,
             uncertainty_buffer=buffer,
-            free_transfers=team.free_transfers,
+            free_transfers=_free_transfers(team),
         )
     )
 
@@ -172,10 +182,14 @@ def _strategy_advice(
     candidates: tuple[CandidateAsset, ...],
     transfer: TransferAdvice,
 ) -> StrategyAdvice:
+    selected = set(team.asset_ids)
+    if transfer.action == "transfer":
+        selected.difference_update(transfer.outgoing_ids)
+        selected.update(transfer.incoming_ids)
     driver_ids = frozenset(
         item.asset_id
         for item in candidates
-        if item.asset_id in team.asset_ids and item.kind.value == "driver"
+        if item.asset_id in selected and item.kind.value == "driver"
     )
     return recommend_strategy(
         StrategyAdviceInput(
@@ -183,6 +197,6 @@ def _strategy_advice(
             active_chip=team.active_chip,
             used_chips=frozenset(team.used_chips),
             candidates=candidates,
-            transfer_penalty=transfer.transfer_penalty,
+            transfer_penalty=transfer.transfer_penalty if transfer.action == "transfer" else 0,
         )
     )

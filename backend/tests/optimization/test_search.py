@@ -52,6 +52,18 @@ def test_optimizer_honors_locked_and_excluded_assets() -> None:
     assert all(not {1, 7}.intersection(item.lineup.all_ids) for item in results)
 
 
+def test_personal_search_prefers_one_free_swap_to_two_lower_net_swaps():
+    drivers = tuple(_asset(i, AssetKind.DRIVER, 50, pts)
+                    for i, pts in enumerate([20, 20, 20, 12, 8, 18, 16], 1))
+    teams = tuple(_asset(i, AssetKind.CONSTRUCTOR, 100, 20) for i in (8, 9))
+    constraints = LineupConstraints(
+        current_ids=frozenset({1, 2, 3, 4, 5, 8, 9}), free_transfers=1,
+    )
+    best = optimize_lineups((*drivers, *teams), constraints, ForecastStrategy.BALANCED)[0]
+    assert best.lineup.driver_ids == (1, 2, 3, 4, 6)
+    assert best.expected == 130
+
+
 def _asset(
     asset_id: int,
     kind: AssetKind,
