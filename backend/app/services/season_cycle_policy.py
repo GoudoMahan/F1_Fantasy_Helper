@@ -74,8 +74,10 @@ def safe_error(error: Exception) -> str:
 def merge_outcome(
     current: str, incoming: str, message: str | None, error: str | None
 ) -> tuple[str, str | None]:
-    if "failed" in (current, incoming):
-        return "failed", error or message
+    if incoming == "failed":
+        return "failed", error
+    if current == "failed":
+        return "failed", message
     if "waiting" in (current, incoming):
         return "waiting", error or message
     return "succeeded", None

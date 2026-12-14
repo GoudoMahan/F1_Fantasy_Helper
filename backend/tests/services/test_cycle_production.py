@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -9,8 +9,15 @@ from sqlalchemy.orm import Session
 
 from app.domain.assets import SnapshotPhase
 from app.persistence.forecast_models import ForecastRunRecord
-from app.persistence.models import Event, ScoreBreakdownRecord, SessionResult, SourceSnapshot
+from app.persistence.models import (
+    Event,
+    ScoreBreakdownRecord,
+    Season,
+    SessionResult,
+    SourceSnapshot,
+)
 from app.persistence.repositories import SnapshotRepository
+from app.seed.import_2026 import load_event_calendar
 from app.seed.load_seed import parse_seed
 from app.services.official_results import IncompleteOfficialResultsError
 from app.services.score_breakdowns import ScoreBreakdownService
@@ -34,6 +41,93 @@ def _seed(session: Session):
 
 def test_due_rounds_includes_next_event_beyond_backfill_manifest() -> None:
     assert 14 in due_rounds(lambda: datetime(2026, 9, 7, tzinfo=UTC))
+
+
+def test_waiting_history_cannot_starve_unlocked_snapshot(session: Session) -> None:
+    session.add(Season(year=2026))
+    session.commit()
+    calls = []
+    ready = False
+
+    def clock():
+        return datetime(2026, 9, 7, tzinfo=UTC)
+
+    stages = production_operations(session, clock, FixtureFantasy())
+
+    def snapshot(number):
+        calls.append(number)
+        if number == 14:
+            stages.fantasy_snapshot(number)
+        elif not ready:
+            raise IncompleteOfficialResultsError("not published")
+
+    operations = {name: lambda _: None for name in CycleOperations.__annotations__}
+    operations["fantasy_snapshot"] = snapshot
+    service = SeasonCycleService(
+        session=session, clock=clock, planner=lambda: (13, 14),
+        operations=CycleOperations(**operations), sleeper=lambda _: None, notifier=lambda _: None,
+    )
+    run = service.start(2026, "scheduled")
+    assert run.status == "waiting"
+    assert calls == [14, 13]
+    source = session.scalar(select(SourceSnapshot).join(Event).where(Event.round_number == 14))
+    assert source is not None and source.snapshot_phase == SnapshotPhase.PRE_EVENT
+    assert all(
+        step.status == "waiting"
+        for step in run.steps
+        if step.round_number == 14 and step.step_name != "fantasy_snapshot"
+    )
+    ready = True
+    assert service.retry(run.id).status == "succeeded"
+    assert calls == [14, 13, 13]
+
+
+@pytest.mark.parametrize("seconds", [-1, 0])
+def test_unpublished_preview_never_blocks_history_or_runs_twice(session: Session, seconds: int):
+    session.add(Season(year=2026))
+    session.commit()
+    calls = []
+    lock = load_event_calendar().events[13].lock_at
+
+    def snapshot(number):
+        calls.append(number)
+        if number == 14:
+            raise IncompleteOfficialResultsError("not published")
+
+    operations = {name: lambda _: None for name in CycleOperations.__annotations__}
+    operations["fantasy_snapshot"] = snapshot
+    service = SeasonCycleService(
+        session=session, clock=lambda: lock + timedelta(seconds=seconds), planner=lambda: (13, 14),
+        operations=CycleOperations(**operations), sleeper=lambda _: None, notifier=lambda _: None,
+    )
+    run = service.start(2026, "scheduled")
+    assert run.status == "waiting"
+    assert calls == ([14, 13] if seconds < 0 else [13, 14])
+    assert all(step.status == "succeeded" for step in run.steps if step.round_number == 13)
+
+
+def test_preview_failure_is_not_hidden_by_history_wait(session: Session) -> None:
+    session.add(Season(year=2026))
+    session.commit()
+    notices = []
+
+    def snapshot(number):
+        if number == 14:
+            raise ValueError("invalid feed")
+        raise IncompleteOfficialResultsError("not published")
+
+    def clock():
+        return datetime(2026, 9, 7, tzinfo=UTC)
+
+    service = SeasonCycleService(
+        session=session, clock=clock, planner=lambda: (13, 14),
+        operations=replace(production_operations(session, clock), fantasy_snapshot=snapshot),
+        sleeper=lambda _: None, notifier=notices.append,
+    )
+    run = service.start(2026, "scheduled")
+    failed = next(step for step in run.steps if step.status == "failed")
+    assert run.status == "failed" and failed.round_number == 14
+    assert notices == [failed.error] == [run.error]
 
 
 def test_scheduler_recovers_old_round_with_failed_downstream_step(session: Session) -> None:

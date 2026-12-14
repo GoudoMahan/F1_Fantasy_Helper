@@ -15,6 +15,7 @@ from app.persistence.season_run_repositories import (
     SeasonRunUpdate,
 )
 from app.services.cycle_inputs import cycle_input_fingerprint
+from app.services.next_event import next_unfinished_event
 from app.services.season_cycle_plan import DurableCyclePlan
 from app.services.season_cycle_policy import (
     STEP_NAMES,
@@ -120,7 +121,21 @@ class SeasonCycleService:
             with self._guard(season):
                 rounds = planner()
                 self._plan.persist(run, rounds)
+            # Only the unlocked feed has a deadline. Capture it before a historical
+            # round can stall the scan, but keep downstream work chronological.
+            blocked = None
+            if len(rounds) > 1:
+                upcoming = next_unfinished_event(self._session, self._clock())
+                if upcoming and upcoming.round_number in rounds[1:]:
+                    number = upcoming.round_number
+                    step = self._plan.step(run, number, "fantasy_snapshot")
+                    if step.status not in ("succeeded", "skipped"):
+                        outcome, message = self._executor.execute(step, season)
+                        if outcome != "succeeded":
+                            blocked = number
             for round_number in rounds:
+                if round_number == blocked:
+                    continue
                 result, error = self._run_round(run, round_number, season)
                 outcome, message = merge_outcome(outcome, result, message, error)
                 if result == "waiting":
