@@ -94,13 +94,13 @@ class OfficialResultRepository:
         )
 
     def _driver(self, season_id: int, name: str) -> AssetRecord:
-        asset = self._session.scalar(
-            select(AssetRecord).where(
-                AssetRecord.season_id == season_id,
-                AssetRecord.kind == AssetKind.DRIVER,
-                AssetRecord.name == name,
-            )
+        drivers = select(AssetRecord).where(
+            AssetRecord.season_id == season_id,
+            AssetRecord.kind == AssetKind.DRIVER,
         )
+        asset = self._session.scalar(drivers.where(AssetRecord.name == name))
+        if asset is None and name == "Rafael Camara":
+            asset = self._session.scalar(drivers.where(AssetRecord.name == "Rafael Câmara"))
         if asset is None:
             raise MissingResultAssetError(f"official result driver is unknown: {name}")
         return asset

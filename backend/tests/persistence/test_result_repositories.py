@@ -1,9 +1,10 @@
+from dataclasses import replace
 from pathlib import Path
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.persistence.models import SessionResult
+from app.persistence.models import AssetRecord, SessionResult
 from app.persistence.repositories import SnapshotRepository
 from app.persistence.result_models import ResultSourceSnapshot
 from app.persistence.result_repositories import OfficialResultRepository
@@ -55,6 +56,26 @@ def test_starting_grid_and_race_result_merge_into_one_driver_session(
     assert result.session_type == "race"
     assert result.grid_position == 4
     assert result.finish_position == 2
+
+
+def test_official_camara_resolves_fantasy_accent(
+    session: Session,
+) -> None:
+    # Arrange
+    seed = parse_seed(SEED_PATH)
+    assets = tuple(
+        replace(asset, name="Rafael Câmara") if asset.name == "Kimi Antonelli" else asset
+        for asset in seed.assets
+    )
+    SnapshotRepository(session).save_validated(replace(seed, assets=assets))
+    batch = _result_batch(ResultSession.RACE, "2", "+5.000s")
+    entry = replace(batch.entries[0], driver_name="Rafael Camara")
+
+    # Act
+    OfficialResultRepository(session).save(replace(batch, entries=(entry,)))
+
+    # Assert
+    assert session.scalar(select(AssetRecord.name).join(SessionResult)) == "Rafael Câmara"
 
 
 def _result_batch(
