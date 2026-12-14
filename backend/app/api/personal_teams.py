@@ -10,10 +10,25 @@ from app.api.schemas import ApiModel
 from app.domain.personal_teams import CreatePersonalTeam
 from app.forecasting.models import ForecastStrategy
 from app.services.budget_projections import budget_projections
+from app.services.chip_replay import replay
 from app.services.personal_advice import PersonalAdviceService
 from app.services.personal_teams import PersonalTeamService, PersonalTeamValidationError
 
 SessionDependency = Callable[[], Iterator[Session]]
+
+
+class ChipRoundSchema(ApiModel):
+    round_number: int
+    event_name: str
+    base: int
+    wildcard: int
+    limitless: int
+    x3_boost: int
+
+
+class ChipReplaySchema(ApiModel):
+    season: int
+    rounds: tuple[ChipRoundSchema, ...]
 
 
 class ProjectionSchema(ApiModel):
@@ -96,6 +111,17 @@ def build_personal_teams_router(
     _add_update_route(router, dependency)
     _add_advice_route(router, dependency, clock)
     _add_delete_route(router, dependency)
+
+    @router.get("/{team_id}/chip-replay")
+    def chip_replay(
+        team_id: int, session: Annotated[Session, Depends(dependency)],
+    ) -> ChipReplaySchema:
+        teams = PersonalTeamService(session).list_all()
+        team = next((value for value in teams if value.id == team_id), None)
+        if team is None:
+            raise HTTPException(status_code=404, detail="Personal team not found")
+        return ChipReplaySchema.model_validate(replay(session, team, clock()))
+
     root.include_router(router)
 
     @root.get("/api/budget-projections", tags=["personal-teams"])

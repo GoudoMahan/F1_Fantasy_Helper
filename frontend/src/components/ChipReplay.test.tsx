@@ -29,6 +29,8 @@ it("loads on demand and compares only later eligible rounds for each chip", asyn
 
   fireEvent.click(screen.getByText("Chip 逐站复盘"));
   const selector = await screen.findByLabelText("复盘轮次");
+  expect(screen.getByText(/联合排期/)).toHaveTextContent("+125 PTS");
+  expect(screen.getByText(/R2 Wildcard/)).toHaveTextContent("R2 Wildcard (+70) → R4 Limitless (+55)");
   expect(fetcher).toHaveBeenCalledWith("/api/personal-teams/5/chip-replay", expect.anything());
   fireEvent.change(selector, { target: { value: "4" } });
 
@@ -40,6 +42,7 @@ it("loads on demand and compares only later eligible rounds for each chip", asyn
   expect(cells(/3x Boost.*已用/)).toEqual(["+30", "+30 · R7", "0"]);
   fireEvent.change(selector, { target: { value: "9" } });
   expect(cells(/Wildcard/)).toEqual(["+20", "无后续可比", "—"]);
+  expect(screen.getByText(/联合排期/)).toHaveTextContent("+21 PTS");
 });
 
 it("explains why no rounds are eligible", async () => {

@@ -76,8 +76,7 @@ def project(rows: list[Point], cutoff: int) -> list[Projection]:
     ]
 
 
-def budget_projections(session: Session, now: datetime) -> dict | None:
-    calendar = load_event_calendar()
+def final_points(session: Session, now: datetime, season: int) -> tuple[int, list[Point]] | None:
     # Choose one complete final feed per round, never a union of different lineups.
     sources = session.execute(
         select(Event.round_number, SourceSnapshot.id)
@@ -85,7 +84,7 @@ def budget_projections(session: Session, now: datetime) -> dict | None:
         .join(Season, Season.id == Event.season_id)
         .join(SourceSnapshot, SourceSnapshot.event_id == Event.id)
         .where(
-            Season.year == calendar.season,
+            Season.year == season,
             SourceSnapshot.parse_status == "complete",
             SourceSnapshot.snapshot_phase == "final",
             SourceSnapshot.fetched_at <= now,
@@ -110,11 +109,19 @@ def budget_projections(session: Session, now: datetime) -> dict | None:
         )
         .order_by(AssetSnapshot.asset_id, Event.round_number)
     )
-    cutoff = max(latest)
+    return max(latest), [Point(*row) for row in rows]
+
+
+def budget_projections(session: Session, now: datetime) -> dict | None:
+    calendar = load_event_calendar()
+    data = final_points(session, now, calendar.season)
+    if not data:
+        return None
+    cutoff, points = data
     return {
         "season": calendar.season,
         "through_round": cutoff,
         "season_ended": now.date() > calendar.events[-1].race_date
         or cutoff == calendar.events[-1].round_number,
-        "items": project([Point(*row) for row in rows], cutoff),
+        "items": project(points, cutoff),
     }

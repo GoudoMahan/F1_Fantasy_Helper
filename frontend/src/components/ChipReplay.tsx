@@ -23,6 +23,26 @@ function signed(value: number) {
   return value > 0 ? `+${value}` : String(value);
 }
 
+function bestSchedule(rounds: Round[], used: string[]) {
+  type Plan = { gain: number; entries: string[] };
+  const plans = new Map<number, Plan>([[0, { gain: 0, entries: [] }]]);
+  for (const round of rounds) {
+    // Only extend states from the preceding round: no two chips can share this race.
+    for (const [mask, plan] of [...plans]) {
+      chips.forEach(({ key, id, label }, index) => {
+        const bit = 1 << index;
+        if ((mask & bit) || used.includes(id) || round[key] <= 0) return;
+        const gain = plan.gain + round[key];
+        if (gain <= (plans.get(mask | bit)?.gain ?? 0)) return;
+        plans.set(mask | bit, {
+          gain, entries: [...plan.entries, `R${round.roundNumber} ${label} (+${round[key]})`],
+        });
+      });
+    }
+  }
+  return [...plans.values()].reduce((best, plan) => plan.gain > best.gain ? plan : best);
+}
+
 export function ChipReplay({ team }: { team: PersonalTeam }) {
   const [open, setOpen] = useState(false);
   return (
@@ -47,6 +67,7 @@ function ReplayContent({ team }: { team: PersonalTeam }) {
   const current = rounds.find((round) => round.roundNumber === selected) ?? rounds[0];
   if (!current) return <p>暂无可比轮次。可能缺少赛果、当时阵容超预算或有资产未参赛。</p>;
   const later = rounds.filter((round) => round.roundNumber > current.roundNumber);
+  const plan = bestSchedule([current, ...later], team.usedChips);
   return (
     <>
       <p>固定当前阵容、预算和免费转会次数，按赛后成绩逐站独立试算理论上限。跳过数据不足、超预算或有资产未参赛的轮次。</p>
@@ -74,7 +95,10 @@ function ReplayContent({ team }: { team: PersonalTeam }) {
           );
         })}</tbody>
       </table>
-      <p>负差值表示留到后续某站可多得分。每张卡单独比较，未规划多张卡的使用顺序。结果不代表实际战绩或赛前预测。</p>
+      <p>表中每张卡单独比较，负差值表示留到后续某站可多得分。旧价为零的资产不参与试算。</p>
+      <h4>从 R{current.roundNumber} 起的联合排期 · {signed(plan.gain)} PTS</h4>
+      <p>{plan.entries.join(" → ") || "没有可用且能增加得分的 Chip。"}</p>
+      <p>排除已用卡，每站最多一张，每张最多一次。按固定阵容独立计算各站，不模拟跨站持仓变化。结果不代表实际战绩或赛前预测。</p>
     </>
   );
 }
