@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [string]$DatabasePath,
-    [switch]$ShowConfiguration
+    [switch]$ShowConfiguration,
+    [switch]$NoBrowser
 )
 
 $ErrorActionPreference = "Stop"
@@ -68,6 +69,11 @@ function Wait-ForPort([int]$Port) {
 }
 
 Assert-Dependencies
+foreach ($Port in 8000, 5173) {
+    if (Test-LocalPort -Port $Port) {
+        throw "Port $Port is already in use. Stop the existing instance first."
+    }
+}
 
 $Backend = $null
 $Frontend = $null
@@ -100,11 +106,13 @@ try {
     }
 
     $Frontend = Start-Process -FilePath "node.exe" `
-        -ArgumentList $VitePath, "--host", "127.0.0.1", "--port", "5173" `
+        -ArgumentList ('"' + $VitePath + '"'), "--host", "127.0.0.1", "--port", "5173", "--strictPort" `
         -WorkingDirectory $FrontendPath -WindowStyle Hidden -PassThru
     Wait-ForPort -Port 8000
     Wait-ForPort -Port 5173
-    Start-Process "http://127.0.0.1:5173"
+    if (-not $NoBrowser) {
+        Start-Process "http://127.0.0.1:5173"
+    }
     Write-Host "F1 Fantasy Helper is running. Press Ctrl+C to stop."
     while ($true) {
         Start-Sleep -Seconds 1
