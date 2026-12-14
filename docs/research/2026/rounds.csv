@@ -1,0 +1,760 @@
+round,asset_id,name,kind,points,price_M,feed_delta_M,previous2_pts_per_M,model_expected,model_direction,model_latest_input,model_last3_mean
+1,1,Kimi Antonelli,driver,32,23.2,0.0,,,,,
+1,2,Lewis Hamilton,driver,25,22.5,0.0,,,,,
+1,3,Charles Leclerc,driver,29,22.8,0.0,,,,,
+1,4,George Russell,driver,39,27.4,0.0,,,,,
+1,5,Max Verstappen,driver,50,27.7,0.0,,,,,
+1,6,Lando Norris,driver,21,27.2,0.0,,,,,
+1,7,Oscar Piastri,driver,-14,25.5,0.0,,,,,
+1,8,Pierre Gasly,driver,11,12.0,0.0,,,,,
+1,9,Isack Hadjar,driver,-8,15.1,0.0,,,,,
+1,10,Franco Colapinto,driver,6,6.2,0.0,,,,,
+1,11,Esteban Ocon,driver,9,7.3,0.0,,,,,
+1,12,Liam Lawson,driver,5,6.5,0.0,,,,,
+1,13,Carlos Sainz,driver,9,11.8,0.0,,,,,
+1,14,Oliver Bearman,driver,20,7.4,0.0,,,,,
+1,15,Arvid Lindblad,driver,15,6.2,0.0,,,,,
+1,16,Gabriel Bortoleto,driver,13,6.4,0.0,,,,,
+1,17,Sergio Perez,driver,4,6.0,0.0,,,,,
+1,18,Alexander Albon,driver,8,11.6,0.0,,,,,
+1,19,Fernando Alonso,driver,-14,10.0,0.0,,,,,
+1,20,Nico Hulkenberg,driver,-20,6.8,0.0,,,,,
+1,21,Valtteri Bottas,driver,-16,5.9,0.0,,,,,
+1,22,Lance Stroll,driver,-23,8.0,0.0,,,,,
+1,23,Mercedes,constructor,96,29.3,0.0,,,,,
+1,24,Ferrari,constructor,69,23.3,0.0,,,,,
+1,25,McLaren,constructor,19,28.9,0.0,,,,,
+1,26,Red Bull Racing,constructor,42,28.2,0.0,,,,,
+1,27,Alpine,constructor,22,12.5,0.0,,,,,
+1,28,Racing Bulls,constructor,35,6.3,0.0,,,,,
+1,29,Haas F1 Team,constructor,34,7.4,0.0,,,,,
+1,30,Williams,constructor,20,12.0,0.0,,,,,
+1,31,Audi,constructor,0,6.6,0.0,,,,,
+1,32,Cadillac,constructor,-13,6.0,0.0,,,,,
+1,33,Aston Martin,constructor,-38,10.3,0.0,,,,,
+2,1,Kimi Antonelli,driver,68,23.5,0.3,,,,,
+2,2,Lewis Hamilton,driver,48,22.6,0.1,,,,,
+2,3,Charles Leclerc,driver,51,23.1,0.3,,,,,
+2,4,George Russell,driver,45,27.7,0.3,,,,,
+2,5,Max Verstappen,driver,14,28.0,0.3,,,,,
+2,6,Lando Norris,driver,-10,27.1,-0.1,,,,,
+2,7,Oscar Piastri,driver,-7,25.2,-0.3,,,,,
+2,8,Pierre Gasly,driver,20,12.2,0.2,,,,,
+2,9,Isack Hadjar,driver,19,14.5,-0.6,,,,,
+2,10,Franco Colapinto,driver,18,6.4,0.2,,,,,
+2,11,Esteban Ocon,driver,24,7.9,0.6,,,,,
+2,12,Liam Lawson,driver,35,6.3,-0.2,,,,,
+2,13,Carlos Sainz,driver,28,11.6,-0.2,,,,,
+2,14,Oliver Bearman,driver,34,8.0,0.6,,,,,
+2,15,Arvid Lindblad,driver,7,6.8,0.6,,,,,
+2,16,Gabriel Bortoleto,driver,-14,7.0,0.6,,,,,
+2,17,Sergio Perez,driver,20,5.8,-0.2,,,,,
+2,18,Alexander Albon,driver,-7,11.4,-0.2,,,,,
+2,19,Fernando Alonso,driver,-7,9.4,-0.6,,,,,
+2,20,Nico Hulkenberg,driver,7,6.2,-0.6,,,,,
+2,21,Valtteri Bottas,driver,3,5.3,-0.6,,,,,
+2,22,Lance Stroll,driver,-14,7.4,-0.6,,,,,
+2,23,Mercedes,constructor,115,29.6,0.3,,,,,
+2,24,Ferrari,constructor,119,23.6,0.3,,,,,
+2,25,McLaren,constructor,-7,28.8,-0.1,,,,,
+2,26,Red Bull Racing,constructor,45,28.5,0.3,,,,,
+2,27,Alpine,constructor,45,13.1,0.6,,,,,
+2,28,Racing Bulls,constructor,50,6.9,0.6,,,,,
+2,29,Haas F1 Team,constructor,65,8.0,0.6,,,,,
+2,30,Williams,constructor,22,12.6,0.6,,,,,
+2,31,Audi,constructor,-4,6.0,-0.6,,,,,
+2,32,Cadillac,constructor,22,5.4,-0.6,,,,,
+2,33,Aston Martin,constructor,-20,9.7,-0.6,,,,,
+3,1,Kimi Antonelli,driver,50,23.8,0.3,2.12766,,,,
+3,2,Lewis Hamilton,driver,19,22.9,0.3,1.61504,,,,
+3,3,Charles Leclerc,driver,31,23.4,0.3,1.73160,,,,
+3,4,George Russell,driver,27,28.0,0.3,1.51625,,,,
+3,5,Max Verstappen,driver,13,28.1,0.1,1.14286,,,,
+3,6,Lando Norris,driver,24,26.8,-0.3,0.20295,,,,
+3,7,Oscar Piastri,driver,43,24.9,-0.3,-0.41667,,,,
+3,8,Pierre Gasly,driver,14,12.8,0.6,1.27049,,,,
+3,9,Isack Hadjar,driver,5,13.9,-0.6,0.37931,,,,
+3,10,Franco Colapinto,driver,4,7.0,0.6,1.87500,,,,
+3,11,Esteban Ocon,driver,9,8.5,0.6,2.08861,,,,
+3,12,Liam Lawson,driver,10,6.9,0.6,3.17460,,,,
+3,13,Carlos Sainz,driver,4,12.2,0.6,1.59483,,,,
+3,14,Oliver Bearman,driver,-14,8.6,0.6,3.37500,,,,
+3,15,Arvid Lindblad,driver,1,7.4,0.6,1.61765,,,,
+3,16,Gabriel Bortoleto,driver,3,6.4,-0.6,-0.07143,,,,
+3,17,Sergio Perez,driver,4,6.4,0.6,2.06897,,,,
+3,18,Alexander Albon,driver,-1,10.8,-0.6,0.04386,,,,
+3,19,Fernando Alonso,driver,4,8.8,-0.6,-1.11702,,,,
+3,20,Nico Hulkenberg,driver,10,5.6,-0.6,-1.04839,,,,
+3,21,Valtteri Bottas,driver,2,4.7,-0.6,-1.22642,,,,
+3,22,Lance Stroll,driver,-17,6.8,-0.6,-2.50000,,,,
+3,23,Mercedes,constructor,92,29.9,0.3,3.56419,,,,
+3,24,Ferrari,constructor,75,23.9,0.3,3.98305,,,,
+3,25,McLaren,constructor,72,28.5,-0.3,0.20833,,,,
+3,26,Red Bull Racing,constructor,25,28.8,0.3,1.52632,,,,
+3,27,Alpine,constructor,25,13.7,0.6,2.55725,,,,
+3,28,Racing Bulls,constructor,18,7.5,0.6,6.15942,,,,
+3,29,Haas F1 Team,constructor,-4,8.6,0.6,6.18750,,,,
+3,30,Williams,constructor,9,13.2,0.6,1.66667,,,,
+3,31,Audi,constructor,23,5.4,-0.6,-0.33333,,,,
+3,32,Cadillac,constructor,5,5.2,-0.2,0.83333,,,,
+3,33,Aston Martin,constructor,-12,9.1,-0.6,-2.98969,,,,
+4,1,Kimi Antonelli,driver,42,24.1,0.3,2.47899,,,,
+4,2,Lewis Hamilton,driver,20,23.2,0.3,1.46288,,,,
+4,3,Charles Leclerc,driver,27,23.7,0.3,1.75214,,,,
+4,4,George Russell,driver,42,28.3,0.3,1.28571,,,,
+4,5,Max Verstappen,driver,52,28.2,0.1,0.48043,,,,
+4,6,Lando Norris,driver,54,26.5,-0.3,0.26119,,,,
+4,7,Oscar Piastri,driver,41,24.6,-0.3,0.72289,,,,
+4,8,Pierre Gasly,driver,-8,13.0,0.2,1.32813,,,,
+4,9,Isack Hadjar,driver,-16,13.3,-0.6,0.86331,,,,
+4,10,Franco Colapinto,driver,13,7.6,0.6,1.57143,,,,
+4,11,Esteban Ocon,driver,14,9.1,0.6,1.94118,,,,
+4,12,Liam Lawson,driver,-12,7.5,0.6,3.26087,,,,
+4,13,Carlos Sainz,driver,19,12.4,0.2,1.31148,,,,
+4,14,Oliver Bearman,driver,6,9.2,0.6,1.16279,,,,
+4,15,Arvid Lindblad,driver,-4,7.6,0.2,0.54054,,,,
+4,16,Gabriel Bortoleto,driver,7,5.8,-0.6,-0.85938,,,,
+4,17,Sergio Perez,driver,19,7.0,0.6,1.87500,,,,
+4,18,Alexander Albon,driver,20,10.2,-0.6,-0.37037,,,,
+4,19,Fernando Alonso,driver,20,8.2,-0.6,-0.17045,,,,
+4,20,Nico Hulkenberg,driver,-29,5.0,-0.6,1.51786,,,,
+4,21,Valtteri Bottas,driver,4,4.1,-0.6,0.53191,,,,
+4,22,Lance Stroll,driver,17,6.2,-0.6,-2.27941,,,,
+4,23,Mercedes,constructor,104,30.2,0.3,3.46154,,,,
+4,24,Ferrari,constructor,57,24.2,0.3,4.05858,,,,
+4,25,McLaren,constructor,110,28.6,0.1,1.14035,,,,
+4,26,Red Bull Racing,constructor,31,29.1,0.3,1.21528,,,,
+4,27,Alpine,constructor,17,14.3,0.6,2.55474,,,,
+4,28,Racing Bulls,constructor,2,8.1,0.6,4.53333,,,,
+4,29,Haas F1 Team,constructor,23,9.2,0.6,3.54651,,,,
+4,30,Williams,constructor,42,13.8,0.6,1.17424,,,,
+4,31,Audi,constructor,-27,5.6,0.2,1.75926,,,,
+4,32,Cadillac,constructor,24,5.0,-0.2,2.59615,,,,
+4,33,Aston Martin,constructor,38,8.5,-0.6,-1.75824,,,,
+5,1,Kimi Antonelli,driver,62,24.4,0.3,1.90871,,,,
+5,2,Lewis Hamilton,driver,42,23.5,0.3,0.84052,,,,
+5,3,Charles Leclerc,driver,27,24.0,0.3,1.22363,,,,
+5,4,George Russell,driver,4,28.6,0.3,1.21908,,,,
+5,5,Max Verstappen,driver,26,28.3,0.1,1.15248,,,,
+5,6,Lando Norris,driver,6,26.4,-0.1,1.47170,,,,
+5,7,Oscar Piastri,driver,12,24.7,0.1,1.70732,,,,
+5,8,Pierre Gasly,driver,16,12.8,-0.2,0.23077,,,,
+5,9,Isack Hadjar,driver,6,12.7,-0.6,-0.41353,,,,
+5,10,Franco Colapinto,driver,25,8.2,0.6,1.11842,,,,
+5,11,Esteban Ocon,driver,8,9.7,0.6,1.26374,,,,
+5,12,Liam Lawson,driver,23,8.1,0.6,-0.13333,,,,
+5,13,Carlos Sainz,driver,11,13.0,0.6,0.92742,,,,
+5,14,Oliver Bearman,driver,10,9.4,0.2,-0.43478,,,,
+5,15,Arvid Lindblad,driver,-16,7.0,-0.6,-0.19737,,,,
+5,16,Gabriel Bortoleto,driver,5,5.2,-0.6,0.86207,,,,
+5,17,Sergio Perez,driver,-11,7.6,0.6,1.64286,,,,
+5,18,Alexander Albon,driver,-8,9.6,-0.6,0.93137,,,,
+5,19,Fernando Alonso,driver,-26,8.0,-0.2,1.46341,,,,
+5,20,Nico Hulkenberg,driver,1,4.4,-0.6,-1.90000,,,,
+5,21,Valtteri Bottas,driver,12,3.9,-0.2,0.73171,,,,
+5,22,Lance Stroll,driver,11,5.6,-0.6,0.00000,,,,
+5,23,Mercedes,constructor,76,30.5,0.3,3.24503,,,,
+5,24,Ferrari,constructor,69,24.5,0.3,2.72727,,,,
+5,25,McLaren,constructor,33,28.9,0.3,3.18182,,,,
+5,26,Red Bull Racing,constructor,44,29.2,0.1,0.96220,,,,
+5,27,Alpine,constructor,46,14.9,0.6,1.46853,,,,
+5,28,Racing Bulls,constructor,22,8.7,0.6,1.23457,,,,
+5,29,Haas F1 Team,constructor,19,9.8,0.6,1.03261,,,,
+5,30,Williams,constructor,6,14.4,0.6,1.84783,,,,
+5,31,Audi,constructor,11,5.0,-0.6,-0.35714,,,,
+5,32,Cadillac,constructor,2,5.6,0.6,2.90000,,,,
+5,33,Aston Martin,constructor,-14,7.9,-0.6,1.52941,,,,
+6,1,Kimi Antonelli,driver,55,24.7,0.3,2.13115,,,,
+6,2,Lewis Hamilton,driver,27,23.6,0.1,1.31915,,,,
+6,3,Charles Leclerc,driver,-13,24.1,0.1,1.12500,,,,
+6,4,George Russell,driver,0,28.5,-0.1,0.80420,,,,
+6,5,Max Verstappen,driver,-11,28.4,0.1,1.37809,,,,
+6,6,Lando Norris,driver,-17,26.5,0.1,1.13636,,,,
+6,7,Oscar Piastri,driver,16,25.0,0.3,1.07287,,,,
+6,8,Pierre Gasly,driver,25,12.2,-0.6,0.31250,,,,
+6,9,Isack Hadjar,driver,19,12.1,-0.6,-0.39370,,,,
+6,10,Franco Colapinto,driver,0,8.8,0.6,2.31707,,,,
+6,11,Esteban Ocon,driver,12,9.9,0.2,1.13402,,,,
+6,12,Liam Lawson,driver,13,7.9,-0.2,0.67901,,,,
+6,13,Carlos Sainz,driver,-3,12.8,-0.2,1.15385,,,,
+6,14,Oliver Bearman,driver,-19,8.8,-0.6,0.85106,,,,
+6,15,Arvid Lindblad,driver,18,6.4,-0.6,-1.42857,,,,
+6,16,Gabriel Bortoleto,driver,5,5.4,0.2,1.15385,,,,
+6,17,Sergio Perez,driver,8,7.0,-0.6,0.52632,,,,
+6,18,Alexander Albon,driver,9,9.0,-0.6,0.62500,,,,
+6,19,Fernando Alonso,driver,15,7.4,-0.6,-0.37500,,,,
+6,20,Nico Hulkenberg,driver,3,3.8,-0.6,-3.18182,,,,
+6,21,Valtteri Bottas,driver,-20,4.5,0.6,2.05128,,,,
+6,22,Lance Stroll,driver,-20,5.4,-0.2,2.50000,,,,
+6,23,Mercedes,constructor,70,30.8,0.3,2.95082,,,,
+6,24,Ferrari,constructor,29,24.8,0.3,2.57143,,,,
+6,25,McLaren,constructor,14,29.2,0.3,2.47405,,,,
+6,26,Red Bull Racing,constructor,18,29.3,0.1,1.28425,,,,
+6,27,Alpine,constructor,30,15.5,0.6,2.11409,,,,
+6,28,Racing Bulls,constructor,36,9.3,0.6,1.37931,,,,
+6,29,Haas F1 Team,constructor,-8,10.4,0.6,2.14286,,,,
+6,30,Williams,constructor,9,15.0,0.6,1.66667,,,,
+6,31,Audi,constructor,21,4.4,-0.6,-1.60000,,,,
+6,32,Cadillac,constructor,-13,6.2,0.6,2.32143,,,,
+6,33,Aston Martin,constructor,-4,7.3,-0.6,1.51899,,,,
+7,1,Kimi Antonelli,driver,-4,25.0,0.3,2.36842,,,,
+7,2,Lewis Hamilton,driver,56,23.9,0.3,1.46186,,,,
+7,3,Charles Leclerc,driver,0,23.8,-0.3,0.29046,,,,
+7,4,George Russell,driver,28,28.2,-0.3,0.07018,,,,
+7,5,Max Verstappen,driver,22,28.3,-0.1,0.26408,,,,
+7,6,Lando Norris,driver,23,26.2,-0.3,-0.20755,,,,
+7,7,Oscar Piastri,driver,19,25.1,0.1,0.56000,,,,
+7,8,Pierre Gasly,driver,17,11.6,-0.6,1.68033,,,,
+7,9,Isack Hadjar,driver,22,11.5,-0.6,1.03306,,,,
+7,10,Franco Colapinto,driver,9,9.4,0.6,1.42045,,,,
+7,11,Esteban Ocon,driver,8,10.1,0.2,1.01010,,,,
+7,12,Liam Lawson,driver,9,8.1,0.2,2.27848,,,,
+7,13,Carlos Sainz,driver,11,12.6,-0.2,0.31250,,,,
+7,14,Oliver Bearman,driver,7,8.2,-0.6,-0.51136,,,,
+7,15,Arvid Lindblad,driver,10,5.8,-0.6,0.15625,,,,
+7,16,Gabriel Bortoleto,driver,7,5.6,0.2,0.92593,,,,
+7,17,Sergio Perez,driver,8,6.8,-0.2,-0.21429,,,,
+7,18,Alexander Albon,driver,-16,8.8,-0.2,0.05556,,,,
+7,19,Fernando Alonso,driver,-17,6.8,-0.6,-0.74324,,,,
+7,20,Nico Hulkenberg,driver,-15,3.2,-0.6,0.52632,,,,
+7,21,Valtteri Bottas,driver,-18,3.9,-0.6,-0.88889,,,,
+7,22,Lance Stroll,driver,-20,4.8,-0.6,-0.83333,,,,
+7,23,Mercedes,constructor,39,31.1,0.3,2.37013,,,,
+7,24,Ferrari,constructor,58,25.1,0.3,1.97581,,,,
+7,25,McLaren,constructor,67,29.5,0.3,0.80479,,,,
+7,26,Red Bull Racing,constructor,59,29.4,0.1,1.05802,,,,
+7,27,Alpine,constructor,31,16.1,0.6,2.45161,,,,
+7,28,Racing Bulls,constructor,26,9.9,0.6,3.11828,,,,
+7,29,Haas F1 Team,constructor,16,10.6,0.2,0.52885,,,,
+7,30,Williams,constructor,1,15.6,0.6,0.50000,,,,
+7,31,Audi,constructor,2,3.8,-0.6,3.63636,,,,
+7,32,Cadillac,constructor,-9,6.0,-0.2,-0.88710,,,,
+7,33,Aston Martin,constructor,-36,7.5,0.2,-1.23288,,,,
+8,1,Kimi Antonelli,driver,35,25.3,0.3,1.02000,,,,
+8,2,Lewis Hamilton,driver,27,24.2,0.3,1.73640,,,,
+8,3,Charles Leclerc,driver,9,23.5,-0.3,-0.27311,,,,
+8,4,George Russell,driver,35,27.9,-0.3,0.49645,,,,
+8,5,Max Verstappen,driver,43,28.0,-0.3,0.19435,,,,
+8,6,Lando Norris,driver,11,25.9,-0.3,0.11450,,,,
+8,7,Oscar Piastri,driver,23,25.0,-0.1,0.69721,,,,
+8,8,Pierre Gasly,driver,3,12.2,0.6,1.81034,,,,
+8,9,Isack Hadjar,driver,15,12.1,0.6,1.78261,,,,
+8,10,Franco Colapinto,driver,10,10.0,0.6,0.47872,,,,
+8,11,Esteban Ocon,driver,7,10.3,0.2,0.99010,,,,
+8,12,Liam Lawson,driver,7,8.7,0.6,1.35802,,,,
+8,13,Carlos Sainz,driver,-17,12.0,-0.6,0.31746,,,,
+8,14,Oliver Bearman,driver,1,7.6,-0.6,-0.73171,,,,
+8,15,Arvid Lindblad,driver,6,5.6,-0.2,2.41379,,,,
+8,16,Gabriel Bortoleto,driver,5,5.8,0.2,1.07143,,,,
+8,17,Sergio Perez,driver,-17,6.2,-0.6,1.17647,,,,
+8,18,Alexander Albon,driver,7,8.2,-0.6,-0.39773,,,,
+8,19,Fernando Alonso,driver,7,6.2,-0.6,-0.14706,,,,
+8,20,Nico Hulkenberg,driver,5,3.0,-0.2,-1.87500,,,,
+8,21,Valtteri Bottas,driver,-17,3.3,-0.6,-4.87179,,,,
+8,22,Lance Stroll,driver,-17,4.2,-0.6,-4.16667,,,,
+8,23,Mercedes,constructor,85,31.4,0.3,1.75241,,,,
+8,24,Ferrari,constructor,56,25.4,0.3,1.73307,,,,
+8,25,McLaren,constructor,49,29.8,0.3,1.37288,,,,
+8,26,Red Bull Racing,constructor,68,29.7,0.3,1.30952,,,,
+8,27,Alpine,constructor,21,16.7,0.6,1.89441,,,,
+8,28,Racing Bulls,constructor,38,10.5,0.6,3.13131,,,,
+8,29,Haas F1 Team,constructor,13,10.4,-0.2,0.37736,,,,
+8,30,Williams,constructor,-6,15.0,-0.6,0.32051,,,,
+8,31,Audi,constructor,15,4.4,0.6,3.02632,,,,
+8,32,Cadillac,constructor,-35,5.4,-0.6,-1.83333,,,,
+8,33,Aston Martin,constructor,-11,6.9,-0.6,-2.66667,,,,
+9,1,Kimi Antonelli,driver,23,25.4,0.1,0.61265,,,,
+9,2,Lewis Hamilton,driver,33,24.5,0.3,1.71488,,,,
+9,3,Charles Leclerc,driver,54,23.2,-0.3,0.19149,,,,
+9,4,George Russell,driver,44,27.8,-0.1,1.12903,,,,
+9,5,Max Verstappen,driver,-3,27.9,-0.1,1.16071,,,,
+9,6,Lando Norris,driver,38,25.6,-0.3,0.65637,,,,
+9,7,Oscar Piastri,driver,19,24.9,-0.1,0.84000,,,,
+9,8,Pierre Gasly,driver,23,12.8,0.6,0.81967,,,,
+9,9,Isack Hadjar,driver,23,12.7,0.6,1.52893,,,,
+9,10,Franco Colapinto,driver,27,9.8,-0.2,0.95000,,,,
+9,11,Esteban Ocon,driver,19,10.1,-0.2,0.72816,,,,
+9,12,Liam Lawson,driver,22,8.9,0.2,0.91954,,,,
+9,13,Carlos Sainz,driver,8,11.4,-0.6,-0.25000,,,,
+9,14,Oliver Bearman,driver,13,7.0,-0.6,0.52632,,,,
+9,15,Arvid Lindblad,driver,18,6.2,0.6,1.42857,,,,
+9,16,Gabriel Bortoleto,driver,16,6.0,0.2,1.03448,,,,
+9,17,Sergio Perez,driver,7,5.6,-0.6,-0.72581,,,,
+9,18,Alexander Albon,driver,-13,7.6,-0.6,-0.54878,,,,
+9,19,Fernando Alonso,driver,8,5.6,-0.6,-0.80645,,,,
+9,20,Nico Hulkenberg,driver,-7,3.0,0.0,-1.66667,,,,
+9,21,Valtteri Bottas,driver,5,3.0,-0.3,-5.30303,,,,
+9,22,Lance Stroll,driver,7,3.6,-0.6,-4.40476,,,,
+9,23,Mercedes,constructor,92,31.7,0.3,1.97452,,,,
+9,24,Ferrari,constructor,92,25.7,0.3,2.24409,,,,
+9,25,McLaren,constructor,72,30.1,0.3,1.94631,,,,
+9,26,Red Bull Racing,constructor,32,30.0,0.3,2.13805,,,,
+9,27,Alpine,constructor,53,17.3,0.6,1.55689,,,,
+9,28,Racing Bulls,constructor,55,11.1,0.6,3.04762,,,,
+9,29,Haas F1 Team,constructor,33,10.2,-0.2,1.39423,,,,
+9,30,Williams,constructor,0,14.4,-0.6,-0.16667,,,,
+9,31,Audi,constructor,17,5.0,0.6,1.93182,,,,
+9,32,Cadillac,constructor,13,4.8,-0.6,-4.07407,,,,
+9,33,Aston Martin,constructor,16,6.3,-0.6,-3.40580,,,,
+10,1,Kimi Antonelli,driver,38,25.3,-0.1,1.14173,,,,
+10,2,Lewis Hamilton,driver,22,24.8,0.3,1.22449,,,,
+10,3,Charles Leclerc,driver,39,23.3,0.1,1.35776,,,,
+10,4,George Russell,driver,-11,28.1,0.3,1.42086,,,,
+10,5,Max Verstappen,driver,26,27.8,-0.1,0.71685,,,,
+10,6,Lando Norris,driver,40,25.7,0.1,0.95703,,,,
+10,7,Oscar Piastri,driver,19,24.8,-0.1,0.84337,,,,
+10,8,Pierre Gasly,driver,8,13.0,0.2,1.01563,,,,
+10,9,Isack Hadjar,driver,38,13.3,0.6,1.49606,,,,
+10,10,Franco Colapinto,driver,8,10.4,0.6,1.88776,,,,
+10,11,Esteban Ocon,driver,6,10.3,0.2,1.28713,,,,
+10,12,Liam Lawson,driver,3,9.5,0.6,1.62921,,,,
+10,13,Carlos Sainz,driver,10,10.8,-0.6,-0.39474,,,,
+10,14,Oliver Bearman,driver,8,7.2,0.2,1.00000,,,,
+10,15,Arvid Lindblad,driver,5,6.8,0.6,1.93548,,,,
+10,16,Gabriel Bortoleto,driver,8,6.6,0.6,1.75000,,,,
+10,17,Sergio Perez,driver,-17,5.0,-0.6,-0.89286,,,,
+10,18,Alexander Albon,driver,3,7.0,-0.6,-0.39474,,,,
+10,19,Fernando Alonso,driver,5,5.0,-0.6,1.33929,,,,
+10,20,Nico Hulkenberg,driver,4,3.0,0.0,-0.33333,,,,
+10,21,Valtteri Bottas,driver,1,3.0,0.0,-2.00000,,,,
+10,22,Lance Stroll,driver,-19,3.0,-0.6,-1.38889,,,,
+10,23,Mercedes,constructor,42,32.0,0.3,2.79180,,,,
+10,24,Ferrari,constructor,71,26.0,0.3,2.87938,,,,
+10,25,McLaren,constructor,71,30.4,0.3,2.00997,,,,
+10,26,Red Bull Racing,constructor,79,30.3,0.3,1.66667,,,,
+10,27,Alpine,constructor,19,17.9,0.6,2.13873,,,,
+10,28,Racing Bulls,constructor,15,11.7,0.6,4.18919,,,,
+10,29,Haas F1 Team,constructor,15,10.8,0.6,2.25490,,,,
+10,30,Williams,constructor,19,13.8,-0.6,-0.20833,,,,
+10,31,Audi,constructor,19,5.6,0.6,3.20000,,,,
+10,32,Cadillac,constructor,-17,4.2,-0.6,-2.29167,,,,
+10,33,Aston Martin,constructor,-13,5.7,-0.6,0.39683,,,,
+11,1,Kimi Antonelli,driver,28,25.6,0.3,1.20553,35.42,stay,10,32.00000
+11,2,Lewis Hamilton,driver,25,24.9,0.1,1.10887,28.26,up,10,27.33333
+11,3,Charles Leclerc,driver,31,23.6,0.3,1.99571,33.27,stay,10,34.00000
+11,4,George Russell,driver,23,28.0,-0.1,0.58719,18.41,stay,10,22.66667
+11,5,Max Verstappen,driver,39,27.7,-0.1,0.41367,21.57,down,10,22.00000
+11,6,Lando Norris,driver,37,25.8,0.1,1.51751,28.49,stay,10,29.66667
+11,7,Oscar Piastri,driver,-11,24.7,-0.1,0.76613,18.86,stay,10,20.33333
+11,8,Pierre Gasly,driver,6,12.8,-0.2,1.19231,11.99,up,10,11.33333
+11,9,Isack Hadjar,driver,15,13.9,0.6,2.29323,23.09,up,10,25.33333
+11,10,Franco Colapinto,driver,3,11.0,0.6,1.68269,13.37,up,10,15.00000
+11,11,Esteban Ocon,driver,4,10.5,0.2,1.21359,10.62,stay,10,10.66667
+11,12,Liam Lawson,driver,13,9.7,0.2,1.31579,10.2,up,10,10.66667
+11,13,Carlos Sainz,driver,2,10.2,-0.6,0.83333,5.4,down,10,0.33333
+11,14,Oliver Bearman,driver,3,7.4,0.2,1.45833,7.57,down,10,7.33333
+11,15,Arvid Lindblad,driver,4,7.4,0.6,1.69118,8.02,up,10,9.66667
+11,16,Gabriel Bortoleto,driver,10,7.2,0.6,1.81818,8.3,up,10,9.66667
+11,17,Sergio Perez,driver,-20,4.4,-0.6,-1.00000,-5.5,down,10,-9.00000
+11,18,Alexander Albon,driver,4,6.4,-0.6,-0.71429,-0.58,down,10,-1.00000
+11,19,Fernando Alonso,driver,10,5.6,0.6,1.30000,3.92,down,10,6.66667
+11,20,Nico Hulkenberg,driver,9,3.0,0.0,-0.50000,-0.85,stay,10,0.66667
+11,21,Valtteri Bottas,driver,-16,3.0,0.0,1.00000,-2.45,down,10,-3.66667
+11,22,Lance Stroll,driver,15,3.0,0.0,-2.00000,-10.35,down,10,-9.66667
+11,23,Mercedes,constructor,71,32.3,0.3,2.09375,71.02,up,10,73.00000
+11,24,Ferrari,constructor,71,26.3,0.3,3.13462,72.62,up,10,73.00000
+11,25,McLaren,constructor,38,30.7,0.3,2.35197,60.99,up,10,64.00000
+11,26,Red Bull Racing,constructor,59,30.6,0.3,1.83168,56.26,up,10,59.66667
+11,27,Alpine,constructor,17,18.5,0.6,2.01117,30.05,up,10,31.00000
+11,28,Racing Bulls,constructor,47,12.3,0.6,2.99145,30.94,up,10,36.00000
+11,29,Haas F1 Team,constructor,10,11.4,0.6,2.22222,20.21,stay,10,20.33333
+11,30,Williams,constructor,10,13.2,-0.6,0.68841,9.66,down,10,4.33333
+11,31,Audi,constructor,29,6.2,0.6,3.21429,14.14,up,10,17.00000
+11,32,Cadillac,constructor,-37,3.6,-0.6,-0.47619,-8.28,down,10,-13.00000
+11,33,Aston Martin,constructor,36,5.1,-0.6,0.26316,-5.83,down,10,-2.66667
+12,1,Kimi Antonelli,driver,37,25.7,0.1,1.28906,23.16,down,11,20.33333
+12,2,Lewis Hamilton,driver,23,25.0,0.1,0.94378,18.73,stay,11,18.33333
+12,3,Charles Leclerc,driver,39,23.9,0.3,1.48305,22.71,up,11,31.00000
+12,4,George Russell,driver,32,27.9,-0.1,0.21429,11.62,down,11,11.00000
+12,5,Max Verstappen,driver,-13,27.6,-0.1,1.17329,12.06,down,11,7.66667
+12,6,Lando Norris,driver,57,26.1,0.3,1.49225,18.79,stay,11,26.00000
+12,7,Oscar Piastri,driver,21,24.4,-0.3,0.16194,11.62,down,11,12.66667
+12,8,Pierre Gasly,driver,8,13.0,0.2,0.54688,8.65,up,11,10.33333
+12,10,Franco Colapinto,driver,6,11.2,0.2,0.50000,8.89,up,11,11.66667
+12,11,Esteban Ocon,driver,-10,10.7,0.2,0.47619,7.33,stay,11,8.33333
+12,12,Liam Lawson,driver,12,14.5,0.0,,7.1,up,11,8.33333
+12,13,Carlos Sainz,driver,7,10.0,-0.2,0.58824,5.54,down,11,6.00000
+12,14,Oliver Bearman,driver,-13,7.6,0.2,0.74324,5.35,stay,11,7.00000
+12,15,Arvid Lindblad,driver,7,8.0,0.6,0.60811,5.22,up,11,7.66667
+12,16,Gabriel Bortoleto,driver,5,7.8,0.6,1.25000,5.39,up,11,8.00000
+12,17,Sergio Perez,driver,8,3.8,-0.6,-4.20455,-1.61,down,11,-3.33333
+12,18,Alexander Albon,driver,2,5.8,-0.6,0.54688,-1.04,down,11,-3.33333
+12,19,Fernando Alonso,driver,24,6.2,0.6,1.33929,1.86,down,11,4.33333
+12,20,Nico Hulkenberg,driver,5,3.0,0.0,2.16667,-1.43,stay,11,-1.00000
+12,21,Valtteri Bottas,driver,-18,3.0,0.0,-2.50000,-0.55,stay,11,2.00000
+12,22,Lance Stroll,driver,-10,3.0,0.0,-0.66667,-5.82,down,11,-4.00000
+12,23,Mercedes,constructor,84,32.6,0.3,1.74923,45.95,down,11,44.66667
+12,24,Ferrari,constructor,74,26.6,0.3,2.69962,47.92,up,11,54.33333
+12,25,McLaren,constructor,80,31.0,0.3,1.77524,39.11,up,11,47.66667
+12,26,Red Bull Racing,constructor,11,30.9,0.3,2.25490,33.66,up,11,37.00000
+12,27,Alpine,constructor,19,18.8,0.3,0.97297,20.43,up,11,24.00000
+12,28,Racing Bulls,constructor,22,12.9,0.6,2.52033,19.52,up,11,23.33333
+12,29,Haas F1 Team,constructor,-20,12.0,0.6,1.09649,13.77,up,11,16.00000
+12,30,Williams,constructor,15,13.0,-0.2,1.09848,7.59,down,11,6.33333
+12,31,Audi,constructor,25,6.8,0.6,3.87097,8.37,up,11,12.00000
+12,32,Cadillac,constructor,-9,3.0,-0.6,-7.50000,-2.29,down,11,-1.33333
+12,33,Aston Martin,constructor,18,5.7,0.6,2.25490,-3.45,down,11,1.00000
+12,34,Yuki Tsunoda,driver,5,10.3,0.0,,,,,
+13,1,Kimi Antonelli,driver,93,26.0,0.3,1.26459,36.02,stay,12,34.33333
+13,2,Lewis Hamilton,driver,26,25.1,0.1,0.96000,25.91,stay,12,23.33333
+13,3,Charles Leclerc,driver,-12,24.2,0.3,1.46444,33.24,up,12,36.33333
+13,4,George Russell,driver,33,27.6,-0.3,0.98566,22.44,down,12,14.66667
+13,5,Max Verstappen,driver,37,27.5,-0.1,0.47101,14.28,down,12,17.33333
+13,6,Lando Norris,driver,32,26.4,0.3,1.80077,39.22,up,12,44.66667
+13,7,Oscar Piastri,driver,35,24.1,-0.3,0.20492,12.43,down,12,9.66667
+13,8,Pierre Gasly,driver,14,12.4,-0.6,0.53846,8.98,stay,12,7.33333
+13,10,Franco Colapinto,driver,14,10.6,-0.6,0.40179,7.34,up,12,5.66667
+13,11,Esteban Ocon,driver,10,10.1,-0.6,-0.28037,1.52,stay,12,-0.00000
+13,12,Liam Lawson,driver,25,14.3,-0.2,,10.91,up,12,9.33333
+13,13,Carlos Sainz,driver,14,9.8,-0.2,0.45000,6.56,down,12,6.33333
+13,14,Oliver Bearman,driver,4,7.0,-0.6,-0.65789,-0.97,stay,12,-0.66667
+13,15,Arvid Lindblad,driver,11,7.8,-0.2,0.68750,5.78,up,12,5.33333
+13,16,Gabriel Bortoleto,driver,14,8.0,0.2,0.96154,6.66,up,12,7.66667
+13,17,Sergio Perez,driver,13,3.2,-0.6,-1.57895,-3.13,down,12,-9.66667
+13,18,Alexander Albon,driver,17,5.2,-0.6,0.51724,2.05,down,12,3.00000
+13,19,Fernando Alonso,driver,-10,6.8,0.6,2.74194,11.25,up,12,13.00000
+13,20,Nico Hulkenberg,driver,14,3.6,0.6,2.33333,3.11,up,12,6.00000
+13,21,Valtteri Bottas,driver,4,3.0,0.0,-5.66667,-11.12,stay,12,-11.00000
+13,22,Lance Stroll,driver,-10,3.0,0.0,0.83333,-5.42,down,12,-4.66667
+13,23,Mercedes,constructor,128,32.9,0.3,2.37730,74.78,stay,12,65.66667
+13,24,Ferrari,constructor,24,26.9,0.3,2.72556,71.62,up,12,72.00000
+13,25,McLaren,constructor,77,31.3,0.3,1.90323,60.66,up,12,63.00000
+13,26,Red Bull Racing,constructor,69,31.2,0.3,1.13269,40.31,up,12,49.66667
+13,27,Alpine,constructor,38,18.9,0.1,0.95745,22.02,up,12,18.33333
+13,28,Racing Bulls,constructor,33,13.5,0.6,2.67442,28.94,up,12,28.00000
+13,29,Haas F1 Team,constructor,17,11.4,-0.6,-0.41667,3.12,up,12,1.66667
+13,30,Williams,constructor,34,13.2,0.2,0.96154,13.58,down,12,14.66667
+13,31,Audi,constructor,41,7.4,0.6,3.97059,20.07,up,12,24.33333
+13,32,Cadillac,constructor,16,3.0,0.0,-7.66667,-14.3,down,12,-21.00000
+13,33,Aston Martin,constructor,-21,6.3,0.6,4.73684,10.01,stay,12,13.66667
+13,34,Yuki Tsunoda,driver,17,9.7,-0.6,,5,stay,12,5.00000
+14,1,Kimi Antonelli,driver,35,26.3,0.3,2.50000,23.4,stay,13,21.66667
+14,2,Lewis Hamilton,driver,-13,25.2,0.1,0.97610,17.62,stay,13,16.00000
+14,3,Charles Leclerc,driver,19,24.1,-0.1,0.55785,20.36,up,13,23.33333
+14,4,George Russell,driver,27,27.7,0.1,1.17754,17.52,down,13,18.33333
+14,5,Max Verstappen,driver,38,27.4,-0.1,0.43636,9.48,down,13,8.66667
+14,6,Lando Norris,driver,23,26.7,0.3,1.68561,23.57,up,13,31.33333
+14,7,Oscar Piastri,driver,9,24.0,-0.1,1.16183,7.54,down,13,3.33333
+14,8,Pierre Gasly,driver,4,12.2,-0.2,0.88710,6.19,down,13,4.66667
+14,10,Franco Colapinto,driver,13,10.4,-0.2,0.94340,5.03,stay,13,3.00000
+14,11,Esteban Ocon,driver,5,9.5,-0.6,0.00000,1.53,down,13,-2.00000
+14,12,Liam Lawson,driver,16,14.9,0.6,1.29371,7.8,stay,13,8.33333
+14,13,Carlos Sainz,driver,-18,9.6,-0.2,1.07143,4.02,down,13,3.00000
+14,14,Oliver Bearman,driver,3,6.4,-0.6,-0.64286,-0.64,down,13,-3.33333
+14,15,Arvid Lindblad,driver,5,8.0,0.2,1.15385,3.8,up,13,3.66667
+14,16,Gabriel Bortoleto,driver,0,8.6,0.6,1.18750,4.16,up,13,5.00000
+14,17,Sergio Perez,driver,-18,3.0,-0.2,3.28125,-0.69,down,13,-4.00000
+14,18,Alexander Albon,driver,4,5.8,0.6,1.82692,1.13,down,13,2.00000
+14,19,Fernando Alonso,driver,4,7.0,0.2,1.02941,6.76,up,13,11.33333
+14,20,Nico Hulkenberg,driver,2,4.2,0.6,2.63889,1.42,up,13,4.66667
+14,21,Valtteri Bottas,driver,1,3.0,0.0,-2.33333,-7.69,stay,13,-11.33333
+14,22,Lance Stroll,driver,-22,3.0,0.0,-3.33333,-2.42,up,13,1.66667
+14,23,Mercedes,constructor,87,33.2,0.3,3.22188,51.62,stay,13,51.66667
+14,24,Ferrari,constructor,18,27.2,0.3,1.82156,46.28,stay,13,48.33333
+14,25,McLaren,constructor,44,31.6,0.3,2.50799,37.18,up,13,39.33333
+14,26,Red Bull Racing,constructor,59,31.5,0.3,1.28205,23.63,stay,13,23.33333
+14,27,Alpine,constructor,24,19.2,0.3,1.50794,15.2,stay,13,12.00000
+14,28,Racing Bulls,constructor,13,14.1,0.6,2.03704,20.25,up,13,23.00000
+14,29,Haas F1 Team,constructor,11,10.8,-0.6,-0.13158,2.68,stay,13,-3.33333
+14,30,Williams,constructor,-11,13.8,0.6,1.85606,8.18,down,13,8.33333
+14,31,Audi,constructor,10,8.0,0.6,4.45946,12.17,up,13,18.00000
+14,32,Cadillac,constructor,-16,3.0,0.0,1.16667,-8.37,down,13,-15.33333
+14,33,Aston Martin,constructor,-17,6.9,0.6,-0.23810,7.11,up,13,18.00000
+14,34,Yuki Tsunoda,driver,1,9.9,0.2,1.13402,2.09,down,13,2.50000
+15,1,Kimi Antonelli,driver,28,26.6,0.3,2.43346,49.17,up,14,55.00000
+15,2,Lewis Hamilton,driver,15,24.9,-0.3,0.25794,13.34,down,14,12.00000
+15,3,Charles Leclerc,driver,20,24.0,-0.1,0.14523,17.18,stay,14,15.33333
+15,4,George Russell,driver,45,27.8,0.1,1.08303,28.57,stay,14,30.66667
+15,5,Max Verstappen,driver,43,27.3,-0.1,1.36861,26.2,down,14,20.66667
+15,6,Lando Norris,driver,-11,27.0,0.3,1.02996,29.6,up,14,37.33333
+15,7,Oscar Piastri,driver,0,24.1,0.1,0.91667,18.11,down,14,21.66667
+15,8,Pierre Gasly,driver,-15,12.0,-0.2,0.73770,9.09,down,14,8.66667
+15,9,Isack Hadjar,driver,26,14.5,0.0,,19.67,up,11,25.33333
+15,10,Franco Colapinto,driver,-18,10.6,0.2,1.29808,11.63,down,14,11.00000
+15,11,Esteban Ocon,driver,12,8.9,-0.6,0.78947,5.4,down,14,1.66667
+15,12,Liam Lawson,driver,3,9.7,-0.6,,16.16,up,14,17.66667
+15,13,Carlos Sainz,driver,15,9.0,-0.6,-0.20833,-0.08,down,14,1.00000
+15,14,Oliver Bearman,driver,6,5.8,-0.6,0.54688,1.64,down,14,-2.00000
+15,15,Arvid Lindblad,driver,17,8.2,0.2,1.00000,6.86,up,14,7.66667
+15,16,Gabriel Bortoleto,driver,8,8.4,-0.2,0.81395,5.48,up,14,6.33333
+15,17,Sergio Perez,driver,11,3.0,0.0,-0.83333,-2.07,down,14,1.00000
+15,18,Alexander Albon,driver,-16,6.4,0.6,1.81034,5.6,stay,14,7.66667
+15,19,Fernando Alonso,driver,-14,6.8,-0.2,-0.42857,3.05,up,14,6.00000
+15,20,Nico Hulkenberg,driver,15,4.8,0.6,1.90476,3.76,up,14,7.00000
+15,21,Valtteri Bottas,driver,6,3.0,0.0,0.83333,-3.06,stay,14,-4.33333
+15,22,Lance Stroll,driver,-20,3.0,0.0,-5.33333,-13.45,stay,14,-14.00000
+15,23,Mercedes,constructor,88,33.5,0.3,3.23795,93.68,up,14,99.66667
+15,24,Ferrari,constructor,45,27.5,0.3,0.77206,42.2,stay,14,38.66667
+15,25,McLaren,constructor,1,31.9,0.3,1.91456,58.19,up,14,67.00000
+15,26,Red Bull Racing,constructor,71,31.8,0.3,2.03175,50.09,up,14,46.33333
+15,27,Alpine,constructor,-18,19.5,0.3,1.61458,27.86,up,14,27.00000
+15,28,Racing Bulls,constructor,23,14.7,0.6,1.63121,23.82,up,14,22.66667
+15,29,Haas F1 Team,constructor,21,10.2,-0.6,1.29630,9.89,down,14,2.66667
+15,30,Williams,constructor,6,14.0,0.2,0.83333,9.25,up,14,12.66667
+15,31,Audi,constructor,27,8.6,0.6,3.18750,19.04,up,14,25.33333
+15,32,Cadillac,constructor,16,3.0,0.0,0.00000,-4.92,down,14,-3.00000
+15,33,Aston Martin,constructor,-35,6.3,-0.6,-2.75362,-9.23,up,14,-6.66667
+16,1,Kimi Antonelli,driver,29,26.9,0.3,1.18421,32.78,up,15,42.66667
+16,2,Lewis Hamilton,driver,32,24.6,-0.3,0.04016,9.71,down,15,4.33333
+16,3,Charles Leclerc,driver,33,23.7,-0.3,0.81250,9.87,down,15,2.33333
+16,4,George Russell,driver,-5,28.1,0.3,1.29496,18.14,stay,15,20.00000
+16,5,Max Verstappen,driver,57,27.6,0.3,1.48352,19.99,stay,15,25.00000
+16,6,Lando Norris,driver,16,26.7,-0.3,0.22222,16.55,up,15,18.33333
+16,7,Oscar Piastri,driver,29,24.0,-0.1,0.18672,11.55,stay,15,14.66667
+16,8,Pierre Gasly,driver,0,11.4,-0.6,-0.45833,6.36,down,15,6.00000
+16,9,Isack Hadjar,driver,25,15.1,0.6,,11.89,up,15,17.66667
+16,10,Franco Colapinto,driver,13,10.0,-0.6,-0.23585,8,down,15,9.00000
+16,11,Esteban Ocon,driver,12,9.1,0.2,0.95506,5.19,down,15,5.00000
+16,12,Liam Lawson,driver,17,9.1,-0.6,,10.59,stay,15,13.66667
+16,13,Carlos Sainz,driver,4,8.4,-0.6,-0.16667,0.29,down,15,-1.33333
+16,14,Oliver Bearman,driver,7,5.6,-0.2,0.77586,2.58,down,15,2.33333
+16,15,Arvid Lindblad,driver,28,8.8,0.6,1.34146,4.44,stay,15,5.33333
+16,16,Gabriel Bortoleto,driver,4,8.2,-0.2,0.47619,3.78,up,15,4.66667
+16,17,Sergio Perez,driver,9,3.0,0.0,-1.16667,-1.63,down,15,-1.66667
+16,18,Alexander Albon,driver,-10,5.8,-0.6,-0.93750,3.67,up,15,7.00000
+16,19,Fernando Alonso,driver,17,6.2,-0.6,-0.73529,0.02,up,15,-2.00000
+16,20,Nico Hulkenberg,driver,19,5.4,0.6,1.77083,1.95,up,15,5.33333
+16,21,Valtteri Bottas,driver,-20,3.6,0.6,1.16667,-0.99,stay,15,1.66667
+16,22,Lance Stroll,driver,11,3.0,0.0,-7.00000,-8.44,stay,15,-10.66667
+16,23,Mercedes,constructor,39,33.8,0.3,2.61194,61.16,up,15,71.66667
+16,24,Ferrari,constructor,80,27.6,0.1,1.14545,27.21,down,15,14.00000
+16,25,McLaren,constructor,57,32.2,0.3,0.70533,35.83,up,15,40.33333
+16,26,Red Bull Racing,constructor,97,32.1,0.3,2.04403,35.43,up,15,42.66667
+16,27,Alpine,constructor,28,19.4,-0.1,0.15385,19.12,up,15,20.66667
+16,28,Racing Bulls,constructor,53,15.3,0.6,1.22449,16.44,up,15,15.33333
+16,29,Haas F1 Team,constructor,20,10.8,0.6,1.56863,9.58,down,15,9.33333
+16,30,Williams,constructor,5,13.8,-0.2,-0.17857,6.24,up,15,7.66667
+16,31,Audi,constructor,38,9.2,0.6,2.15116,11.53,up,15,17.00000
+16,32,Cadillac,constructor,-12,3.6,0.6,0.00000,-2.6,stay,15,0.00000
+16,33,Aston Martin,constructor,36,5.7,-0.6,-4.12698,-7.87,stay,15,-12.66667
+17,1,Kimi Antonelli,driver,33,27.0,0.1,1.05948,32.78,up,15,42.66667
+17,2,Lewis Hamilton,driver,33,24.3,-0.3,0.95528,9.71,down,15,4.33333
+17,3,Charles Leclerc,driver,43,23.8,0.1,1.11814,9.87,down,15,2.33333
+17,4,George Russell,driver,17,28.0,-0.1,0.71174,18.14,stay,15,20.00000
+17,5,Max Verstappen,driver,53,27.9,0.3,1.81159,19.99,stay,15,25.00000
+17,6,Lando Norris,driver,18,26.4,-0.3,0.09363,16.55,up,15,18.33333
+17,7,Oscar Piastri,driver,6,23.7,-0.3,0.60417,11.55,stay,15,14.66667
+17,8,Pierre Gasly,driver,3,10.8,-0.6,-0.65789,6.36,down,15,6.00000
+17,9,Isack Hadjar,driver,8,15.7,0.6,1.68874,11.89,up,15,17.66667
+17,10,Franco Colapinto,driver,-28,9.4,-0.6,-0.25000,8,down,15,9.00000
+17,11,Esteban Ocon,driver,12,9.3,0.2,1.31868,5.19,down,15,5.00000
+17,12,Liam Lawson,driver,18,9.3,0.2,1.09890,10.59,stay,15,13.66667
+17,13,Carlos Sainz,driver,13,7.8,-0.6,1.13095,0.29,down,15,-1.33333
+17,14,Oliver Bearman,driver,18,5.8,0.2,1.16071,2.58,down,15,2.33333
+17,15,Arvid Lindblad,driver,1,9.4,0.6,2.55682,4.44,stay,15,5.33333
+17,16,Gabriel Bortoleto,driver,-29,7.6,-0.6,0.73171,3.78,up,15,4.66667
+17,17,Sergio Perez,driver,-9,3.0,0.0,3.33333,-1.63,down,15,-1.66667
+17,18,Alexander Albon,driver,-10,5.2,-0.6,-2.24138,3.67,up,15,7.00000
+17,19,Fernando Alonso,driver,11,5.6,-0.6,0.24194,0.02,up,15,-2.00000
+17,20,Nico Hulkenberg,driver,17,6.0,0.6,3.14815,1.95,up,15,5.33333
+17,21,Valtteri Bottas,driver,-11,3.0,-0.6,-1.94444,-0.99,stay,15,1.66667
+17,22,Lance Stroll,driver,-28,3.0,0.0,-1.50000,-8.44,stay,15,-10.66667
+17,23,Mercedes,constructor,65,34.0,0.2,1.87870,61.16,up,15,71.66667
+17,24,Ferrari,constructor,91,27.9,0.3,2.26449,27.21,down,15,14.00000
+17,25,McLaren,constructor,36,32.3,0.1,0.90062,35.83,up,15,40.33333
+17,26,Red Bull Racing,constructor,66,32.4,0.3,2.61682,35.43,up,15,42.66667
+17,27,Alpine,constructor,-20,19.1,-0.3,0.25773,19.12,up,15,20.66667
+17,28,Racing Bulls,constructor,34,15.9,0.6,2.48366,16.44,up,15,15.33333
+17,29,Haas F1 Team,constructor,35,11.4,0.6,1.89815,9.58,down,15,9.33333
+17,30,Williams,constructor,6,13.2,-0.6,0.39855,6.24,up,15,7.66667
+17,31,Audi,constructor,-9,9.8,0.6,3.53261,11.53,up,15,17.00000
+17,32,Cadillac,constructor,-21,3.0,-0.6,0.55556,-2.6,stay,15,0.00000
+17,33,Aston Martin,constructor,-13,5.1,-0.6,0.08772,-7.87,stay,15,-12.66667
+18,1,Kimi Antonelli,driver,36,27.1,0.1,1.14815,32.78,up,15,42.66667
+18,2,Lewis Hamilton,driver,23,24.4,0.1,1.33745,9.71,down,15,4.33333
+18,3,Charles Leclerc,driver,53,24.1,0.3,1.59664,9.87,down,15,2.33333
+18,4,George Russell,driver,9,27.9,-0.1,0.21429,18.14,stay,15,20.00000
+18,5,Max Verstappen,driver,27,28.2,0.3,1.97133,19.99,stay,15,25.00000
+18,6,Lando Norris,driver,18,26.1,-0.3,0.64394,16.55,up,15,18.33333
+18,7,Oscar Piastri,driver,15,23.4,-0.3,0.73840,11.55,stay,15,14.66667
+18,8,Pierre Gasly,driver,3,10.2,-0.6,0.13889,6.36,down,15,6.00000
+18,9,Isack Hadjar,driver,13,16.3,0.6,1.05096,11.89,up,15,17.66667
+18,10,Franco Colapinto,driver,-18,8.8,-0.6,-0.79787,8,down,15,9.00000
+18,11,Esteban Ocon,driver,7,9.9,0.6,1.29032,5.19,down,15,5.00000
+18,12,Liam Lawson,driver,5,9.9,0.6,1.88172,10.59,stay,15,13.66667
+18,13,Carlos Sainz,driver,3,8.4,0.6,1.08974,0.29,down,15,-1.33333
+18,14,Oliver Bearman,driver,-13,6.4,0.6,2.15517,2.58,down,15,2.33333
+18,15,Arvid Lindblad,driver,11,10.0,0.6,1.54255,4.44,stay,15,5.33333
+18,16,Gabriel Bortoleto,driver,17,7.0,-0.6,-1.64474,3.78,up,15,4.66667
+18,17,Sergio Perez,driver,0,3.6,0.6,0.00000,-1.63,down,15,-1.66667
+18,18,Alexander Albon,driver,7,4.6,-0.6,-1.92308,3.67,up,15,7.00000
+18,19,Fernando Alonso,driver,2,5.4,-0.2,2.50000,0.02,up,15,-2.00000
+18,20,Nico Hulkenberg,driver,7,6.6,0.6,3.00000,1.95,up,15,5.33333
+18,21,Valtteri Bottas,driver,-19,3.0,0.0,-5.16667,-0.99,stay,15,1.66667
+18,22,Lance Stroll,driver,12,3.0,0.0,-2.83333,-8.44,stay,15,-10.66667
+18,23,Mercedes,constructor,57,34.0,0.0,1.52941,61.16,up,15,71.66667
+18,24,Ferrari,constructor,81,28.2,0.3,3.06452,27.21,down,15,14.00000
+18,25,McLaren,constructor,58,32.4,0.1,1.43963,35.83,up,15,40.33333
+18,26,Red Bull Racing,constructor,55,32.7,0.3,2.51543,35.43,up,15,42.66667
+18,27,Alpine,constructor,-12,18.8,-0.3,0.20942,19.12,up,15,20.66667
+18,28,Racing Bulls,constructor,31,16.5,0.6,2.73585,16.44,up,15,15.33333
+18,29,Haas F1 Team,constructor,-3,12.0,0.6,2.41228,9.58,down,15,9.33333
+18,30,Williams,constructor,11,12.6,-0.6,0.41667,6.24,up,15,7.66667
+18,31,Audi,constructor,29,10.4,0.6,1.47959,11.53,up,15,17.00000
+18,32,Cadillac,constructor,-18,3.0,0.0,-5.50000,-2.6,stay,15,0.00000
+18,33,Aston Martin,constructor,17,4.5,-0.6,2.25490,-7.87,stay,15,-12.66667
+19,1,Kimi Antonelli,driver,24,27.4,0.3,1.27306,32.78,up,15,42.66667
+19,2,Lewis Hamilton,driver,38,24.7,0.3,1.14754,9.71,down,15,4.33333
+19,3,Charles Leclerc,driver,20,24.4,0.3,1.99170,9.87,down,15,2.33333
+19,4,George Russell,driver,13,27.6,-0.3,0.46595,18.14,stay,15,20.00000
+19,5,Max Verstappen,driver,49,28.5,0.3,1.41844,19.99,stay,15,25.00000
+19,6,Lando Norris,driver,18,26.0,-0.1,0.68966,16.55,up,15,18.33333
+19,7,Oscar Piastri,driver,7,23.3,-0.1,0.44872,11.55,stay,15,14.66667
+19,8,Pierre Gasly,driver,-1,9.6,-0.6,0.29412,6.36,down,15,6.00000
+19,9,Isack Hadjar,driver,19,16.5,0.2,0.64417,11.89,up,15,17.66667
+19,10,Franco Colapinto,driver,1,8.2,-0.6,-2.61364,8,down,15,9.00000
+19,12,Liam Lawson,driver,27,10.5,0.6,1.16162,10.59,stay,15,13.66667
+19,13,Carlos Sainz,driver,7,8.2,-0.2,0.95238,0.29,down,15,-1.33333
+19,14,Oliver Bearman,driver,-15,6.2,-0.2,0.39063,2.58,down,15,2.33333
+19,15,Arvid Lindblad,driver,-14,10.6,0.6,0.60000,4.44,stay,15,5.33333
+19,16,Gabriel Bortoleto,driver,11,6.4,-0.6,-0.85714,3.78,up,15,4.66667
+19,17,Sergio Perez,driver,17,3.0,-0.6,-1.25000,-1.63,down,15,-1.66667
+19,18,Alexander Albon,driver,11,4.0,-0.6,-0.32609,3.67,up,15,7.00000
+19,19,Fernando Alonso,driver,-19,6.0,0.6,1.20370,0.02,up,15,-2.00000
+19,20,Nico Hulkenberg,driver,2,7.2,0.6,1.81818,1.95,up,15,5.33333
+19,21,Valtteri Bottas,driver,-16,3.0,0.0,-5.00000,-0.99,stay,15,1.66667
+19,22,Lance Stroll,driver,-20,3.0,0.0,-2.66667,-8.44,stay,15,-10.66667
+19,23,Mercedes,constructor,52,34.0,0.0,1.79412,61.16,up,15,71.66667
+19,24,Ferrari,constructor,73,28.5,0.3,3.04965,27.21,down,15,14.00000
+19,25,McLaren,constructor,32,32.7,0.3,1.45062,35.83,up,15,40.33333
+19,26,Red Bull Racing,constructor,78,33.0,0.3,1.85015,35.43,up,15,42.66667
+19,27,Alpine,constructor,10,18.5,-0.3,-0.85106,19.12,up,15,20.66667
+19,28,Racing Bulls,constructor,23,17.1,0.6,1.96970,16.44,up,15,15.33333
+19,29,Haas F1 Team,constructor,4,12.6,0.6,1.33333,9.58,down,15,9.33333
+19,30,Williams,constructor,36,12.0,-0.6,0.67460,6.24,up,15,7.66667
+19,31,Audi,constructor,23,11.0,0.6,0.96154,11.53,up,15,17.00000
+19,32,Cadillac,constructor,0,3.0,0.0,-6.50000,-2.6,stay,15,0.00000
+19,33,Aston Martin,constructor,-38,5.1,0.6,0.44444,-7.87,stay,15,-12.66667
+19,36,Ryo Hirakawa,driver,16,6.0,6.0,,,,,
+20,1,Kimi Antonelli,driver,26,27.5,0.1,1.09489,32.78,up,15,42.66667
+20,2,Lewis Hamilton,driver,26,25.0,0.3,1.23482,9.71,down,15,4.33333
+20,3,Charles Leclerc,driver,26,24.7,0.3,1.49590,9.87,down,15,2.33333
+20,4,George Russell,driver,31,27.3,-0.3,0.39855,18.14,stay,15,20.00000
+20,5,Max Verstappen,driver,65,28.8,0.3,1.33333,19.99,stay,15,25.00000
+20,6,Lando Norris,driver,36,25.9,-0.1,0.69231,16.55,up,15,18.33333
+20,7,Oscar Piastri,driver,17,23.0,-0.3,0.47210,11.55,stay,15,14.66667
+20,8,Pierre Gasly,driver,8,9.0,-0.6,0.10417,6.36,down,15,6.00000
+20,9,Isack Hadjar,driver,25,16.3,-0.2,0.96970,11.89,up,15,17.66667
+20,10,Franco Colapinto,driver,8,7.6,-0.6,-1.03659,8,down,15,9.00000
+20,12,Liam Lawson,driver,11,11.1,0.6,1.52381,10.59,stay,15,13.66667
+20,13,Carlos Sainz,driver,-2,8.4,0.2,0.60976,0.29,down,15,-1.33333
+20,14,Oliver Bearman,driver,-3,5.6,-0.6,-2.25806,2.58,down,15,2.33333
+20,15,Arvid Lindblad,driver,18,10.0,-0.6,-0.14151,4.44,stay,15,5.33333
+20,16,Gabriel Bortoleto,driver,8,5.8,-0.6,2.18750,3.78,up,15,4.66667
+20,17,Sergio Perez,driver,6,3.0,0.0,2.83333,-1.63,down,15,-1.66667
+20,18,Alexander Albon,driver,-2,3.8,-0.2,2.25000,3.67,up,15,7.00000
+20,19,Fernando Alonso,driver,2,5.4,-0.6,-1.41667,0.02,up,15,-2.00000
+20,20,Nico Hulkenberg,driver,4,7.8,0.6,0.62500,1.95,up,15,5.33333
+20,21,Valtteri Bottas,driver,-20,3.0,0.0,-5.83333,-0.99,stay,15,1.66667
+20,22,Lance Stroll,driver,-17,3.0,0.0,-1.33333,-8.44,stay,15,-10.66667
+20,23,Mercedes,constructor,72,34.0,0.0,1.60294,61.16,up,15,71.66667
+20,24,Ferrari,constructor,62,28.8,0.3,2.70175,27.21,down,15,14.00000
+20,25,McLaren,constructor,63,33.0,0.3,1.37615,35.83,up,15,40.33333
+20,26,Red Bull Racing,constructor,90,33.3,0.3,2.01515,35.43,up,15,42.66667
+20,27,Alpine,constructor,17,18.2,-0.3,-0.05405,19.12,up,15,20.66667
+20,28,Racing Bulls,constructor,44,17.7,0.6,1.57895,16.44,up,15,15.33333
+20,29,Haas F1 Team,constructor,-5,12.8,0.2,0.03968,9.58,down,15,9.33333
+20,30,Williams,constructor,3,12.6,0.6,1.95833,6.24,up,15,7.66667
+20,31,Audi,constructor,32,11.6,0.6,2.36364,11.53,up,15,17.00000
+20,32,Cadillac,constructor,-15,3.0,0.0,-3.00000,-2.6,stay,15,0.00000
+20,33,Aston Martin,constructor,-5,4.5,-0.6,-2.05882,-7.87,stay,15,-12.66667
+20,35,Rafael Câmara,driver,-9,6.0,6.0,,,,,
+21,1,Kimi Antonelli,driver,43,27.6,0.1,0.90909,32.78,up,15,42.66667
+21,2,Lewis Hamilton,driver,33,25.1,0.1,1.28000,9.71,down,15,4.33333
+21,3,Charles Leclerc,driver,13,25.0,0.3,0.93117,9.87,down,15,2.33333
+21,4,George Russell,driver,23,27.2,-0.1,0.80586,18.14,stay,15,20.00000
+21,5,Max Verstappen,driver,60,29.1,0.3,1.97917,19.99,stay,15,25.00000
+21,6,Lando Norris,driver,46,26.0,0.1,1.04247,16.55,up,15,18.33333
+21,7,Oscar Piastri,driver,57,22.7,-0.3,0.52174,11.55,stay,15,14.66667
+21,8,Pierre Gasly,driver,26,8.4,-0.6,0.38889,6.36,down,15,6.00000
+21,9,Isack Hadjar,driver,9,16.5,0.2,1.34969,11.89,up,15,17.66667
+21,10,Franco Colapinto,driver,22,7.0,-0.6,0.59211,8,down,15,9.00000
+21,12,Liam Lawson,driver,10,11.7,0.6,1.71171,10.59,stay,15,13.66667
+21,13,Carlos Sainz,driver,27,7.8,-0.6,0.29762,0.29,down,15,-1.33333
+21,14,Oliver Bearman,driver,20,5.0,-0.6,-1.60714,2.58,down,15,2.33333
+21,15,Arvid Lindblad,driver,-11,9.4,-0.6,0.20000,4.44,stay,15,5.33333
+21,16,Gabriel Bortoleto,driver,14,6.4,0.6,1.63793,3.78,up,15,4.66667
+21,17,Sergio Perez,driver,-17,3.6,0.6,3.83333,-1.63,down,15,-1.66667
+21,18,Alexander Albon,driver,-20,4.4,0.6,1.18421,3.67,up,15,7.00000
+21,19,Fernando Alonso,driver,14,4.8,-0.6,-1.57407,0.02,up,15,-2.00000
+21,20,Nico Hulkenberg,driver,11,7.2,-0.6,0.38462,1.95,up,15,5.33333
+21,21,Valtteri Bottas,driver,17,3.0,0.0,-6.00000,-0.99,stay,15,1.66667
+21,22,Lance Stroll,driver,22,3.0,0.0,-6.16667,-8.44,stay,15,-10.66667
+21,23,Mercedes,constructor,78,34.0,0.0,1.82353,61.16,up,15,71.66667
+21,24,Ferrari,constructor,51,29.1,0.3,2.34375,27.21,down,15,14.00000
+21,25,McLaren,constructor,113,33.3,0.3,1.43939,35.83,up,15,40.33333
+21,26,Red Bull Racing,constructor,74,33.6,0.3,2.52252,35.43,up,15,42.66667
+21,27,Alpine,constructor,58,17.6,-0.6,0.74176,19.12,up,15,20.66667
+21,28,Racing Bulls,constructor,19,18.3,0.6,1.89266,16.44,up,15,15.33333
+21,29,Haas F1 Team,constructor,25,12.2,-0.6,-0.03906,9.58,down,15,9.33333
+21,30,Williams,constructor,10,13.2,0.6,1.54762,6.24,up,15,7.66667
+21,31,Audi,constructor,33,12.2,0.6,2.37069,11.53,up,15,17.00000
+21,32,Cadillac,constructor,1,3.0,0.0,-2.50000,-2.6,stay,15,0.00000
+21,33,Aston Martin,constructor,40,3.9,-0.6,-4.77778,-7.87,stay,15,-12.66667
+21,35,Rafael Câmara,driver,6,5.4,-0.6,,,,,
+22,1,Kimi Antonelli,driver,47,27.7,0.1,1.25000,32.78,up,15,42.66667
+22,2,Lewis Hamilton,driver,15,25.4,0.3,1.17530,9.71,down,15,4.33333
+22,3,Charles Leclerc,driver,14,24.9,-0.1,0.78000,9.87,down,15,2.33333
+22,4,George Russell,driver,30,27.1,-0.1,0.99265,18.14,stay,15,20.00000
+22,5,Max Verstappen,driver,22,29.4,0.3,2.14777,19.99,stay,15,25.00000
+22,6,Lando Norris,driver,20,26.3,0.3,1.57692,16.55,up,15,18.33333
+22,7,Oscar Piastri,driver,36,22.8,0.1,1.62996,11.55,stay,15,14.66667
+22,8,Pierre Gasly,driver,0,9.0,0.6,2.02381,6.36,down,15,6.00000
+22,9,Isack Hadjar,driver,14,16.7,0.2,1.03030,11.89,up,15,17.66667
+22,10,Franco Colapinto,driver,4,7.6,0.6,2.14286,8,down,15,9.00000
+22,12,Liam Lawson,driver,6,12.3,0.6,0.89744,10.59,stay,15,13.66667
+22,13,Carlos Sainz,driver,4,8.4,0.6,1.60256,0.29,down,15,-1.33333
+22,14,Oliver Bearman,driver,0,4.4,-0.6,1.70000,2.58,down,15,2.33333
+22,15,Arvid Lindblad,driver,-12,8.8,-0.6,0.37234,4.44,stay,15,5.33333
+22,16,Gabriel Bortoleto,driver,8,7.0,0.6,1.71875,3.78,up,15,4.66667
+22,17,Sergio Perez,driver,7,3.0,-0.6,-1.52778,-1.63,down,15,-1.66667
+22,18,Alexander Albon,driver,4,3.8,-0.6,-2.50000,3.67,up,15,7.00000
+22,19,Fernando Alonso,driver,-16,4.2,-0.6,1.66667,0.02,up,15,-2.00000
+22,20,Nico Hulkenberg,driver,6,7.0,-0.2,1.04167,1.95,up,15,5.33333
+22,21,Valtteri Bottas,driver,5,3.0,0.0,-0.50000,-0.99,stay,15,1.66667
+22,22,Lance Stroll,driver,-19,3.0,0.0,0.83333,-8.44,stay,15,-10.66667
+22,23,Mercedes,constructor,92,34.0,0.0,2.20588,61.16,up,15,71.66667
+22,24,Ferrari,constructor,44,29.4,0.3,1.94158,27.21,down,15,14.00000
+22,25,McLaren,constructor,61,33.6,0.3,2.64264,35.83,up,15,40.33333
+22,26,Red Bull Racing,constructor,51,33.9,0.3,2.44048,35.43,up,15,42.66667
+22,27,Alpine,constructor,9,18.2,0.6,2.13068,19.12,up,15,20.66667
+22,28,Racing Bulls,constructor,29,18.9,0.6,1.72131,16.44,up,15,15.33333
+22,29,Haas F1 Team,constructor,9,12.0,-0.2,0.81967,9.58,down,15,9.33333
+22,30,Williams,constructor,12,13.8,0.6,0.49242,6.24,up,15,7.66667
+22,31,Audi,constructor,27,12.8,0.6,2.66393,11.53,up,15,17.00000
+22,32,Cadillac,constructor,13,3.0,0.0,-2.33333,-2.6,stay,15,0.00000
+22,33,Aston Martin,constructor,-34,3.3,-0.6,4.48718,-7.87,stay,15,-12.66667
+22,35,Rafael Câmara,driver,6,4.8,-0.6,-0.27778,,,,
+23,1,Kimi Antonelli,driver,29,28.0,0.3,1.62455,32.78,up,15,42.66667
+23,2,Lewis Hamilton,driver,19,25.5,0.1,0.94488,9.71,down,15,4.33333
+23,3,Charles Leclerc,driver,11,24.8,-0.1,0.54217,9.87,down,15,2.33333
+23,4,George Russell,driver,22,27.2,0.1,0.97786,18.14,stay,15,20.00000
+23,5,Max Verstappen,driver,65,29.7,0.3,1.39456,19.99,stay,15,25.00000
+23,6,Lando Norris,driver,21,26.6,0.3,1.25475,16.55,up,15,18.33333
+23,7,Oscar Piastri,driver,28,23.1,0.3,2.03947,11.55,stay,15,14.66667
+23,8,Pierre Gasly,driver,7,9.6,0.6,1.44444,6.36,down,15,6.00000
+23,9,Isack Hadjar,driver,8,16.9,0.2,0.68862,11.89,up,15,17.66667
+23,10,Franco Colapinto,driver,8,8.2,0.6,1.71053,8,down,15,9.00000
+23,12,Liam Lawson,driver,6,12.1,-0.2,0.65041,10.59,stay,15,13.66667
+23,13,Carlos Sainz,driver,6,8.6,0.2,1.84524,0.29,down,15,-1.33333
+23,14,Oliver Bearman,driver,11,5.0,0.6,2.27273,2.58,down,15,2.33333
+23,15,Arvid Lindblad,driver,-18,8.2,-0.6,-1.30682,4.44,stay,15,5.33333
+23,16,Gabriel Bortoleto,driver,-13,7.6,0.6,1.57143,3.78,up,15,4.66667
+23,17,Sergio Perez,driver,6,3.0,0.0,-1.66667,-1.63,down,15,-1.66667
+23,18,Alexander Albon,driver,4,3.2,-0.6,-2.10526,3.67,up,15,7.00000
+23,19,Fernando Alonso,driver,9,3.6,-0.6,-0.23810,0.02,up,15,-2.00000
+23,20,Nico Hulkenberg,driver,4,7.2,0.2,1.21429,1.95,up,15,5.33333
+23,21,Valtteri Bottas,driver,-18,3.0,0.0,3.66667,-0.99,stay,15,1.66667
+23,22,Lance Stroll,driver,7,3.0,0.0,0.50000,-8.44,stay,15,-10.66667
+23,23,Mercedes,constructor,71,34.0,0.0,2.50000,61.16,up,15,71.66667
+23,24,Ferrari,constructor,50,29.7,0.3,1.61565,27.21,down,15,14.00000
+23,25,McLaren,constructor,69,33.9,0.3,2.58929,35.83,up,15,40.33333
+23,26,Red Bull Racing,constructor,78,34.0,0.1,1.84366,35.43,up,15,42.66667
+23,27,Alpine,constructor,23,18.8,0.6,1.84066,19.12,up,15,20.66667
+23,28,Racing Bulls,constructor,8,19.2,0.3,1.26984,16.44,up,15,15.33333
+23,29,Haas F1 Team,constructor,24,11.8,-0.2,1.41667,9.58,down,15,9.33333
+23,30,Williams,constructor,36,13.2,-0.6,0.79710,6.24,up,15,7.66667
+23,31,Audi,constructor,-4,13.4,0.6,2.34375,11.53,up,15,17.00000
+23,32,Cadillac,constructor,-11,3.0,0.0,2.33333,-2.6,stay,15,0.00000
+23,33,Aston Martin,constructor,20,3.0,-0.3,0.90909,-7.87,stay,15,-12.66667
+23,35,Rafael Câmara,driver,10,4.2,-0.6,1.25000,,,,
