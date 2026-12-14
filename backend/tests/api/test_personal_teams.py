@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -7,8 +8,10 @@ from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db import Base
+from app.domain.assets import SnapshotPhase
 from app.main import create_app
-from app.seed.load_seed import load_seed
+from app.persistence.repositories import SnapshotRepository
+from app.seed.load_seed import load_seed, parse_seed
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
 
@@ -79,6 +82,30 @@ def test_personal_team_update_changes_strategy_state() -> None:
     assert response.json()["usedChips"] == ["wildcard"]
 
 
+def test_budget_projection_skips_future_and_pre_event_snapshots():
+    client = _seeded_client()
+    assert client.get("/api/budget-projections").status_code == 404
+    factory = _session_factory()
+    now = datetime(2026, 12, 14, tzinfo=UTC)
+    seed = parse_seed(SEED_PATH)
+    with factory() as session:
+        for number in range(1, 10):
+            SnapshotRepository(session).save_validated(replace(
+                seed, round_number=number, raw_content=f"round-{number}",
+                fetched_at=now.replace(day=number + 6),
+                snapshot_phase=SnapshotPhase.PRE_EVENT if number == 8 else SnapshotPhase.FINAL,
+                assets=tuple(replace(a, round_points=10, round_change_tenths=0)
+                             for a in seed.assets),
+            ))
+    client = TestClient(create_app(session_factory=factory, clock=lambda: now))
+    body = client.get("/api/budget-projections").json()
+    assert body["throughRound"] == 7
+    assert body["seasonEnded"] is True
+    assert len(body["items"]) == 33
+    assert body["items"][0]["changesTenths"] == [0, 0, 0]
+    assert min(body["items"][0]["samples"]) > 0
+
+
 def _selected_assets(client: TestClient) -> list[dict]:
     drivers = client.get("/api/assets?season=2026&kind=driver").json()["items"]
     teams = client.get("/api/assets?season=2026&kind=constructor").json()["items"]
@@ -101,14 +128,18 @@ def _create_team(client: TestClient, selected: list[dict]):
     )
 
 
-def _seeded_client() -> TestClient:
+def _session_factory():
     engine = create_engine(
         "sqlite+pysqlite:///:memory:",
         connect_args={"check_same_thread": False},
         poolclass=StaticPool,
     )
     Base.metadata.create_all(engine)
-    factory = sessionmaker(engine, expire_on_commit=False)
+    return sessionmaker(engine, expire_on_commit=False)
+
+
+def _seeded_client() -> TestClient:
+    factory = _session_factory()
     with factory() as session:
         load_seed(session, SEED_PATH)
     return TestClient(

@@ -9,10 +9,25 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.api.schemas import ApiModel
 from app.domain.personal_teams import CreatePersonalTeam
 from app.forecasting.models import ForecastStrategy
+from app.services.budget_projections import budget_projections
 from app.services.personal_advice import PersonalAdviceService
 from app.services.personal_teams import PersonalTeamService, PersonalTeamValidationError
 
 SessionDependency = Callable[[], Iterator[Session]]
+
+
+class ProjectionSchema(ApiModel):
+    asset_id: int
+    price_tenths: int
+    changes_tenths: tuple[float, ...]
+    samples: tuple[int, ...]
+
+
+class BudgetProjectionSchema(ApiModel):
+    season: int
+    through_round: int
+    season_ended: bool
+    items: tuple[ProjectionSchema, ...]
 
 
 class CreateTeamRequest(BaseModel):
@@ -73,6 +88,7 @@ def build_personal_teams_router(
     session_factory: sessionmaker[Session],
     clock: Callable[[], datetime],
 ) -> APIRouter:
+    root = APIRouter()
     router = APIRouter(prefix="/api/personal-teams", tags=["personal-teams"])
     dependency = _session_dependency(session_factory)
     _add_list_route(router, dependency)
@@ -80,7 +96,16 @@ def build_personal_teams_router(
     _add_update_route(router, dependency)
     _add_advice_route(router, dependency, clock)
     _add_delete_route(router, dependency)
-    return router
+    root.include_router(router)
+
+    @root.get("/api/budget-projections", tags=["personal-teams"])
+    def projections(session: Annotated[Session, Depends(dependency)]) -> BudgetProjectionSchema:
+        report = budget_projections(session, clock())
+        if report is None:
+            raise HTTPException(status_code=404, detail="暂无已完赛的价格数据")
+        return BudgetProjectionSchema.model_validate(report)
+
+    return root
 
 
 def _session_dependency(factory: sessionmaker[Session]) -> SessionDependency:
