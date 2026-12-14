@@ -31,7 +31,7 @@ export interface AssetItem {
   teamName: string;
   priceTenths: number;
   seasonPoints: number;
-  selectionPercent: number;
+  selectionPercent: number | null;
   roundChangeTenths: number;
   metrics: AssetMetrics;
 }
@@ -41,7 +41,7 @@ export interface AssetHistoryPoint {
   eventName: string;
   priceTenths: number;
   seasonPoints: number;
-  selectionPercent: number;
+  selectionPercent: number | null;
   roundChangeTenths: number;
 }
 

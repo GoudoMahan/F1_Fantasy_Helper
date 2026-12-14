@@ -94,7 +94,9 @@ def _normalize_asset(item: _FeedAsset) -> NormalizedAssetSnapshot:
         team_name=(item.TeamName.strip() if kind is AssetKind.DRIVER else name),
         price_tenths=_tenths(item.Value),
         season_points=int(Decimal(item.OverallPpints)),
-        selection_percent=Decimal(item.SelectedPercentage),
+        selection_percent=(
+            Decimal(item.SelectedPercentage) if item.SelectedPercentage.strip() else None
+        ),
         round_change_tenths=_tenths(item.Value) - _tenths(item.OldPlayerValue),
         round_points=int(Decimal(item.GamedayPoints)),
     )

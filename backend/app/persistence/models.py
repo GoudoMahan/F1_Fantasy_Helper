@@ -114,7 +114,7 @@ class AssetSnapshot(Base):
     )
     price_tenths: Mapped[int] = mapped_column(Integer, nullable=False)
     season_points: Mapped[int] = mapped_column(Integer, nullable=False)
-    selection_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), nullable=False)
+    selection_percent: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     round_change_tenths: Mapped[int] = mapped_column(Integer, nullable=False)
     round_points: Mapped[int | None] = mapped_column(Integer)
     asset: Mapped[AssetRecord] = relationship(lazy="raise")

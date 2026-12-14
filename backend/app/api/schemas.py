@@ -49,7 +49,7 @@ class AssetItemSchema(ApiModel):
     team_name: str
     price_tenths: int
     season_points: int
-    selection_percent: float
+    selection_percent: float | None
     round_change_tenths: int
     metrics: MetricsSchema
 
@@ -59,7 +59,7 @@ class AssetHistorySchema(ApiModel):
     event_name: str
     price_tenths: int
     season_points: int
-    selection_percent: float
+    selection_percent: float | None
     round_change_tenths: int
 
 
@@ -123,7 +123,9 @@ def _item_schema(item: AssetView) -> AssetItemSchema:
         team_name=item.team_name,
         price_tenths=item.price_tenths,
         season_points=item.season_points,
-        selection_percent=float(item.selection_percent),
+        selection_percent=(
+            float(item.selection_percent) if item.selection_percent is not None else None
+        ),
         round_change_tenths=item.round_change_tenths,
         metrics=MetricsSchema.model_validate(item.metrics, from_attributes=True),
     )

@@ -30,7 +30,7 @@ class NormalizedAssetSnapshot:
     team_name: str
     price_tenths: int
     season_points: int
-    selection_percent: Decimal
+    selection_percent: Decimal | None
     round_change_tenths: int
     round_points: int | None = None
 

@@ -207,6 +207,31 @@ def test_recommendation_median_migration_preserves_legacy_null(tmp_path: Path) -
     assert median_column["nullable"] is True
 
 
+def test_nullable_selection_migration_protects_unknown_values(tmp_path: Path) -> None:
+    from sqlalchemy.orm import Session
+
+    from app.persistence.models import AssetSnapshot
+    from app.seed.load_seed import load_seed
+
+    url = f"sqlite+pysqlite:///{(tmp_path / 'selection.db').as_posix()}"
+    config = _migration_config(url)
+    command.upgrade(config, "0009_recommendation_lineup_median")
+    engine = create_engine(url)
+    with Session(engine) as session:
+        load_seed(session, BACKEND_ROOT / "app" / "seed" / "2026_round_11.json")
+
+    command.upgrade(config, "head")
+    with Session(engine) as session:
+        assert session.query(AssetSnapshot).count() == 33
+        session.query(AssetSnapshot).filter_by(id=1).update({"selection_percent": None})
+        session.commit()
+
+    with pytest.raises(RuntimeError, match="missing selection percentages"):
+        command.downgrade(config, "0009_recommendation_lineup_median")
+    with Session(engine) as session:
+        assert session.get(AssetSnapshot, 1).selection_percent is None
+
+
 def _migration_config(database_url: str) -> Config:
     config = Config(BACKEND_ROOT / "alembic.ini")
     config.set_main_option("sqlalchemy.url", database_url)

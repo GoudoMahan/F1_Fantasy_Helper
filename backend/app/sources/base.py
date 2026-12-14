@@ -79,7 +79,10 @@ def _validation_errors(
         errors.append("duplicate asset names")
     if any(not asset.team_name.strip() for asset in batch.assets):
         errors.append("missing team name")
-    if any(not 0 <= asset.selection_percent <= 100 for asset in batch.assets):
+    if any(
+        asset.selection_percent is not None and not 0 <= asset.selection_percent <= 100
+        for asset in batch.assets
+    ):
         errors.append("selection percentage outside 0-100")
     if any(
         not batch.minimum_price_tenths <= asset.price_tenths <= batch.maximum_price_tenths

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { formatSelection } from "../api/formatSelection";
 import { useAssetDetail } from "../api/queries";
 import { DataFreshness } from "../components/DataFreshness";
 import { LoadState } from "../components/LoadState";
@@ -25,7 +26,7 @@ export function AssetDetailPage() {
       </header>
       <section className="metric-grid">
         <MetricCard label="赛季积分" value={`${data.seasonPoints}`} detail="PTS" />
-        <MetricCard label="选择率" value={`${data.selectionPercent}%`} detail="Fantasy 阵容占比" accent="amber" />
+        <MetricCard label="选择率" value={formatSelection(data.selectionPercent)} detail="Fantasy 阵容占比" accent="amber" />
         <MetricCard label="积分/价格" value={data.metrics.pointsPerMillion?.toFixed(2) ?? "—"} detail="PTS PER MILLION" accent="green" />
       </section>
       <section className="panel trend-panel">

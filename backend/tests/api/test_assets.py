@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.db import Base
 from app.main import create_app
+from app.persistence.models import AssetSnapshot
 from app.seed.load_seed import load_seed
 
 SEED_PATH = Path(__file__).parents[2] / "app" / "seed" / "2026_round_11.json"
@@ -57,6 +58,22 @@ def test_asset_detail_returns_history_and_current_metrics() -> None:
             "roundChangeTenths": 3,
         }
     ]
+
+
+def test_unknown_selection_is_null_in_list_detail_and_history() -> None:
+    factory = _session_factory()
+    with factory() as session:
+        load_seed(session, SEED_PATH)
+        session.query(AssetSnapshot).update({AssetSnapshot.selection_percent: None})
+        session.commit()
+    client = TestClient(create_app(session_factory=factory, clock=lambda: NOW))
+
+    asset = client.get("/api/assets?season=2026&kind=driver").json()["items"][0]
+    detail = client.get(f"/api/assets/{asset['id']}").json()
+
+    assert asset["selectionPercent"] is None
+    assert detail["selectionPercent"] is None
+    assert detail["history"][0]["selectionPercent"] is None
 
 
 def test_unknown_asset_returns_not_found() -> None:

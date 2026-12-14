@@ -89,6 +89,27 @@ def test_parses_complete_official_asset_feed() -> None:
     assert batch.snapshot_phase is SnapshotPhase.FINAL
 
 
+def test_blank_selection_is_unknown_while_zero_is_preserved() -> None:
+    payload = json.loads(_complete_feed())
+    payload["Data"]["Value"][1].update(FUllName="Ryo Hirakawa", SelectedPercentage="")
+    payload["Data"]["Value"][2]["SelectedPercentage"] = "0"
+    raw = RawSnapshot.from_text(
+        json.dumps(payload),
+        RawSnapshotMetadata(
+            source_url="fixture://substitute",
+            fetched_at=datetime(2026, 11, 2, tzinfo=UTC),
+            context=SourceContext(season=2026, round_number=19, event_name="Mexico"),
+        ),
+    )
+    adapter = FantasyPublicAdapter()
+
+    batch = adapter.parse(raw)
+
+    assert adapter.validate(batch).is_complete
+    assert batch.assets[1].selection_percent is None
+    assert batch.assets[2].selection_percent == 0
+
+
 def test_duplicate_asset_name_fails_validation() -> None:
     # Arrange
     payload = json.loads(_complete_feed())

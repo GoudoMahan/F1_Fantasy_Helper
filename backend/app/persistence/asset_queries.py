@@ -29,7 +29,7 @@ class AssetValueRow:
     event_name: str
     price_tenths: int
     season_points: int
-    selection_percent: Decimal
+    selection_percent: Decimal | None
     round_change_tenths: int
     source: SourceRow
 

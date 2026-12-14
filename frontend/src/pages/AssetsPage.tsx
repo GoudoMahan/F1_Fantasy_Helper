@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 
+import { formatSelection } from "../api/formatSelection";
 import { useAssets } from "../api/queries";
 import type { AssetKind } from "../api/types";
 import { DataFreshness } from "../components/DataFreshness";
@@ -40,7 +41,7 @@ export function AssetsPage() {
                   <td>{(asset.priceTenths / 10).toFixed(1)}M</td>
                   <td><strong>{asset.seasonPoints}</strong></td>
                   <td className={asset.roundChangeTenths >= 0 ? "positive" : "negative"}>{formatChange(asset.roundChangeTenths)}</td>
-                  <td>{asset.selectionPercent}%</td>
+                  <td>{formatSelection(asset.selectionPercent)}</td>
                   <td>{asset.metrics.pointsPerMillion?.toFixed(2) ?? "—"}</td>
                 </tr>
               ))}

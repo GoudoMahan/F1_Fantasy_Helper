@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 
+import { formatSelection } from "../api/formatSelection";
 import { useAssets } from "../api/queries";
 import type { AssetItem } from "../api/types";
 import { LoadState } from "../components/LoadState";
@@ -42,7 +43,7 @@ export function ComparisonPage() {
             <h2>{asset.name}</h2>
             <strong>{mode === "price" ? `${(asset.priceTenths / 10).toFixed(1)}M` : `${asset.seasonPoints} PTS`}</strong>
             <dl>
-              <div><dt>选择率</dt><dd>{asset.selectionPercent}%</dd></div>
+              <div><dt>选择率</dt><dd>{formatSelection(asset.selectionPercent)}</dd></div>
               <div><dt>本轮价格</dt><dd>{signed(asset.roundChangeTenths / 10)}M</dd></div>
               <div><dt>积分/价格</dt><dd>{asset.metrics.pointsPerMillion?.toFixed(2) ?? "—"}</dd></div>
             </dl>

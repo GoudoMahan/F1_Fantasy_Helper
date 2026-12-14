@@ -28,7 +28,7 @@ class AssetHistoryPoint:
     event_name: str
     price_tenths: int
     season_points: int
-    selection_percent: Decimal
+    selection_percent: Decimal | None
     round_change_tenths: int
 
 
@@ -40,7 +40,7 @@ class AssetView:
     team_name: str
     price_tenths: int
     season_points: int
-    selection_percent: Decimal
+    selection_percent: Decimal | None
     round_change_tenths: int
     metrics: AssetMetrics
 
