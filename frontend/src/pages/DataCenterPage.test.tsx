@@ -27,7 +27,7 @@ it("shows completed history and a single full-cycle action", async () => {
 
   // Assert
   expect(screen.getAllByText("Round 14")[0].closest("tr")).toHaveTextContent("历史数据完整");
-  expect(screen.getByText("待补全且可刷新").closest("span")).toHaveTextContent("1 待补全且可刷新");
+  expect(screen.getByText("待补全且可刷新").closest("span")).toHaveTextContent("0 待补全且可刷新");
   expect(screen.getByRole("button", { name: "运行完整闭环" })).toBeEnabled();
   expect(screen.queryByRole("button", { name: /更新 Round/ })).not.toBeInTheDocument();
 });
@@ -93,6 +93,7 @@ it.each([
   expect(row).toHaveTextContent(expected);
   expect(row).not.toHaveTextContent("赛前数据已就绪");
   expect(row).not.toHaveTextContent("待补全");
+  expect(screen.getByText("待补全且可刷新").closest("span")).toHaveTextContent("0 待补全且可刷新");
   if (!hasRaceResult) expect(row).toHaveTextContent("尚未产生");
 });
 

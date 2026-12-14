@@ -3,7 +3,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.domain.assets import AssetKind, DataConfidence
 from app.persistence.models import AssetRecord, AssetSnapshot, Event, Season, SourceSnapshot
@@ -41,6 +41,7 @@ class AssetQueryRepository:
     def latest_source(self, season: int) -> SourceRow | None:
         statement = (
             select(SourceSnapshot, Event)
+            .options(defer(SourceSnapshot.raw_content))
             .select_from(SourceSnapshot)
             .join(Season, SourceSnapshot.season_id == Season.id)
             .join(Event, SourceSnapshot.event_id == Event.id)
@@ -54,6 +55,7 @@ class AssetQueryRepository:
     def list_sources(self, season: int) -> list[SourceRow]:
         statement = (
             select(SourceSnapshot, Event)
+            .options(defer(SourceSnapshot.raw_content))
             .select_from(SourceSnapshot)
             .join(Season, SourceSnapshot.season_id == Season.id)
             .join(Event, SourceSnapshot.event_id == Event.id)
@@ -89,6 +91,7 @@ class AssetQueryRepository:
 def _asset_statement():
     return (
         select(AssetRecord, AssetSnapshot, Event, SourceSnapshot)
+        .options(defer(SourceSnapshot.raw_content))
         .join(AssetSnapshot, AssetSnapshot.asset_id == AssetRecord.id)
         .join(Event, AssetSnapshot.event_id == Event.id)
         .join(SourceSnapshot, AssetSnapshot.source_snapshot_id == SourceSnapshot.id)

@@ -21,7 +21,9 @@ export function DataCenterPage() {
   }
   const events = status.data.events;
   const completed = events.filter((event) => event.lifecycle === "completed" && event.hasScoreBreakdown).length;
-  const refreshableIncomplete = events.filter((event) => event.canRefresh && !event.hasScoreBreakdown).length;
+  const refreshableIncomplete = events.filter((event) =>
+    event.lifecycle === "completed" && event.canRefresh && !hasFinalData(event)
+  ).length;
   const upcoming = events.filter((event) => event.lifecycle === "upcoming").length;
   return (
     <div className="page data-center-page">
@@ -103,9 +105,14 @@ function CoverageRow({ event }: { event: EventCoverage }) {
   );
 }
 
+function hasFinalData(event: EventCoverage) {
+  return event.fantasyPhase === "final" && event.hasRaceResult && event.hasScoreBreakdown;
+}
+
 function CoverageState({ event }: { event: EventCoverage }) {
   if (event.lifecycle === "completed") {
-    return <StatusTag value={event.hasRaceResult && event.hasScoreBreakdown ? "历史数据完整" : "待补全"} ready={event.hasRaceResult && event.hasScoreBreakdown} />;
+    const ready = hasFinalData(event);
+    return <StatusTag value={ready ? "历史数据完整" : "待补全"} ready={ready} />;
   }
   if (!event.canRefresh) return <span className="not-ready">尚未到刷新窗口</span>;
   if (event.lifecycle === "current") {
@@ -129,7 +136,7 @@ function StatusTag({ value, ready }: { value: string; ready: boolean }) {
 }
 
 function coverageClass(event: EventCoverage): string {
-  if (event.hasScoreBreakdown) return "coverage-rail__round coverage-rail__round--complete";
+  if (hasFinalData(event)) return "coverage-rail__round coverage-rail__round--complete";
   if (event.fantasyPhase) return "coverage-rail__round coverage-rail__round--partial";
   return "coverage-rail__round";
 }

@@ -5,7 +5,7 @@ from enum import StrEnum
 from typing import Literal
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.domain.assets import SnapshotPhase
 from app.persistence.models import (
@@ -108,10 +108,11 @@ class DataStatusService:
     def _latest_sources(self, season: int) -> dict[int, SourceSnapshot]:
         rows = self._session.execute(
             select(Event.round_number, SourceSnapshot)
+            .options(defer(SourceSnapshot.raw_content))
             .join(SourceSnapshot, SourceSnapshot.event_id == Event.id)
             .join(Season, Event.season_id == Season.id)
             .where(Season.year == season, SourceSnapshot.parse_status == "complete")
-            .order_by(SourceSnapshot.fetched_at)
+            .order_by(SourceSnapshot.fetched_at, SourceSnapshot.id)
         ).all()
         return {round_number: source for round_number, source in rows}
 
@@ -130,10 +131,11 @@ class DataStatusService:
     def _latest_attempts(self, season: int) -> dict[int, SourceSnapshot]:
         rows = self._session.execute(
             select(Event.round_number, SourceSnapshot)
+            .options(defer(SourceSnapshot.raw_content))
             .join(SourceSnapshot, SourceSnapshot.event_id == Event.id)
             .join(Season, Event.season_id == Season.id)
             .where(Season.year == season)
-            .order_by(SourceSnapshot.fetched_at)
+            .order_by(SourceSnapshot.fetched_at, SourceSnapshot.id)
         ).all()
         return {round_number: source for round_number, source in rows}
 

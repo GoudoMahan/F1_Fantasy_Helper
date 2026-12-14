@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -86,6 +86,25 @@ def test_unknown_asset_returns_not_found() -> None:
     # Assert
     assert response.status_code == 404
     assert response.json()["detail"] == "Asset not found"
+
+
+def test_coverage_and_asset_reads_skip_raw_snapshot_payloads() -> None:
+    factory = _session_factory()
+    with factory() as session:
+        load_seed(session, SEED_PATH)
+        engine = session.get_bind()
+    statements = []
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def record_sql(_conn, _cursor, statement, *_args):
+        statements.append(statement)
+
+    with TestClient(create_app(session_factory=factory, clock=lambda: NOW)) as client:
+        for path in ("/api/ingestion/status", "/api/assets?season=2026&kind=driver",
+                     "/api/assets/1", "/api/meta/status?season=2026"):
+            assert client.get(path).status_code == 200
+    assert any("source_snapshots" in sql for sql in statements)
+    assert all("raw_content" not in sql for sql in statements)
 
 
 def _seeded_client() -> TestClient:
