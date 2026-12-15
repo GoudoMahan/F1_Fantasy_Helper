@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { BacktestMode, ForecastStrategy } from "../api/intelligenceTypes";
 import { useBacktest } from "../api/queries";
 import { BacktestPanel } from "./BacktestPanel";
+import { DecisionReplay } from "./DecisionReplay";
 import { ForecastBacktestReview } from "./ForecastBacktestReview";
 import { ForecastReviewPanel } from "./ForecastReviewPanel";
 
@@ -33,17 +34,25 @@ export function BacktestSection({ strategy, historical, mode, setMode }: Section
     <BacktestPanel strategy={strategy} backtest={backtest} historical={historical} />
     {mode === "strict"
       ? <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
-      : backtest.data && <ReplayDetails key={mode} mode={mode} report={backtest.data} />}
+      : <ReplayDetails key={mode} mode={mode} report={backtest.data} />}
   </>;
 }
 
 type Report = NonNullable<ReturnType<typeof useBacktest>["data"]>;
 
-function ReplayDetails({ mode, report }: { mode: BacktestMode; report: Report }) {
+function ReplayDetails({ mode, report }: { mode: BacktestMode; report?: Report }) {
   const [selected, setSelected] = useState<number | null>(null);
-  return <section className="forecast-review panel" aria-label="逐站复盘">
-    <header className="forecast-review__heading"><div><span>ROUND REVIEW</span><h2>逐站复盘</h2></div></header>
-    <ForecastBacktestReview mode={mode} rounds={[...report.roundDetails].reverse()}
-      selectedRound={selected} onSelectRound={setSelected} />
-  </section>;
+  const [decision, setDecision] = useState<number | null>(null);
+  const latest = report?.roundDetails.at(-1)?.targetRound;
+  return <>
+    {report && <section className="forecast-review panel" aria-label="逐站复盘">
+      <header className="forecast-review__heading"><div><span>ROUND REVIEW</span><h2>逐站复盘</h2></div></header>
+      <ForecastBacktestReview mode={mode} rounds={[...report.roundDetails].reverse()}
+        selectedRound={selected} onSelectRound={n => { setSelected(n); setDecision(n); }} />
+    </section>}
+    {mode === "reconstructed" && <DecisionReplay roundNumber={decision ?? latest} onSelect={n => {
+      setDecision(n);
+      if (report?.roundDetails.some(row => row.targetRound === n)) setSelected(n);
+    }} />}
+  </>;
 }

@@ -10,6 +10,7 @@ import {
 } from "../api/queries";
 import { LoadState } from "../components/LoadState";
 import { BudgetPlanner } from "../components/BudgetPlanner";
+import { AdviceComparison } from "../components/AdviceComparison";
 import { ChipReplay } from "../components/ChipReplay";
 import { TeamBudget, useTeamBudget } from "../components/TeamBudget";
 import { formatChip, TeamStrategyEditor } from "../components/TeamStrategyEditor";
@@ -26,6 +27,7 @@ export function MyTeamsPage() {
   const error = (drivers.error ?? constructors.error ?? teams.error) as Error | null;
   if (loading || error) return <LoadState loading={loading} error={error} />;
   const editingTeam = teams.data?.items.find((team) => team.id === editTeamId);
+  const advisedTeam = teams.data?.items.find(team => team.id === adviceTeamId);
   const removeTeam = (id: number) => deleteTeam.mutate(id, {
     onSuccess: () => {
       setAdviceTeamId((current) => current === id ? null : current);
@@ -38,7 +40,8 @@ export function MyTeamsPage() {
       <TeamBuilder drivers={drivers.data?.items ?? []} constructors={constructors.data?.items ?? []} />
       <SavedTeams teams={teams.data?.items ?? []} onAdvice={setAdviceTeamId} onEdit={setEditTeamId} onDelete={removeTeam} />
       {editingTeam ? <TeamStrategyEditor key={editingTeam.id} team={editingTeam} drivers={drivers.data?.items ?? []} onClose={() => setEditTeamId(null)} /> : null}
-      {adviceTeamId !== null ? <AdvicePanel loading={advice.isFetching} error={advice.error as Error | null} advice={advice.data} /> : null}
+      {advisedTeam && <AdvicePanel team={advisedTeam} assets={[...(drivers.data?.items ?? []), ...(constructors.data?.items ?? [])]}
+        loading={advice.isFetching} error={advice.error} advice={advice.data} />}
     </div>
   );
 }
@@ -127,7 +130,9 @@ function SavedTeam({ team, onAdvice, onEdit, onDelete }: { team: PersonalTeam } 
   );
 }
 
-function AdvicePanel({ loading, error, advice }: { loading: boolean; error: Error | null; advice?: PersonalAdvice }) {
+function AdvicePanel({ loading, error, advice, team, assets }: {
+  loading: boolean; error: Error | null; advice?: PersonalAdvice; team: PersonalTeam; assets: AssetItem[];
+}) {
   if (error instanceof ApiError && error.status === 404) {
     return <p className="panel" role="status">暂无转会建议。请检查下一站预测是否已开放，以及阵容中的资产是否仍可用。</p>;
   }
@@ -139,7 +144,7 @@ function AdvicePanel({ loading, error, advice }: { loading: boolean; error: Erro
       <div className="advice-metrics"><strong className={advice.conservativeNetGain >= 0 ? "positive" : "negative"}>保守净收益 {signed(advice.conservativeNetGain)} PTS</strong><span>转会扣分 {advice.transferPenalty} PTS</span><span>不确定性缓冲 {advice.uncertaintyBuffer.toFixed(1)} PTS</span></div>
       <p>当前 {advice.currentExpected.toFixed(1)} → 候选 {advice.recommendedExpected.toFixed(1)} PTS</p>
       <p>扣分后净收益 {signed(advice.rawPointGain - advice.transferPenalty)} PTS</p>
-      <small>预计积分不含倍率加成。Wildcard 和 Limitless 免转会扣分，Limitless 仅当轮不限预算。</small>
+      <AdviceComparison team={team} advice={advice} assets={assets} />
       {advice.action === "keep" && advice.transferCount > 0 && <h3>未采用的候选方案</h3>}
       {advice.transferCount > 0 && <div className="transfer-pairs"><AssetNames title="转出" assets={advice.outgoing} /><AssetNames title="转入" assets={advice.incoming} /></div>}
       <div className="strategy-advice"><h3>Boost · {advice.boostDriver.name}</h3><p>Chip · {advice.chipRecommendation ? formatChip(advice.chipRecommendation) : "保留"}</p><small>{advice.chipReason}</small></div>

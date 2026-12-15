@@ -55,6 +55,8 @@ it("creates a seven-asset team and shows transfer advice", async () => {
   expect(screen.getByText("转会扣分 0 PTS")).toBeVisible();
   expect(screen.getByText("当前 120.0 → 候选 128.0 PTS")).toBeVisible();
   expect(screen.getByText("扣分后净收益 +8.0 PTS")).toBeVisible();
+  expect(screen.getByText(/下站恢复原阵容/)).toBeVisible();
+  expect(screen.getByText("已设双倍：Driver 1，与建议一致。")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "删除" }));
   expect(await screen.findByText("还没有保存的阵容")).toBeVisible();
   expect(screen.queryByText("保守净收益 +6.0 PTS")).not.toBeInTheDocument();
@@ -73,6 +75,14 @@ it("resets budget when switching teams and handles unavailable advice", async ()
       return Response.json({ ...adviceFixture, teamId: 2, action: "keep", transferPenalty: 10,
         conservativeNetGain: -4 });
     }
+    if (input.toString() === "/api/budget-projections") {
+      const items = [...forecastFixture.drivers, ...forecastFixture.constructors].map(
+        ({ assetId, priceTenths }) => ({
+          assetId, priceTenths, changesTenths: [assetId === 6 ? -4 : 1], samples: [5],
+        }),
+      );
+      return Response.json({ season: 2026, throughRound: 10, seasonEnded: false, items });
+    }
     return fallback(input);
   }));
   renderWithProviders(<MyTeamsPage />);
@@ -89,6 +99,36 @@ it("resets budget when switching teams and handles unavailable advice", async ()
   fireEvent.click(advice[1]);
   expect(await screen.findByText("未采用的候选方案")).toBeVisible();
   expect(screen.getByText("扣分后净收益 -2.0 PTS")).toBeVisible();
+  expect(screen.getByText("预计净分").closest("tr")).toHaveTextContent("120.0118.0");
+  expect(await screen.findByText("116.7M")).toBeVisible();
+  expect(screen.getByText("预计下站预算").closest("tr")).toHaveTextContent("116.7M116.2M");
+  expect(screen.getByText(/扣分后不足以覆盖不确定性/)).toBeVisible();
+});
+
+it("restores the original budget after Limitless and skips projections at the finale", async () => {
+  const team = { id: 1, name: "A", assetIds: [1, 2, 3, 4, 5, 7, 8], totalCostTenths: 800,
+    budgetTenths: 1000, freeTransfers: 2, boostedDriverId: 5, activeChip: "limitless", usedChips: [] };
+  const fallback = createHandler(() => [team], () => {});
+  let targetRound = 11;
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    if (String(input).endsWith("/advice")) return Response.json({ ...adviceFixture, targetRound });
+    if (String(input).endsWith("/budget-projections")) return Response.json({
+      season: 2026, throughRound: 10, seasonEnded: false,
+      items: team.assetIds.map(assetId => ({ assetId, priceTenths: assetId < 7 ? 100 : 150,
+        changesTenths: [-0.5], samples: [5] })),
+    });
+    return fallback(input);
+  });
+  const first = renderWithProviders(<MyTeamsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "查看转会建议" }));
+  expect(await screen.findAllByText("99.6M")).toHaveLength(2);
+  expect(screen.getByText("已设双倍：Driver 5，建议改为 Driver 1。")).toBeVisible();
+  first.unmount();
+  targetRound = 23;
+  renderWithProviders(<MyTeamsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "查看转会建议" }));
+  expect(await screen.findByText(/赛季收官/)).toBeVisible();
+  expect(screen.queryByText("预计下站预算")).toBeNull();
 });
 
 function createHandler(getTeams: () => unknown[], setTeams: (teams: unknown[]) => void) {

@@ -1,7 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { request } from "../api/client";
+import { projectedChange, useBudgetProjections } from "./budgetProjection";
 import type { PersonalTeam } from "../api/intelligenceTypes";
 import { useAssets } from "../api/queries";
 import type { AssetItem } from "../api/types";
@@ -84,13 +83,6 @@ function BudgetTable({ rows }: { rows: [string, string][] }) {
   );
 }
 
-interface Projections {
-  season: number;
-  throughRound: number;
-  seasonEnded: boolean;
-  items: { assetId: number; priceTenths: number; changesTenths: number[]; samples: number[] }[];
-}
-
 interface HistoricalProps {
   held: AssetItem[];
   adjusted: AssetItem[] | null;
@@ -99,25 +91,14 @@ interface HistoricalProps {
 }
 
 function HistoricalBudget({ held, adjusted, unavailable, difference }: HistoricalProps) {
-  const query = useQuery({
-    queryKey: ["assets", "budget-projections"],
-    queryFn: ({ signal }) => request<Projections>("/api/budget-projections", { signal }),
-  });
+  const query = useBudgetProjections();
   if (query.isPending) return <p role="status">正在读取历史样本…</p>;
   if (query.isError) return <p role="alert">历史估算暂不可用，可切回手动假设。</p>;
-  const { season, throughRound, seasonEnded, items } = query.data;
-  const byId = new Map(items.map((item) => [item.assetId, item]));
+  const data = query.data;
+  const { season, throughRound, seasonEnded } = data;
   function estimate(assets: AssetItem[], index: number) {
-    let total = 0;
-    for (const asset of assets) {
-      const projection = byId.get(asset.id);
-      if (!projection) return "样本不足";
-      if (projection.priceTenths !== asset.priceTenths) return "价格已过期";
-      const change = projection.changesTenths[index];
-      if (!(projection.samples[index] >= 5) || !Number.isFinite(change)) return "样本不足";
-      total += change;
-    }
-    return gap(difference + Math.sign(total) * Math.round(Math.abs(total)));
+    const change = projectedChange(data, assets, index);
+    return typeof change === "number" ? gap(difference + change) : change;
   }
   return <>
     <p>{season} 赛季 · 截至 R{throughRound}{seasonEnded && " · 赛季已结束，仅供历史推演，不代表下一赛季预测。"}</p>
