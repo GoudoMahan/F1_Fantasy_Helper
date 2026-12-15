@@ -4,6 +4,7 @@
 
 - [R1 澳洲站 · 33 项开价、预测区间、实际积分及误差](opening_forecast.csv)
 - [R1–R23 · 各站误差、方向命中、阵容、双倍和净分](season_comparison.csv)
+- [同一持仓下的换人门槛、双倍与下站预算验证](decision-policy.md)
 - 在 backend 目录下运行 `..\.venv\Scripts\python.exe -X utf8 -m app.jobs.season_comparison` 可重算汇总与逐站决策。只读取已提交的 rounds.csv，不需要主数据库或网络，不更新正式预测。模拟不等于历史实盘。
 
 ## R1：独立冷启动
