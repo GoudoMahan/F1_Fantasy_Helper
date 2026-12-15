@@ -1,0 +1,24 @@
+round,observations,base_MAE,candidate_MAE,base_bias,candidate_bias,base_coverage,candidate_coverage,base_width,candidate_width,base_price_hits,candidate_price_hits,hold,base_net,joint_net,candidate_net,candidate_minus_hold,candidate_cost_M,candidate_fee,candidate_boost,candidate_assets
+1,33,,14.642,,+2.127,,72.73%,,36.37,,,,204,204,204,,99.0,0,Max Verstappen,Alpine|Esteban Ocon|Lance Stroll|Max Verstappen|Mercedes|Nico Hulkenberg|Oliver Bearman
+2,33,19.424,19.581,-10.515,-9.718,30.30%,33.33%,25.72,31.50,0/33,0/33,239,234,234,239,0,96.8,0,Max Verstappen,Alpine|Arvid Lindblad|Esteban Ocon|Gabriel Bortoleto|Max Verstappen|Mercedes|Oliver Bearman
+3,33,17.117,12.607,+3.505,+2.138,72.73%,81.82%,52.14,33.24,23/33,33/33,135,248,248,248,113,103.6,20,Kimi Antonelli,Arvid Lindblad|Ferrari|Kimi Antonelli|Liam Lawson|Mercedes|Oliver Bearman|Sergio Perez
+4,33,20.161,18.477,-4.117,-4.705,54.55%,54.55%,41.21,35.00,30/33,28/33,254,279,279,279,25,106.4,0,Kimi Antonelli,Esteban Ocon|Ferrari|Franco Colapinto|Kimi Antonelli|Liam Lawson|Mercedes|Sergio Perez
+5,33,14.485,12.888,+4.336,+3.066,75.76%,69.70%,49.24,38.20,27/33,25/33,314,314,314,314,0,109.7,0,Kimi Antonelli,Esteban Ocon|Ferrari|Franco Colapinto|Kimi Antonelli|Liam Lawson|Mercedes|Sergio Perez
+6,33,18.019,17.345,+9.335,+9.028,72.73%,51.52%,49.03,37.90,20/33,31/33,242,199,199,199,-43,112.6,0,Kimi Antonelli,Carlos Sainz|Ferrari|Franco Colapinto|Kimi Antonelli|Liam Lawson|Mercedes|Valtteri Bottas
+7,33,13.089,12.447,+3.072,+3.957,81.82%,81.82%,39.86,39.40,20/33,27/33,100,131,131,131,31,114.6,0,Kimi Antonelli,Ferrari|Franco Colapinto|Gabriel Bortoleto|Kimi Antonelli|Liam Lawson|Mercedes|Pierre Gasly
+8,33,9.776,9.392,-0.309,+1.100,81.82%,87.88%,40.48,39.76,22/33,25/33,236,218,218,217,-19,115.5,0,Lewis Hamilton,Esteban Ocon|Ferrari|Gabriel Bortoleto|Lewis Hamilton|Liam Lawson|Mercedes|Pierre Gasly
+9,33,16.553,15.538,-11.637,-10.405,60.61%,69.70%,39.77,39.29,20/33,28/33,332,332,332,320,-12,118.6,0,Kimi Antonelli,Arvid Lindblad|Ferrari|Franco Colapinto|Kimi Antonelli|Liam Lawson|Mercedes|Pierre Gasly
+10,33,12.535,11.935,+2.121,+1.326,78.79%,84.85%,39.90,39.30,21/33,29/33,209,214,214,187,-22,120.6,0,Lewis Hamilton,Esteban Ocon|Ferrari|Franco Colapinto|Gabriel Bortoleto|Lewis Hamilton|Mercedes|Pierre Gasly
+11,33,10.523,10.789,+1.025,+0.440,87.88%,84.85%,39.56,39.24,21/33,31/33,218,236,239,239,21,123.1,0,Kimi Antonelli,Ferrari|Franco Colapinto|Gabriel Bortoleto|Isack Hadjar|Kimi Antonelli|Liam Lawson|Mercedes
+12,32,11.992,11.832,+1.548,+1.094,81.25%,78.12%,39.33,39.17,24/31,22/31,,,,,,125.5,0,Kimi Antonelli,Esteban Ocon|Ferrari|Gabriel Bortoleto|Isack Hadjar|Kimi Antonelli|Liam Lawson|Mercedes
+13,33,18.242,16.691,-8.731,-8.592,54.55%,72.73%,39.03,38.83,18/33,27/33,,196,257,379,,99.4,0,Kimi Antonelli,Fernando Alonso|Franco Colapinto|Gabriel Bortoleto|Kimi Antonelli|Mercedes|Nico Hulkenberg|Racing Bulls
+14,33,12.168,10.743,+9.434,+8.274,84.85%,84.85%,39.79,39.37,23/33,29/33,136,190,190,190,54,100.0,0,Kimi Antonelli,Arvid Lindblad|Audi|Gabriel Bortoleto|Kimi Antonelli|Liam Lawson|Mercedes|Nico Hulkenberg
+15,32,15.750,15.482,+4.908,+5.197,81.25%,78.12%,40.17,39.66,20/31,28/31,,,,189,,104.8,0,Kimi Antonelli,Arvid Lindblad|Franco Colapinto|Gabriel Bortoleto|Kimi Antonelli|Mercedes|Nico Hulkenberg|Racing Bulls
+16,33,16.926,15.960,-7.358,-6.622,69.70%,69.70%,40.50,40.08,18/33,27/33,,216,216,200,,99.9,0,Kimi Antonelli,Audi|Esteban Ocon|Isack Hadjar|Kimi Antonelli|Mercedes|Nico Hulkenberg|Sergio Perez
+17,33,12.377,13.195,+3.867,+3.830,81.82%,81.82%,40.64,40.39,17/33,30/33,139,199,180,192,53,102.3,0,Kimi Antonelli,Arvid Lindblad|Kimi Antonelli|Liam Lawson|Mercedes|Nico Hulkenberg|Racing Bulls|Sergio Perez
+18,33,10.537,9.943,+1.006,+1.319,84.85%,78.79%,41.15,40.64,23/33,31/33,187,160,166,165,-22,105.5,0,Max Verstappen,Arvid Lindblad|Liam Lawson|Max Verstappen|Mercedes|Nico Hulkenberg|Racing Bulls|Sergio Perez
+19,32,12.487,12.298,+2.519,+2.738,81.25%,78.12%,41.67,40.99,22/32,29/32,,,,,,108.2,0,Kimi Antonelli,Arvid Lindblad|Esteban Ocon|Ferrari|Kimi Antonelli|Liam Lawson|Nico Hulkenberg|Racing Bulls
+20,32,10.236,9.096,-3.791,-2.966,96.88%,90.62%,41.18,40.82,20/32,25/32,,,,,,98.9,0,Kimi Antonelli,Ferrari|Gabriel Bortoleto|Kimi Antonelli|Liam Lawson|Racing Bulls|Ryo Hirakawa|Sergio Perez
+21,33,19.071,18.224,-11.306,-11.267,57.58%,57.58%,40.49,39.99,20/33,29/33,,146,177,177,,99.0,0,Max Verstappen,Alexander Albon|Ferrari|Gabriel Bortoleto|Liam Lawson|Max Verstappen|Racing Bulls|Sergio Perez
+22,33,11.068,9.800,+5.271,+3.617,93.94%,90.91%,41.82,40.60,18/33,28/33,142,126,131,126,-16,101.9,10,Max Verstappen,Ferrari|Franco Colapinto|Gabriel Bortoleto|Max Verstappen|Pierre Gasly|Racing Bulls|Sergio Perez
+23,33,10.621,10.495,+1.100,+0.283,81.82%,78.79%,40.38,40.12,19/33,27/33,146,170,121,121,-25,101.9,10,Kimi Antonelli,Audi|Carlos Sainz|Gabriel Bortoleto|Kimi Antonelli|Mercedes|Pierre Gasly|Sergio Perez
