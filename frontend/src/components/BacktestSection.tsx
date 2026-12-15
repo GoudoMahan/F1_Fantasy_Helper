@@ -15,11 +15,12 @@ const options = [
 interface SectionProps {
   strategy: ForecastStrategy;
   historical?: boolean;
+  controls?: React.ReactNode;
   mode: BacktestMode;
   setMode: (mode: BacktestMode) => void;
 }
 
-export function BacktestSection({ strategy, historical, mode, setMode }: SectionProps) {
+export function BacktestSection({ strategy, historical, mode, setMode, controls }: SectionProps) {
   const backtest = useBacktest(strategy, mode);
   return <>
     <section className="panel forecast-toolbar" aria-label="回测数据来源">
@@ -33,10 +34,12 @@ export function BacktestSection({ strategy, historical, mode, setMode }: Section
     </section>
     {mode === "strict"
       ? <>
+        {controls}
         <BacktestPanel strategy={strategy} backtest={backtest} historical={historical} />
         <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
       </>
       : <ReplayDetails key={mode} mode={mode} report={backtest.data}>
+        {controls}
         <BacktestPanel strategy={strategy} backtest={backtest} historical={historical} />
       </ReplayDetails>}
   </>;
@@ -55,7 +58,7 @@ function ReplayDetails({ mode, report, children }: { mode: BacktestMode; report?
     }} />}
     {children}
     {report && <section className="forecast-review panel" aria-label="逐站复盘">
-      <header className="forecast-review__heading"><div><span>ROUND REVIEW</span><h2>逐站复盘</h2></div></header>
+      <header className="forecast-review__heading"><div><h2>逐站复盘</h2></div></header>
       <ForecastBacktestReview mode={mode} rounds={[...report.roundDetails].reverse()}
         selectedRound={selected} onSelectRound={n => { setSelected(n); setDecision(n); }} />
     </section>}

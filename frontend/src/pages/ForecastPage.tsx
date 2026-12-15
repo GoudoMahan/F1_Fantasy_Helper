@@ -40,8 +40,8 @@ export function ForecastPage() {
           <p>{isDemo ? "2026 赛季已结束。想知道换人值不值？选「全年模拟」，再选分站和起始预算，比较实际净分。" : "暂无下一站预测。选择「全年模拟」查看换人得失。"}</p>
           <Link className="guide-link" to="/guide">第一次使用？跟着三个例子看懂净分</Link>
         </header>
-        <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
-        <BacktestSection strategy={strategy} mode={mode} setMode={setMode} historical />
+        <BacktestSection strategy={strategy} mode={mode} setMode={setMode} historical
+          controls={<ForecastToolbar strategy={strategy} onStrategy={setStrategy} />} />
         {isDemo && <DemoBoost />}
       </div>
     );
@@ -72,7 +72,7 @@ export function ForecastPage() {
       <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
       <ForecastRankings drivers={forecast.data.drivers} constructors={forecast.data.constructors} />
       <section className="forecast-recommendations panel" aria-label="推荐阵容">
-        <div className="panel__heading"><div><span>LINEUP OPTIMIZER</span><h2>推荐阵容</h2></div></div>
+        <div className="panel__heading"><div><h2>推荐阵容</h2></div></div>
         {!currentRecommendation ? <p className="forecast-recommendations__state" role="status">尚未生成当前策略的推荐阵容。点击后才会保存本次推荐。</p> : null}
         {isGenerating ? <p className="forecast-recommendations__state" role="status">正在搜索推荐阵容…</p> : null}
         {currentRecommendation?.status === "error" ? <div className="forecast-recommendations__state" role="alert">{currentRecommendation.error.message}</div> : null}
@@ -97,7 +97,7 @@ function ForecastHeader({ forecast }: { forecast: ForecastData }) {
     : `阵容锁定 ${formatUtc(forecast.lockAt)} · ${lockLabel(forecast.lockSession)}前可调整`;
   return (
     <header className="page-header page-header--split">
-      <div><p className="kicker">NEXT RACE · ROUND {forecast.targetRound}</p><h1>下一站预测</h1><p><span>{forecast.eventName}</span> · 可解释基准模型</p><p>{lockStatus}</p></div>
+      <div><p className="kicker">第 {forecast.targetRound} 站</p><h1>下一站预测</h1><p><span>{forecast.eventName}</span> · 可解释基准模型</p><p>{lockStatus}</p></div>
       <DataFreshness source={forecast.source} />
     </header>
   );
@@ -131,7 +131,7 @@ function ConstraintPanel({ assets, state }: { assets: ForecastItem[]; state: Con
   };
   return (
     <section className="panel forecast-locks">
-      <div className="panel__heading"><div><span>CONSTRAINTS</span><h2>锁定与排除</h2></div><small>锁定 {state.lockedIds.length} · 排除 {state.excludedIds.length}</small></div>
+      <div className="panel__heading"><div><h2>锁定与排除</h2></div><small>锁定 {state.lockedIds.length} · 排除 {state.excludedIds.length}</small></div>
       <div className="constraint-list">{assets.map((asset) => <ConstraintRow key={asset.assetId} asset={asset} locked={state.lockedIds.includes(asset.assetId)} excluded={state.excludedIds.includes(asset.assetId)} onLock={() => select(asset.assetId, "lock")} onExclude={() => select(asset.assetId, "exclude")} />)}</div>
     </section>
   );
