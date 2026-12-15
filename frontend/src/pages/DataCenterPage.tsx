@@ -3,6 +3,7 @@ import { formatUtc } from "../api/formatUtc";
 import { useDataStatus } from "../api/queries";
 import { LoadState } from "../components/LoadState";
 import { SeasonRunPanel } from "../components/SeasonRunPanel";
+import { isDemo } from "../demo";
 
 const phaseLabels: Record<SnapshotPhase, string> = {
   unknown: "未知",
@@ -31,7 +32,7 @@ export function DataCenterPage() {
       <CoverageRail events={events} />
       <CoverageSummary completed={completed} refreshableIncomplete={refreshableIncomplete} upcoming={upcoming} />
       <CoverageTable events={events} />
-      <SeasonRunPanel />
+      {!isDemo && <SeasonRunPanel />}
     </div>
   );
 }

@@ -11,6 +11,10 @@ export class ApiError extends Error {
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  if (import.meta.env.MODE === "demo") {
+    const { demoRequest } = await import("./pages");
+    return await demoRequest(path, init) as T;
+  }
   let response: Response;
   try {
     response = await fetch(path, init);

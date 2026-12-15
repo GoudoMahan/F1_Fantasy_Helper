@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { lazy, Suspense } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+import { isDemo } from "./demo";
 
 import { AppShell } from "./layout/AppShell";
 import { AssetsPage } from "./pages/AssetsPage";
@@ -18,14 +19,16 @@ const AssetDetailPage = lazy(() =>
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, retry: 1 },
+    queries: { staleTime: 30_000, retry: isDemo ? false : 1 },
   },
 });
+
+const Router = isDemo ? HashRouter : BrowserRouter;
 
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
+      <Router>
         <AppShell>
           <Suspense fallback={<div className="load-state">正在加载页面…</div>}>
             <Routes>
@@ -40,7 +43,7 @@ export function App() {
             </Routes>
           </Suspense>
         </AppShell>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   );
 }

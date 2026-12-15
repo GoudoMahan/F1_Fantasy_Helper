@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isDemo } from "../demo";
 
 import { ApiError } from "../api/client";
 import type { PersonalAdvice, PersonalTeam } from "../api/intelligenceTypes";
@@ -33,7 +34,7 @@ export function MyTeamsPage() {
   });
   return (
     <div className="page teams-page">
-      <header className="page-header"><p className="kicker">LOCAL GARAGE</p><h1>我的阵容</h1><p>最多保存三套本地阵容；不会连接或保存 F1 账号信息。</p></header>
+      <header className="page-header"><p className="kicker">LOCAL GARAGE</p><h1>我的阵容</h1><p>{isDemo ? "最多保存三套阵容，仅存于当前浏览器。按赛季末价格选人，保存后可模拟预算、复盘 Chip。清除站点数据会删除阵容。" : "最多保存三套本地阵容；不会连接或保存 F1 账号信息。"}</p></header>
       <TeamBuilder drivers={drivers.data?.items ?? []} constructors={constructors.data?.items ?? []} />
       <SavedTeams teams={teams.data?.items ?? []} onAdvice={setAdviceTeamId} onEdit={setEditTeamId} onDelete={removeTeam} />
       {editingTeam ? <TeamStrategyEditor key={editingTeam.id} team={editingTeam} drivers={drivers.data?.items ?? []} onClose={() => setEditTeamId(null)} /> : null}
@@ -119,7 +120,7 @@ function SavedTeam({ team, onAdvice, onEdit, onDelete }: { team: PersonalTeam } 
   return (
     <article className="saved-team panel">
       <div><span className="kicker">TEAM {String(team.id).padStart(2, "0")}</span><h3>{team.name}</h3><p>7 个资产 · {(team.totalCostTenths / 10).toFixed(1)}M · 预算 {(team.budgetTenths / 10).toFixed(1)}M · {team.freeTransfers} 次免费转会</p>{team.activeChip ? <p>当前 Chip · {formatChip(team.activeChip)}</p> : null}{team.usedChips.length ? <p>已用 · {team.usedChips.map(formatChip).join("、")}</p> : null}</div>
-      <div className="team-actions"><button onClick={() => onEdit(team.id)}>编辑策略</button><button onClick={() => onAdvice(team.id)}>查看转会建议</button><button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
+      <div className="team-actions"><button onClick={() => onEdit(team.id)}>编辑策略</button>{!isDemo && <button onClick={() => onAdvice(team.id)}>查看转会建议</button>}<button className="danger-button" onClick={() => onDelete(team.id)}>删除</button></div>
       <BudgetPlanner key={`${team.id}-${team.budgetTenths}-${team.assetIds.join(",")}`} team={team} />
       <ChipReplay team={team} />
     </article>

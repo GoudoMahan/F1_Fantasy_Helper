@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
+import { isDemo } from "../demo";
 
 const navigation = [
   ["/", "总览", "总览"],
   ["/assets", "车手与车队", "资产"],
   ["/compare", "对比", "对比"],
   ["/data", "数据中心", "数据"],
-  ["/forecast", "预测", "预测"],
+  ["/forecast", isDemo ? "预测复盘" : "预测", isDemo ? "复盘" : "预测"],
   ["/my-teams", "我的阵容", "阵容"],
   ["/rules", "规则", "规则"],
 ];
@@ -32,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar__foot">
-          <span className="status-dot" /> 本地运行
+          <span className="status-dot" /> {isDemo ? "2026 · 全季演示" : "本地运行"}
         </div>
       </aside>
       <main className="workspace">{children}</main>

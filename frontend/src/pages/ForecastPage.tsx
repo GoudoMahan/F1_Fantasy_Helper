@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { isDemo } from "../demo";
+import { DemoBoost } from "../components/DemoBoost";
 
 import { ApiError } from "../api/client";
 import type { ForecastItem, ForecastStrategy, RecommendationSet } from "../api/intelligenceTypes";
@@ -35,10 +37,11 @@ export function ForecastPage() {
       <div className="page forecast-page">
         <header className="page-header">
           <h1>历史预测复盘</h1>
-          <p>暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。</p>
+          <p>{isDemo ? "2026 赛季已结束。23 站赛果均可查，只有 R13 和 R15 满足锁阵前回测要求。" : "暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。"}</p>
         </header>
         <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
         <BacktestPanel strategy={strategy} backtest={backtest} historical />
+        {isDemo && <DemoBoost />}
         <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
       </div>
     );

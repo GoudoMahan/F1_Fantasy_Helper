@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { isDemo } from "../demo";
 
 import { useAssets, useSeasonStatus } from "../api/queries";
 import { DataFreshness } from "../components/DataFreshness";
@@ -22,7 +23,7 @@ export function OverviewPage() {
         <div>
           <p className="kicker">2026 · SEASON CONTROL</p>
           <h1>F1 Fantasy Helper</h1>
-          <p>用可追溯的数据观察积分、价格与阵容取舍。</p>
+          <p>{isDemo ? "2026 全季 · 23 站已完赛。查看逐站积分和价格，或在「我的阵容」模拟预算与 Chip。" : "用可追溯的数据观察积分、价格与阵容取舍。"}</p>
         </div>
         <DataFreshness source={status.data.source} />
       </header>
@@ -44,7 +45,7 @@ export function OverviewPage() {
 
       <section className="panel">
         <div className="panel__heading">
-          <div><span>LIVE CLASSIFICATION</span><h2>车手积分榜</h2></div>
+          <div><span>{isDemo ? "FINAL CLASSIFICATION" : "LIVE CLASSIFICATION"}</span><h2>车手积分榜</h2></div>
           <Link to="/compare">进入对比工具</Link>
         </div>
         <div className="leaderboard">

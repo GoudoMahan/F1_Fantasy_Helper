@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isDemo } from "../demo";
 
 import type { ForecastStrategy } from "../api/intelligenceTypes";
 import { useForecastReviews } from "../api/queries";
@@ -22,7 +23,7 @@ export function ForecastReviewPanel({ strategy, enabled = true }: ForecastReview
         <div><span>DECISION REVIEW</span><h2>逐站复盘</h2></div>
         <div className="review-tabs" role="group" aria-label="复盘类型">
           <TabButton active={tab === "backtest"} onClick={() => setTab("backtest")}>模型回测</TabButton>
-          <TabButton active={tab === "saved"} onClick={() => setTab("saved")}>真实推荐</TabButton>
+          {!isDemo && <TabButton active={tab === "saved"} onClick={() => setTab("saved")}>真实推荐</TabButton>}
         </div>
       </header>
       <ReviewBody tab={tab} reviews={reviews} selectedRound={selectedRound} onSelectRound={setSelectedRound} />
