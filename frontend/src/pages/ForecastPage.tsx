@@ -3,14 +3,13 @@ import { isDemo } from "../demo";
 import { DemoBoost } from "../components/DemoBoost";
 
 import { ApiError } from "../api/client";
-import type { ForecastItem, ForecastStrategy, RecommendationSet } from "../api/intelligenceTypes";
+import type { BacktestMode, ForecastItem, ForecastStrategy, RecommendationSet } from "../api/intelligenceTypes";
 import { formatUtc } from "../api/formatUtc";
-import { useBacktest, useForecast, useOptimizeLineup } from "../api/queries";
-import { BacktestPanel } from "../components/BacktestPanel";
+import { useForecast, useOptimizeLineup } from "../api/queries";
+import { BacktestSection } from "../components/BacktestSection";
 import { DataFreshness } from "../components/DataFreshness";
 import { ExplanationList } from "../components/ExplanationList";
 import { ForecastInterval } from "../components/ForecastInterval";
-import { ForecastReviewPanel } from "../components/ForecastReviewPanel";
 import { ForecastRankings } from "../components/ForecastRankings";
 import { LineupCard } from "../components/LineupCard";
 import { LoadState } from "../components/LoadState";
@@ -25,24 +24,23 @@ type RecommendationState =
   | { status: "error"; error: Error };
 
 export function ForecastPage() {
+  const [mode, setMode] = useState<BacktestMode>(isDemo ? "reconstructed" : "strict");
   const [strategy, setStrategy] = useState<ForecastStrategy>("balanced");
   const [lockedIds, setLockedIds] = useState<number[]>([]);
   const [excludedIds, setExcludedIds] = useState<number[]>([]);
   const [recommendations, setRecommendations] = useState<Partial<Record<ForecastStrategy, RecommendationState>>>({});
   const forecast = useForecast(strategy);
-  const backtest = useBacktest(strategy);
   const optimize = useOptimizeLineup();
   if (forecast.error instanceof ApiError && forecast.error.status === 404) {
     return (
       <div className="page forecast-page">
         <header className="page-header">
           <h1>历史预测复盘</h1>
-          <p>{isDemo ? "2026 赛季已结束。23 站赛果均可查，只有 R13 和 R15 满足锁阵前回测要求。" : "暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。"}</p>
+          <p>{isDemo ? "2026 赛季已结束。可切换策略和数据来源，查看逐站误差与区间覆盖率。" : "暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。"}</p>
         </header>
         <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
-        <BacktestPanel strategy={strategy} backtest={backtest} historical />
+        <BacktestSection strategy={strategy} mode={mode} setMode={setMode} historical />
         {isDemo && <DemoBoost />}
-        <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
       </div>
     );
   }
@@ -79,8 +77,7 @@ export function ForecastPage() {
         <button className="primary-button" onClick={generate} disabled={isGenerating || forecast.data.isLocked}>{forecast.data.isLocked ? "阵容已锁定" : isGenerating ? "正在搜索…" : "生成推荐阵容"}</button>
         {currentRecommendation?.status === "success" ? currentRecommendation.data.lineups.map((lineup, index) => <LineupCard key={`${lineup.objective}-${index}`} lineup={lineup} rank={index + 1} />) : null}
       </section>
-      <BacktestPanel strategy={strategy} backtest={backtest} />
-      <ForecastReviewPanel strategy={strategy} enabled={backtest.fetchStatus === "idle"} />
+      <BacktestSection strategy={strategy} mode={mode} setMode={setMode} />
       <ConstraintPanel assets={[...forecast.data.drivers, ...forecast.data.constructors]} state={constraints} />
       <section className="forecast-grid" aria-label="重点资产预测">
         {forecast.data.drivers.slice(0, 4).map((asset) => <ForecastAssetCard key={asset.assetId} asset={asset} />)}

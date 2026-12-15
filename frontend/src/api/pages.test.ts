@@ -30,5 +30,5 @@ it("keeps demo teams off the network and calculates actual Chip gains from publi
   expect(await request(path)).toEqual({ items: [] });
   await expect(request("/api/ingestion/refresh", { method: "POST" })).rejects.toMatchObject({ status: 405 });
   expect(get).toHaveBeenCalledTimes(1);
-  expect(get.mock.calls[0]).toEqual(["/snapshot.json?v=20261215"]);
+  expect(get.mock.calls[0]).toEqual(["/snapshot.json?v=20261215-replay"]);
 });

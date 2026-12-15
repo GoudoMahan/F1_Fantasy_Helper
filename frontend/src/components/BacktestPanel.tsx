@@ -1,3 +1,4 @@
+import { ApiError } from "../api/client";
 import type { ForecastStrategy } from "../api/intelligenceTypes";
 import { useGenerateForecast } from "../api/queries";
 import type { useBacktest } from "../api/queries";
@@ -11,10 +12,13 @@ interface BacktestPanelProps {
 export function BacktestPanel({ strategy, backtest, historical }: BacktestPanelProps) {
   const generation = useGenerateForecast();
   if (backtest.isPending) {
-    return <section className="backtest-panel panel" aria-busy="true">正在计算无泄漏回测…</section>;
+    return <section className="backtest-panel panel" aria-busy="true">正在计算逐站结果…</section>;
   }
   if (backtest.error || !backtest.data) {
-    return <section className="backtest-panel panel" role="alert">暂无可用的锁定前历史快照</section>;
+    const empty = backtest.error instanceof ApiError && backtest.error.status === 404;
+    return <section className="backtest-panel panel" role="alert">
+      {empty ? "此模式暂无可用的历史样本" : "回测加载失败，请稍后重试"}
+    </section>;
   }
   return (
     <section className="backtest-panel panel" aria-label="模型回测">
@@ -30,11 +34,15 @@ type Report = NonNullable<ReturnType<typeof useBacktest>["data"]>;
 type Generation = ReturnType<typeof useGenerateForecast>;
 
 function BacktestHeading({ report }: { report: Report }) {
+  const numbers = report.targetRounds;
+  const consecutive = numbers.every((n, i) => n === numbers[0] + i);
+  const rounds = consecutive && numbers.length > 3
+    ? `${numbers[0]}–${numbers[numbers.length - 1]}` : numbers.join("、");
   return (
     <div>
       <span>ROLLING BACKTEST</span>
       <strong>{report.observationCount} 个历史观测</strong>
-      <small>Round {report.targetRounds.join("、")} · 仅计入锁定前已有上站最终成绩的样本</small>
+      <small>Round {rounds} · 共 {numbers.length} 站</small>
       {report.stale && <small role="status">更新失败，显示上次缓存的回测结果</small>}
     </div>
   );

@@ -9,6 +9,7 @@ import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 import { request } from "./client";
 import type { ForecastReviewCollection } from "./forecastReviewTypes";
 import type {
+  BacktestMode,
   BacktestReport,
   CreatePersonalTeam,
   ForecastCollection,
@@ -71,11 +72,16 @@ export function useForecast(strategy: ForecastStrategy) {
 
 export function useBacktest(
   strategy: ForecastStrategy,
+  mode: BacktestMode = "strict",
 ): UseQueryResult<BacktestReport, Error> {
+  const suffix = mode === "strict" ? "" : `&mode=${mode}`;
   return useQuery({
-    queryKey: ["forecast-backtest", season, strategy],
-    queryFn: () =>
-      request<BacktestReport>(`/api/forecasts/backtest?strategy=${strategy}`),
+    queryKey: ["forecast-backtest", season, strategy, mode],
+    queryFn: async () => {
+      const report = await request<BacktestReport>(`/api/forecasts/backtest?strategy=${strategy}${suffix}`);
+      if ((report.mode ?? "strict") !== mode) throw new Error("回测模式不匹配，请更新服务");
+      return report;
+    },
   });
 }
 

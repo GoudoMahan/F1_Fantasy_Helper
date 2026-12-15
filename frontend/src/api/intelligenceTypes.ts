@@ -1,3 +1,4 @@
+import type { BacktestRoundDetail } from "./forecastReviewTypes";
 import type { AssetKind, FantasyLockSession, SourceStatus } from "./types";
 
 export type ForecastStrategy = "stable" | "balanced" | "aggressive";
@@ -48,7 +49,11 @@ export interface ForecastCollection {
   source: SourceStatus;
 }
 
+export type BacktestMode = "strict" | "reconstructed" | "archive";
+
 export interface BacktestReport {
+  mode: BacktestMode;
+  roundDetails: BacktestRoundDetail[];
   observationCount: number;
   mae: number;
   bias: number;

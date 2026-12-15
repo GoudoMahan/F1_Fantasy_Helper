@@ -15,7 +15,7 @@ export interface BacktestMiss {
   p10: number;
   p90: number;
   withinInterval: boolean;
-  predictedPriceDirection: PriceDirectionLabel;
+  predictedPriceDirection: PriceDirectionLabel | null;
   actualPriceDirection: PriceDirectionLabel | null;
 }
 

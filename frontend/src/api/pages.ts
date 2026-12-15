@@ -8,7 +8,7 @@ let pending: Promise<Snapshot> | undefined;
 const key = "F1_Fantasy_Helper:2026:teams";
 
 async function load() {
-  const response = await fetch(import.meta.env.BASE_URL + "snapshot.json?v=20261215");
+  const response = await fetch(import.meta.env.BASE_URL + "snapshot.json?v=20261215-replay");
   if (!response.ok) throw new ApiError("无法读取演示快照", response.status);
   return await response.json() as Snapshot;
 }

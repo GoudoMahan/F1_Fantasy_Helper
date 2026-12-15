@@ -16,6 +16,30 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("separates reconstructed and archived rounds from strict reviews", async () => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const path = String(input);
+    if (path.includes("/backtest")) {
+      const mode = new URL(path, "http://localhost").searchParams.get("mode") ?? "strict";
+      const targetRound = mode === "archive" ? (path.includes("stable") ? 16 : 14) : 2;
+      const detail = { ...forecastReviewsFixture.backtestRounds[0], targetRound };
+      return Response.json({ ...backtestFixture, mode, roundDetails: [detail], targetRounds: [targetRound] });
+    }
+    if (path.includes("/reviews")) return Response.json(forecastReviewsFixture);
+    return new Response(null, { status: 404 });
+  });
+  renderWithProviders(<ForecastPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "全年模拟" }));
+  expect(await screen.findByRole("option", { name: "Round 2" })).toBeVisible();
+  expect(screen.queryByText("锁定前数据回测")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "公开存档" }));
+  expect(await screen.findByRole("option", { name: "Round 14" })).toBeVisible();
+  expect(screen.queryByText("价格方向准确率 67%")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "稳健" }));
+  expect(await screen.findByRole("option", { name: "Round 16" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "公开存档" })).toHaveAttribute("aria-pressed", "true");
+});
+
 it("keeps nonconsecutive historical rounds accessible without a next event", async () => {
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
     const path = input.toString();
@@ -156,9 +180,9 @@ it("loads saved reviews after a failed backtest request settles", async () => {
   fireEvent.click(await screen.findByRole("button", { name: "真实推荐" }));
 
   // Assert
+  expect(await screen.findByText("等待赛果")).toBeVisible();
   expect(requests.findIndex((path) => path.startsWith("/api/forecasts/backtest")))
     .toBeLessThan(requests.findIndex((path) => path.startsWith("/api/forecasts/reviews")));
-  expect(screen.getByText("等待赛果")).toBeVisible();
 });
 
 it("refreshes saved reviews after a lineup is generated", async () => {
