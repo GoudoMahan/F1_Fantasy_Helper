@@ -8,6 +8,7 @@ import { AssetsPage } from "./pages/AssetsPage";
 import { ComparisonPage } from "./pages/ComparisonPage";
 import { DataCenterPage } from "./pages/DataCenterPage";
 import { ForecastPage } from "./pages/ForecastPage";
+import { GuidePage } from "./pages/GuidePage";
 import { MyTeamsPage } from "./pages/MyTeamsPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { RulesPage } from "./pages/RulesPage";
@@ -33,6 +34,7 @@ export function App() {
           <Suspense fallback={<div className="load-state">正在加载页面…</div>}>
             <Routes>
               <Route path="/" element={<OverviewPage />} />
+              <Route path="/guide" element={<GuidePage />} />
               <Route path="/assets" element={<AssetsPage />} />
               <Route path="/assets/:assetId" element={<AssetDetailPage />} />
               <Route path="/compare" element={<ComparisonPage />} />

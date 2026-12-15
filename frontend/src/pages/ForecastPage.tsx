@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { isDemo } from "../demo";
 import { DemoBoost } from "../components/DemoBoost";
 
@@ -36,7 +37,8 @@ export function ForecastPage() {
       <div className="page forecast-page">
         <header className="page-header">
           <h1>历史预测复盘</h1>
-          <p>{isDemo ? "2026 赛季已结束。可切换策略和数据来源，查看逐站误差与区间覆盖率。" : "暂无可用的下一站预测。赛季结束或赛前数据尚未就绪时，可在这里查看历史结果。"}</p>
+          <p>{isDemo ? "2026 赛季已结束。想知道换人值不值？选「全年模拟」，再选分站和起始预算，比较实际净分。" : "暂无下一站预测。选择「全年模拟」查看换人得失。"}</p>
+          <Link className="guide-link" to="/guide">第一次使用？跟着三个例子看懂净分</Link>
         </header>
         <ForecastToolbar strategy={strategy} onStrategy={setStrategy} />
         <BacktestSection strategy={strategy} mode={mode} setMode={setMode} historical />
@@ -109,7 +111,8 @@ interface ToolbarProps {
 function ForecastToolbar({ strategy, onStrategy }: ToolbarProps) {
   return (
     <section className="forecast-toolbar panel">
-      <div><span>策略偏好</span><div className="segmented">{strategies.map(([value, label]) => <button key={value} className={strategy === value ? "active" : ""} onClick={() => onStrategy(value)}>{label}</button>)}</div></div>
+      <div><span>积分预测策略</span><div className="segmented">{strategies.map(([value, label]) => <button key={value} aria-pressed={strategy === value} className={strategy === value ? "active" : ""} onClick={() => onStrategy(value)}>{label}</button>)}</div></div>
+      <p className="review-note">策略影响积分预测和误差统计。换人复盘固定使用均衡策略。</p>
     </section>
   );
 }

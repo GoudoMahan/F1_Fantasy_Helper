@@ -1,8 +1,7 @@
-.round-banner { position: relative; display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; min-height: 220px; padding: 34px; overflow: hidden; border: 1px solid #284876; background: linear-gradient(110deg, rgb(74 125 255 / 20%), transparent 58%), var(--surface); }
-.round-banner::after { position: absolute; right: -40px; top: -80px; width: 360px; height: 360px; border: 48px solid rgb(74 125 255 / 8%); border-radius: 50%; content: ""; }
+.round-banner { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 28px; }
 .round-banner__number { color: var(--amber); font: .72rem var(--mono); letter-spacing: .14em; }
-.round-banner h2 { margin: 13px 0 10px; font: 700 clamp(2rem, 5vw, 4.6rem)/.9 var(--condensed); }
-.round-banner p { color: var(--muted); }
+.round-banner h2 { margin: 6px 0; font: 700 clamp(1.35rem, 2vw, 2rem)/1.2 var(--condensed); }
+.round-banner p { margin: 0; color: var(--muted); }
 .action-link { z-index: 1; padding: 12px 0; color: var(--green); text-decoration: none; }
 .leaderboard__row { display: grid; grid-template-columns: 44px minmax(180px, 1fr) 100px 100px; align-items: center; gap: 14px; padding: 17px 24px; border-bottom: 1px solid var(--line); text-decoration: none; }
 .leaderboard__row:hover { background: rgb(74 125 255 / 6%); }
@@ -53,7 +52,7 @@
 
 @media (max-width: 760px) {
   .round-banner, .detail-hero, .chips-panel { display: block; }
-  .round-banner .action-link { display: inline-block; margin-top: 20px; }
+  .round-banner .action-link { display: inline-block; }
   .leaderboard__row { grid-template-columns: 34px 1fr 70px; padding-inline: 14px; }
   .leaderboard__price { display: none; }
   .comparison-controls { align-items: stretch; flex-direction: column; }

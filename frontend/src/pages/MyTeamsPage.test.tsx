@@ -131,6 +131,26 @@ it("restores the original budget after Limitless and skips projections at the fi
   expect(screen.queryByText("预计下站预算")).toBeNull();
 });
 
+it("previews an affordable editable example, explains missing seats and waits for explicit save", async () => {
+  let teams: unknown[] = [];
+  vi.stubGlobal("fetch", createHandler(() => teams, next => { teams = next; }));
+  renderWithProviders(<MyTeamsPage />);
+  fireEvent.click(await screen.findByRole("button", { name: "填入示例阵容" }));
+  expect(screen.getByRole("button", { name: "保存阵容" })).toBeEnabled();
+  expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(7);
+  expect(screen.getAllByRole("button", { name: /^移除 / })).toHaveLength(7);
+  expect(screen.getByText("余额 20.0M")).toBeVisible();
+  expect(screen.getByText("还没有保存的阵容")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "移除 Driver 1" }));
+  expect(screen.getByText(/还需选择 1 位车手/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "保存阵容" })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: "填入示例阵容" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "清空选择" }));
+  expect(screen.queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
+  fireEvent.change(screen.getByLabelText("新建阵容总预算（M）"), { target: { value: "79.9" } });
+  expect(screen.queryByRole("button", { name: "填入示例阵容" })).toBeNull();
+});
+
 function createHandler(getTeams: () => unknown[], setTeams: (teams: unknown[]) => void) {
   return async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = typeof input === "string" ? input : input.toString();

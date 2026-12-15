@@ -18,7 +18,7 @@ export function AssetsPage() {
   return (
     <div className="page assets-page">
       <header className="page-header page-header--split">
-        <div><p className="kicker">ASSET DIRECTORY</p><h1>车手与车队</h1><p>浏览当前积分、价格、选择率与价值指标。</p></div>
+        <div><p className="kicker">ASSET DIRECTORY</p><h1>车手与车队</h1><p>点击名称查看逐站积分和价格变化。PTS/M 表示每花 1M 预算获得的积分。</p></div>
         <DataFreshness source={assets.data?.source ?? null} />
       </header>
       <section className="asset-toolbar">
