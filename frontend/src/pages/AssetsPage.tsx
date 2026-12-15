@@ -5,6 +5,7 @@ import { formatSelection } from "../api/formatSelection";
 import { useAssets } from "../api/queries";
 import type { AssetKind } from "../api/types";
 import { DataFreshness } from "../components/DataFreshness";
+import { TeamStripe } from "../components/TeamStripe";
 import { LoadState } from "../components/LoadState";
 
 export function AssetsPage() {
@@ -18,7 +19,7 @@ export function AssetsPage() {
   return (
     <div className="page assets-page">
       <header className="page-header page-header--split">
-        <div><p className="kicker">ASSET DIRECTORY</p><h1>车手与车队</h1><p>点击名称查看逐站积分和价格变化。PTS/M 表示每花 1M 预算获得的积分。</p></div>
+        <div><h1>车手与车队</h1><p>点击名称查看逐站积分和价格变化。PTS/M 表示每花 1M 预算获得的积分。</p></div>
         <DataFreshness source={assets.data?.source ?? null} />
       </header>
       <section className="asset-toolbar">
@@ -37,7 +38,7 @@ export function AssetsPage() {
               {filtered.map((asset, index) => (
                 <tr key={asset.id}>
                   <td>{String(index + 1).padStart(2, "0")}</td>
-                  <td><Link to={`/assets/${asset.id}`}><strong>{asset.name}</strong><small>{asset.teamName}</small></Link></td>
+                  <td><Link className="driver-identity" to={`/assets/${asset.id}`}><TeamStripe team={asset.teamName} /><strong>{asset.name}</strong>{asset.kind === "driver" && <small>{asset.teamName}</small>}</Link></td>
                   <td>{(asset.priceTenths / 10).toFixed(1)}M</td>
                   <td><strong>{asset.seasonPoints}</strong></td>
                   <td className={asset.roundChangeTenths >= 0 ? "positive" : "negative"}>{formatChange(asset.roundChangeTenths)}</td>

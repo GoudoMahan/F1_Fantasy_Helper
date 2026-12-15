@@ -140,8 +140,13 @@ it("previews an affordable editable example, explains missing seats and waits fo
   expect(screen.getAllByRole("checkbox", { checked: true })).toHaveLength(7);
   expect(screen.getAllByRole("button", { name: /^移除 / })).toHaveLength(7);
   expect(screen.getByText("余额 20.0M")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "车队 2/2" }));
+  expect(screen.getByRole("button", { name: "车队 2/2" })).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(screen.getByRole("button", { name: "已选 7" }));
   expect(screen.getByText("还没有保存的阵容")).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "移除 Driver 1" }));
+  expect(screen.getByRole("button", { name: "已选 6" })).toHaveAttribute("aria-pressed", "true");
+  expect(screen.getByText("余额 30.0M")).toBeVisible();
   expect(screen.getByText(/还需选择 1 位车手/)).toBeVisible();
   expect(screen.getByRole("button", { name: "保存阵容" })).toBeDisabled();
   expect(screen.queryByRole("button", { name: "填入示例阵容" })).toBeNull();

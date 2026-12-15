@@ -1,63 +1,52 @@
+/* The local display face distorts "1" in Chromium. Only use TV lettering for the wordmark. */
 @font-face {
-  font-family: "F1 Display Local";
-  src: local("Formula1 Display Semi Bold"), local("Formula1 Display-SemiBold"), local("Formula1 Display-Bold"), local("F1TV-2022-Bold");
-  font-style: normal;
+  font-family: "Fantasy lettering";
+  src: local("Formula1 TV-SemiBold"), local("F1TV-2022-SemiBold");
   font-weight: 700;
   font-display: swap;
-}
-
-@font-face {
-  font-family: "F1 Text Local";
-  src: local("Formula1 TV-Regular"), local("F1TV-2022-Regular"), local("Formula1-Regular"), local("Formula1 Regular");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "F1 Text Local";
-  src: local("Formula1 TV-SemiBold"), local("F1TV-2022-SemiBold"), local("Formula1 Display Semi Bold"), local("Formula1 Display-SemiBold");
-  font-style: normal;
-  font-weight: 600 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "F1 Data Local";
-  src: local("Formula1 TV-Regular-Monospaced"), local("Formula1-Display-Leaderboard-Monospace DH"), local("F1DisplayRegularMonospaceDH"), local("F1Timer");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A;
 }
 
 :root {
-  color: #edf4ff;
-  background: #07101b;
-  font-family: var(--body);
-  font-synthesis: none;
+  --track: #f2f4f7;
+  --surface: #fff;
+  --surface-2: #edf1f6;
+  --line: #dce1e9;
+  --text: #182135;
+  --muted: #57647a;
+  --accent: #cb2038;
+  --accent-soft: #fff0f2;
+  --blue: #254f97;
+  --amber: #89510a;
+  --green: #087457;
+  --red: #ba233d;
+  --body: "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --condensed: var(--body);
+  --mono: var(--body);
+  --radius: 12px;
+  --control: 7px;
+  color: var(--text);
+  background: var(--track);
+  font: 1rem/1.5 var(--body);
+  font-variant-numeric: tabular-nums;
   text-rendering: optimizeLegibility;
-  --track: #07101b;
-  --surface: #0d1928;
-  --surface-2: #122236;
-  --line: #22354c;
-  --text: #edf4ff;
-  --muted: #8ea0b9;
-  --blue: #4a7dff;
-  --amber: #f7bd4a;
-  --green: #4be0b4;
-  --red: #ff6b79;
-  --body: "F1 Text Local", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Segoe UI", sans-serif;
-  --condensed: "F1 Display Local", "Bahnschrift Condensed", "Arial Narrow", "HarmonyOS Sans SC", sans-serif;
-  --mono: "F1 Data Local", "Cascadia Mono", Consolas, "HarmonyOS Sans SC", monospace;
 }
 
 * { box-sizing: border-box; }
-html { background: var(--track); }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
-button, input, select, a { font: inherit; }
-a { color: inherit; }
-button { color: inherit; }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+body { margin: 0; min-width: 320px; }
+button, input, select, a { font: inherit; color: inherit; }
+button, input, select { border-radius: var(--control); }
+a { text-underline-offset: .21em; }
+button:enabled, select, summary { cursor: pointer; }
+:focus-visible { outline: 3px solid #3975cc; outline-offset: 2px; }
+h1, h2, h3, h4 { line-height: 1.3; text-wrap: balance; }
+p { line-height: 1.65; text-wrap: pretty; }
+table { font-size: .925rem; font-variant-numeric: tabular-nums; }
+thead { background: var(--surface-2); }
+tbody tr:hover { background: #f6f8fb; }
+.panel, .asset-table-wrap, .coverage-table-wrap, .rule-card, .comparison-card,
+.next-event, .coverage-rail, .coverage-summary, .forecast-card, .season-run { border-radius: var(--radius); }
+.asset-table-wrap, .coverage-table-wrap, .forecast-rankings__scroll { scrollbar-color: #b5bdcb transparent; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .positive { color: var(--green) !important; }
 .negative { color: var(--red) !important; }

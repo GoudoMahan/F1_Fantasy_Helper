@@ -18,7 +18,15 @@ const venues = ["澳大利亚", "中国", "日本", "迈阿密", "加拿大", "�
 
 export function exampleScores(round: number) {
   const rows = ledger.filter(row => row.initial_m === "100" && row.round === String(round));
-  return { hold: rows.find(row => row.policy === "hold")?.net, base: rows.find(row => row.policy === "base")?.net };
+  const hold = rows.find(row => row.policy === "hold");
+  const base = rows.find(row => row.policy === "base");
+  const prior = hold?.assets.split("|") ?? [];
+  const next = base?.assets.split("|") ?? [];
+  return {
+    hold: hold?.net, base: base?.net,
+    outgoing: prior.filter(name => !next.includes(name)),
+    incoming: next.filter(name => !prior.includes(name)),
+  };
 }
 
 export function DecisionReplay({ roundNumber, onSelect, guided = false }: {

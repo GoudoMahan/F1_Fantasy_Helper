@@ -1,17 +1,17 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCreatePersonalTeam } from "../api/queries";
 import type { AssetItem } from "../api/types";
-import { TeamBudget, useTeamBudget } from "./TeamBudget";
+import { TeamStripe } from "./TeamStripe";
+import { BudgetBalance, TeamBudget, useTeamBudget } from "./TeamBudget";
 
-export function TeamBuilder({ drivers, constructors }: { drivers: AssetItem[]; constructors: AssetItem[] }) {
+function useDraft(drivers: AssetItem[], constructors: AssetItem[]) {
   const createTeam = useCreatePersonalTeam();
   const [name, setName] = useState("");
   const [driverIds, setDriverIds] = useState<number[]>([]);
   const [constructorIds, setConstructorIds] = useState<number[]>([]);
-  const assets = [...drivers, ...constructors];
   const ids = [...driverIds, ...constructorIds];
-  const cost = totalCost(assets, ids);
-  const budget = useTeamBudget(cost);
+  const selected = [...drivers, ...constructors].filter(asset => ids.includes(asset.id));
+  const budget = useTeamBudget(selected.reduce((sum, asset) => sum + asset.priceTenths, 0));
   const example = ids.length === 0 ? exampleTeam(drivers, constructors, budget.tenths) : null;
   function fillExample() {
     if (!example) return;
@@ -19,78 +19,123 @@ export function TeamBuilder({ drivers, constructors }: { drivers: AssetItem[]; c
     setDriverIds(example.drivers);
     setConstructorIds(example.constructors);
   }
-  const valid = name.trim() && driverIds.length === 5 && constructorIds.length === 2 && budget.valid;
+  function toggleAsset({ kind, id }: AssetItem) {
+    if (kind === "driver") setDriverIds(toggle(driverIds, id));
+    else setConstructorIds(toggle(constructorIds, id));
+  }
+  function clear() { setDriverIds([]); setConstructorIds([]); }
   const save = () => createTeam.mutate(
     { name: name.trim(), assetIds: ids, budgetTenths: budget.tenths },
-    { onSuccess: () => { setName(""); setDriverIds([]); setConstructorIds([]); budget.setValue("100.0"); } },
+    { onSuccess: () => { setName(""); clear(); budget.setValue("100.0"); } },
   );
+  return { name, setName, budget, example, fillExample, clear, toggleAsset, selected, driverIds, constructorIds,
+    save, pending: createTeam.isPending, error: createTeam.error };
+}
+
+type Draft = ReturnType<typeof useDraft>;
+type Tab = "drivers" | "constructors" | "selected";
+
+export function TeamBuilder({ drivers, constructors }: { drivers: AssetItem[]; constructors: AssetItem[] }) {
+  const draft = useDraft(drivers, constructors);
+  const [tab, setTab] = useState<Tab>("drivers");
+  const builder = useRef<HTMLElement>(null);
+  function switchTab(next: Tab) {
+    if (tab === next) return;
+    if (builder.current && builder.current.getBoundingClientRect().top < 0) {
+      builder.current.scrollIntoView({ block: "start" });
+    }
+    setTab(next);
+  }
   return (
-    <section className="team-builder panel">
-      <div className="panel__heading"><div><span>5 位车手 + 2 支车队</span><h2>新建阵容</h2></div><strong className={budget.valid ? "" : "negative"}>已选 {(cost / 10).toFixed(1)}M</strong></div>
-      <div className="team-form">
-        <div className="example-fill">
-          {example && <button type="button" className="start-link" onClick={fillExample}>填入示例阵容</button>}
-          <span>{example ? "先试一套预算内的组合，可以修改，不会自动保存。" :
-            ids.length ? "点已选名字移除，再选同类替补。" : "请选择车手和车队，或提高预算后再试示例。"}</span>
-        </div>
-        <TeamBudget budget={budget} label="新建阵容总预算（M）" />
-        <label className="field"><span>阵容名称</span><input aria-label="阵容名称" value={name} onChange={(event) => setName(event.target.value)} placeholder="例如：匈牙利阵容" /></label>
-        {ids.length > 0 && <div className="chosen-roster" role="group" aria-label="已选名单">
-          {assets.filter(x => ids.includes(x.id)).map(x => <button key={x.id} type="button"
-            aria-label={`移除 ${x.name}`} onClick={() => x.kind === "driver"
-              ? setDriverIds(toggle(driverIds, x.id)) : setConstructorIds(toggle(constructorIds, x.id))}>
-            {x.name} <span aria-hidden="true">×</span>
-          </button>)}
-          <button type="button" onClick={() => { setDriverIds([]); setConstructorIds([]); }}>清空选择</button>
-        </div>}
-        <AssetPicker title="车手" assets={drivers} selected={driverIds} maximum={5} onChange={setDriverIds} />
-        <AssetPicker title="车队" assets={constructors} selected={constructorIds} maximum={2} onChange={setConstructorIds} />
-        <p className="team-hint" id="save-hint" aria-live="polite">
-          {valid ? "阵容已配齐。保存后，在下方查看预算模拟和增强卡复盘。" :
-            [!name.trim() && "请填写阵容名称", driverIds.length < 5 && `还需选择 ${5 - driverIds.length} 位车手`,
-              constructorIds.length < 2 && `还需选择 ${2 - constructorIds.length} 支车队`,
-              !budget.valid && "请核对预算"].filter(Boolean).join("，")}
-        </p>
-        <button className="primary-button" onClick={save} aria-describedby="save-hint" disabled={createTeam.isPending || !valid}>保存阵容</button>
+    <section ref={builder} className="team-builder" aria-label="新建阵容" data-tab={tab}>
+      <BuilderHeader draft={draft} />
+      <div className="roster-tabs" role="group" aria-label="选择名单">
+        <button aria-pressed={tab === "drivers"} onClick={() => switchTab("drivers")}>车手 {draft.driverIds.length}/5</button>
+        <button aria-pressed={tab === "constructors"} onClick={() => switchTab("constructors")}>车队 {draft.constructorIds.length}/2</button>
+        <button aria-pressed={tab === "selected"} onClick={() => switchTab("selected")}>已选 {draft.selected.length}</button>
       </div>
-      {createTeam.error ? <div className="form-error">{createTeam.error.message}</div> : null}
+      <div className="pools">
+        <AssetPicker title="车手" assets={drivers} selected={draft.driverIds} maximum={5} onToggle={draft.toggleAsset} />
+        <AssetPicker title="车队" assets={constructors} selected={draft.constructorIds} maximum={2} onToggle={draft.toggleAsset} />
+      </div>
+      <div className="draft-summary">
+        <ChosenRoster draft={draft} />
+        <SaveDraft draft={draft} />
+      </div>
     </section>
   );
 }
 
-interface AssetPickerProps {
-  title: string;
-  assets: AssetItem[];
-  selected: number[];
-  maximum: number;
-  onChange: (ids: number[]) => void;
+function BuilderHeader({ draft }: { draft: Draft }) {
+  return <div className="team-form">
+    <div className="example-fill">
+      <h2>新建阵容</h2>
+      {draft.example && <button type="button" className="start-link" onClick={draft.fillExample}>填入示例阵容</button>}
+      <span>{draft.example ? "可修改，不会自动保存。" :
+        draft.selected.length ? "点已选车手或车队可移除。" : "手动选人，或提高预算后再试示例。"}</span>
+    </div>
+    <label className="field"><span>阵容名称</span><input aria-label="阵容名称" value={draft.name}
+      onChange={event => draft.setName(event.target.value)} placeholder="例如：匈牙利阵容" /></label>
+    <TeamBudget budget={draft.budget} label="新建阵容总预算（M）" showBalance={false} />
+  </div>;
 }
 
-function AssetPicker({ title, assets, selected, maximum, onChange }: AssetPickerProps) {
-  return (
-    <fieldset className="asset-picker">
-      <legend>{title} · {selected.length}/{maximum}</legend>
-      <div>{assets.map((asset) => <AssetChoice key={asset.id} asset={asset} selected={selected} maximum={maximum} onChange={onChange} />)}</div>
-    </fieldset>
-  );
+function ChosenRoster({ draft }: { draft: Draft }) {
+  return <div className="chosen-roster" role="group" aria-label="已选名单">
+    <div><h3>已选名单</h3>
+      {draft.selected.length > 0 && <button type="button" onClick={draft.clear}>清空选择</button>}
+    </div>
+    {(["driver", "constructor"] as const).map(kind => {
+      const seats = draft.selected.filter(x => x.kind === kind);
+      const max = kind === "driver" ? 5 : 2;
+      const title = kind === "driver" ? "车手" : "车队";
+      return <section key={kind}>
+        <h4>{title} {seats.length}/{max}</h4>
+        {seats.map(x => <button key={x.id} type="button" aria-label={`移除 ${x.name}`} onClick={() => draft.toggleAsset(x)}>
+          <TeamStripe team={x.teamName} />{x.name}<span>{(x.priceTenths / 10).toFixed(1)}M　×</span>
+        </button>)}
+        {seats.length < max && <p>还需选择 {max - seats.length} {kind === "driver" ? "位车手" : "支车队"}</p>}
+      </section>;
+    })}
+  </div>;
 }
 
-function AssetChoice({ asset, selected, maximum, onChange }: Omit<AssetPickerProps, "title" | "assets"> & { asset: AssetItem }) {
-  const checked = selected.includes(asset.id);
-  return (
-    <label className={checked ? "selected" : ""}>
-      <input aria-label={asset.name} type="checkbox" checked={checked} disabled={!checked && selected.length >= maximum} onChange={() => onChange(toggle(selected, asset.id))} />
-      <span>{asset.name}</span><small>{(asset.priceTenths / 10).toFixed(1)}M</small>
-    </label>
-  );
+function SaveDraft({ draft }: { draft: Draft }) {
+  const { budget, driverIds, constructorIds, name, error, pending } = draft;
+  const ready = driverIds.length === 5 && constructorIds.length === 2 && budget.valid && name.trim();
+  const hint = !budget.valid ? "请核对预算" : driverIds.length < 5 || constructorIds.length < 2
+    ? `车手 ${driverIds.length}/5 · 车队 ${constructorIds.length}/2`
+    : !name.trim() ? "请填写阵容名称" : "已配齐，保存后可编辑策略";
+  return <div className="save-draft">
+    <div id="save-hint" aria-live="polite">
+      <BudgetBalance budget={budget} />
+      <small>{hint}</small>
+      {error && <small role="alert" className="negative">{error.message}</small>}
+    </div>
+    <button type="button" className="primary-button" onClick={draft.save} aria-describedby="save-hint"
+      disabled={pending || !ready}>{pending ? "保存中…" : "保存阵容"}</button>
+  </div>;
+}
+
+function AssetPicker({ title, assets, selected, maximum, onToggle }: {
+  title: string; assets: AssetItem[]; selected: number[]; maximum: number; onToggle: (asset: AssetItem) => void;
+}) {
+  return <fieldset className="asset-picker">
+    <legend>{title} · {selected.length}/{maximum}</legend>
+    <div>{assets.map(asset => {
+      const checked = selected.includes(asset.id);
+      return <label key={asset.id} className={checked ? "selected" : ""}>
+        <input aria-label={asset.name} type="checkbox" checked={checked}
+          disabled={!checked && selected.length >= maximum} onChange={() => onToggle(asset)} />
+        <TeamStripe team={asset.teamName} />
+        <span>{asset.name}</span><small>{(asset.priceTenths / 10).toFixed(1)}M</small>
+      </label>;
+    })}</div>
+  </fieldset>;
 }
 
 function toggle(values: number[], id: number) {
   return values.includes(id) ? values.filter((value) => value !== id) : [...values, id];
-}
-
-function totalCost(assets: AssetItem[], ids: number[]) {
-  return assets.filter((asset) => ids.includes(asset.id)).reduce((sum, asset) => sum + asset.priceTenths, 0);
 }
 
 // Keep all seven seats affordable. This is a practice roster, not a forecast.

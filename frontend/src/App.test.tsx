@@ -6,7 +6,7 @@ import { mockFoundationApi } from "./test/mockApi";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("shows the application title", async () => {
+it("keeps the brand in the home link and identifies the current page separately", async () => {
   // Arrange
   mockFoundationApi();
 
@@ -14,5 +14,6 @@ it("shows the application title", async () => {
   render(<App />);
 
   // Assert
-  expect(await screen.findByRole("heading", { name: "F1 Fantasy Helper" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "F1 Fantasy Helper 首页" })).toHaveAttribute("href", "/");
+  expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent("赛季总览");
 });

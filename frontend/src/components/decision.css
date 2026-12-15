@@ -7,9 +7,9 @@
 .decision-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .9rem; }
 .decision-table th, .decision-table td { padding: 10px 8px; text-align: right; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .decision-table th:first-child { text-align: left; color: var(--muted); font-weight: 400; }
-.decision-table td { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.decision-table td { font-family: var(--body); font-variant-numeric: tabular-nums; }
 .decision-table thead { background: var(--surface-2); }
-.decision-table thead th:last-child { border-top: 2px solid var(--amber); }
+.decision-table thead th:last-child { border-top: 2px solid var(--accent); }
 @media (max-width: 560px) {
   .decision-table { font-size: .78rem; }
   .decision-table th, .decision-table td { padding: 8px 3px; }

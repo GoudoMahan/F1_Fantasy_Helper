@@ -43,7 +43,7 @@ function DataCenterHeader({ season, nextEvent, checkedAt }: { season: number; ne
   return (
     <header className="page-header data-center-header">
       <div>
-        <p className="kicker">{season} · RACE CONTROL</p>
+        <p className="kicker">{season} 赛季</p>
         <h1>数据中心</h1>
       </div>
       <div className="next-event">

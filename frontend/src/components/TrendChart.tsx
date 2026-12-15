@@ -39,16 +39,16 @@ function chartOptions(history: AssetHistoryPoint[], mode: "points" | "price") {
     xAxis: {
       type: "category",
       data: history.map((point) => `R${point.roundNumber}`),
-      axisLabel: { color: "#8ea0b9" },
+      axisLabel: { color: "#57647a" },
     },
-    yAxis: { type: "value", axisLabel: { color: "#8ea0b9" }, splitLine: { lineStyle: { color: "#23334a" } } },
+    yAxis: { type: "value", axisLabel: { color: "#57647a" }, splitLine: { lineStyle: { color: "#dce1e9" } } },
     series: [
       {
         type: "line",
         smooth: true,
         showSymbol: history.length < 8,
-        lineStyle: { width: 3, color: "#4be0b4" },
-        areaStyle: { color: "rgba(75, 224, 180, .10)" },
+        lineStyle: { width: 3, color: "#254f97" },
+        areaStyle: { color: "rgba(37, 79, 151, .10)" },
         data: history.map((point) => (isPrice ? point.priceTenths / 10 : point.seasonPoints)),
       },
     ],

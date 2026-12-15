@@ -22,9 +22,8 @@ export function ComparisonPage() {
   return (
     <div className="page compare-page">
       <header className="page-header">
-        <p className="kicker">HEAD TO HEAD</p>
         <h1>资产对比</h1>
-        <p>把积分产出与预算成本放在同一尺度上比较。</p>
+        <p>选择两位车手，比较赛季积分、价格和性价比。</p>
       </header>
       <section className="comparison-controls panel">
         <AssetSelect label="第一位车手" value={firstId} assets={assets.data?.items ?? []} onChange={setFirstId} />

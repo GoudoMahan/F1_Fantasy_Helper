@@ -10,7 +10,7 @@ export function RulesPage() {
   const data = rules.data;
   return (
     <div className="page rules-page">
-      <header className="page-header"><p className="kicker">RULEBOOK · {data.version}</p><h1>2026 游戏规则</h1><p>规则按赛季与版本保存，计算过程可追溯。</p></header>
+      <header className="page-header"><p className="kicker">规则版本 {data.version}</p><h1>2026 游戏规则</h1><p>规则按赛季与版本保存，计算过程可追溯。</p></header>
       <section className="rules-grid">
         <RuleCard number="01" title="阵容与预算">
           <RuleValue label="车手" value={`${data.team.driverCount} 位`} />
@@ -32,7 +32,7 @@ export function RulesPage() {
           <RuleValue label="未分类" value={`${data.qualifying.unclassifiedPoints} PTS`} />
         </RuleCard>
       </section>
-      <section className="chips-panel panel"><div><span className="kicker">CHIPS</span><h2>赛季增强卡</h2></div><div className="chip-list">{data.chips.map((chip) => <span key={chip}>{chip.replaceAll("_", " ")}</span>)}</div></section>
+      <section className="chips-panel panel"><div><h2>赛季增强卡</h2></div><div className="chip-list">{data.chips.map((chip) => <span key={chip}>{chip.replaceAll("_", " ")}</span>)}</div></section>
       <p className="source-note">规则来源：<a href={data.source.url} target="_blank" rel="noreferrer">F1 Fantasy 官方规则</a> · 获取日期 {data.source.retrievedOn}</p>
     </div>
   );

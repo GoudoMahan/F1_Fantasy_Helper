@@ -36,7 +36,12 @@ export function MyTeamsPage() {
   });
   return (
     <div className="page teams-page">
-      <header className="page-header"><p className="kicker">LOCAL GARAGE</p><h1>我的阵容</h1><p>{isDemo ? "最多保存三套阵容，仅存于当前浏览器。按赛季末价格选人，保存后可模拟预算、复盘 Chip。清除站点数据会删除阵容。" : "最多保存三套本地阵容；不会连接或保存 F1 账号信息。"}</p></header>
+      <header className="page-header">
+        <h1>我的阵容</h1>
+        <p>选 5 位车手和 2 支车队。{isDemo
+          ? "按季末价格试组，浏览器可存 3 套。清除站点数据会删除阵容。"
+          : "本地最多保存 3 套，不会连接 F1 账号。"}</p>
+      </header>
       {(teams.data?.items.length ?? 0) >= 3
         ? <p className="lesson-note">已保存 3 套阵容。可以在下方编辑策略；若要新建，请先删除一套。</p>
         : <TeamBuilder drivers={drivers.data?.items ?? []} constructors={constructors.data?.items ?? []} />}
@@ -58,7 +63,7 @@ interface SavedTeamsProps {
 function SavedTeams({ teams, onAdvice, onEdit, onDelete }: SavedTeamsProps) {
   return (
     <section className="saved-teams">
-      <div className="section-heading"><div><span className="kicker">SAVED TEAMS</span><h2>已保存阵容</h2></div><small>{teams.length} / 3</small></div>
+      <div className="section-heading"><div><h2>已保存阵容</h2></div><small>{teams.length} / 3</small></div>
       {teams.length === 0 ? <div className="load-state">还没有保存的阵容</div> :
         <p className="team-hint">点「编辑策略」设置双倍车手和免费转会次数。展开下方的预算模拟或 Chip 逐站复盘，查看这套阵容的表现。</p>}
       {teams.map((team) => <SavedTeam key={team.id} team={team} onAdvice={onAdvice} onEdit={onEdit} onDelete={onDelete} />)}
@@ -87,7 +92,7 @@ function AdvicePanel({ loading, error, advice, team, assets }: {
   if (!advice) return null;
   return (
     <section className="advice-panel panel">
-      <div><span className="kicker">TRANSFER ADVICE · ROUND {advice.targetRound}</span><h2>{advice.action === "transfer" ? "建议调整阵容" : "建议保持阵容"}</h2><p>{advice.eventName}</p></div>
+      <div><span className="kicker">转会建议 · R {advice.targetRound}</span><h2>{advice.action === "transfer" ? "建议调整阵容" : "建议保持阵容"}</h2><p>{advice.eventName}</p></div>
       <div className="advice-metrics"><strong className={advice.conservativeNetGain >= 0 ? "positive" : "negative"}>保守净收益 {signed(advice.conservativeNetGain)} PTS</strong><span>转会扣分 {advice.transferPenalty} PTS</span><span>不确定性缓冲 {advice.uncertaintyBuffer.toFixed(1)} PTS</span></div>
       <p>当前 {advice.currentExpected.toFixed(1)} → 候选 {advice.recommendedExpected.toFixed(1)} PTS</p>
       <p>扣分后净收益 {signed(advice.rawPointGain - advice.transferPenalty)} PTS</p>
