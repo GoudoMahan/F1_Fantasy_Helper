@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from statistics import fmean
 
 from app.forecasting.backtest_details import (
@@ -17,14 +18,22 @@ from app.forecasting.pricing import performance_momentum, predict_price_directio
 __all__ = [
     "BacktestCase",
     "BacktestMiss",
+    "BacktestMode",
     "BacktestPrediction",
     "BacktestPriceResult",
     "BacktestResult",
     "BacktestRoundDetail",
     "BacktestSnapshot",
     "rolling_backtest",
+    "reconstructed_backtest",
     "summarize_rounds",
 ]
+
+
+class BacktestMode(StrEnum):
+    STRICT = "strict"
+    RECONSTRUCTED = "reconstructed"
+    ARCHIVE = "archive"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -49,6 +58,15 @@ def rolling_backtest(
     strategy: ForecastStrategy,
     seed: int,
 ) -> BacktestResult:
+    for case in cases:
+        _validate_cutoff(case)
+    return reconstructed_backtest(cases, strategy, seed)
+
+
+def reconstructed_backtest(
+    cases: tuple[BacktestCase, ...], strategy: ForecastStrategy, seed: int
+) -> BacktestResult:
+    """Replay previous rounds, retaining actual capture times even for late imports."""
     if not cases:
         raise ValueError("backtest requires at least one case")
     predictions = tuple(
@@ -70,7 +88,10 @@ def _predict(
     strategy: ForecastStrategy,
     seed: int,
 ) -> BacktestPrediction:
-    _validate_cutoff(case)
+    if not case.input_snapshots or any(
+        item.round_number >= case.target_round for item in case.input_snapshots
+    ):
+        raise ValueError("backtest inputs must be before target round")
     forecast = forecast_asset(case.asset, strategy, seed)
     error = round(forecast.expected - case.actual_points, 4)
     return BacktestPrediction(

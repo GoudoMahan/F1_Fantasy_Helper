@@ -18,6 +18,7 @@ from app.api.forecast_schemas import (
     forecast_collection_schema,
     forecast_generation_schema,
 )
+from app.forecasting.backtest import BacktestMode
 from app.forecasting.models import ForecastStrategy
 from app.services.backtesting import BacktestQueryService
 from app.services.forecast_generation import ForecastGenerationService
@@ -128,8 +129,9 @@ def _add_backtest_route(
     def backtest(
         session: Annotated[Session, Depends(dependency)],
         strategy: Annotated[ForecastStrategy, Query()] = ForecastStrategy.BALANCED,
+        mode: Annotated[BacktestMode, Query()] = BacktestMode.STRICT,
     ) -> BacktestSchema:
-        result = BacktestQueryService(session, clock).run(strategy)
+        result = BacktestQueryService(session, clock, mode).run(strategy)
         if result is None:
             raise HTTPException(status_code=404, detail="Backtest data unavailable")
-        return backtest_schema(result)
+        return backtest_schema(result, mode)

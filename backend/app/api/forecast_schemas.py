@@ -3,7 +3,7 @@ from typing import Literal
 
 from app.api.schemas import ApiModel, SourceSchema
 from app.domain.assets import AssetKind
-from app.forecasting.backtest import BacktestRoundDetail
+from app.forecasting.backtest import BacktestMode, BacktestRoundDetail
 from app.forecasting.models import ForecastStrategy
 from app.services.backtesting import BacktestReport
 from app.services.forecast_generation import ForecastGenerationResult
@@ -63,6 +63,7 @@ class ForecastGenerationSchema(ApiModel):
 
 
 class BacktestSchema(ApiModel):
+    mode: BacktestMode
     observation_count: int
     mae: float
     bias: float
@@ -87,7 +88,7 @@ class BacktestMissSchema(ApiModel):
     p10: float
     p90: float
     within_interval: bool
-    predicted_price_direction: Literal["stay", "up", "down"]
+    predicted_price_direction: Literal["stay", "up", "down"] | None
     actual_price_direction: Literal["stay", "up", "down"] | None
 
 
@@ -127,13 +128,18 @@ def forecast_generation_schema(value: ForecastGenerationResult) -> ForecastGener
     )
 
 
-def backtest_schema(value: BacktestReport) -> BacktestSchema:
+def backtest_schema(
+    value: BacktestReport, mode: BacktestMode = BacktestMode.STRICT
+) -> BacktestSchema:
     return BacktestSchema(
+        mode=mode,
         observation_count=value.result.observation_count,
         mae=value.result.mae,
         bias=value.result.bias,
         interval_coverage=value.result.interval_coverage,
-        round_details=tuple(backtest_round_detail_schema(item) for item in value.round_details),
+        round_details=tuple(
+            backtest_round_detail_schema(item, mode) for item in value.round_details
+        ),
         target_rounds=value.target_rounds,
         latest_bias_direction=value.latest_bias_direction,
         generated_at=value.generated_at,
@@ -165,7 +171,9 @@ def _forecast_schema(value: ForecastView) -> ForecastItemSchema:
     )
 
 
-def backtest_round_detail_schema(value: BacktestRoundDetail) -> BacktestRoundDetailSchema:
+def backtest_round_detail_schema(
+    value: BacktestRoundDetail, mode: BacktestMode = BacktestMode.STRICT
+) -> BacktestRoundDetailSchema:
     return BacktestRoundDetailSchema(
         target_round=value.target_round,
         observation_count=value.observation_count,
@@ -185,7 +193,9 @@ def backtest_round_detail_schema(value: BacktestRoundDetail) -> BacktestRoundDet
                 p10=item.p10,
                 p90=item.p90,
                 within_interval=item.within_interval,
-                predicted_price_direction=item.predicted_price_direction,
+                predicted_price_direction=(
+                    None if mode == BacktestMode.ARCHIVE else item.predicted_price_direction
+                ),
                 actual_price_direction=item.actual_price_direction,
             )
             for item in value.top_misses

@@ -25,7 +25,8 @@ class BacktestCacheSelection:
 
 
 class BacktestCacheQuery:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, model_version: str = MODEL_VERSION) -> None:
+        self._model_version = model_version
         self._session = session
         self._summaries = BacktestSummaryRepository(session)
 
@@ -56,7 +57,7 @@ class BacktestCacheQuery:
             return None
         return self._summaries.find(
             BacktestSummaryKey(
-                model_version=MODEL_VERSION,
+                model_version=self._model_version,
                 strategy=strategy.value,
                 through_round=signature.through_round,
                 input_fingerprint=signature.fingerprint,
@@ -67,7 +68,7 @@ class BacktestCacheQuery:
         records = self._session.scalars(
             select(BacktestSummaryRecord)
             .where(
-                BacktestSummaryRecord.model_version == MODEL_VERSION,
+                BacktestSummaryRecord.model_version == self._model_version,
                 BacktestSummaryRecord.strategy == strategy.value,
             )
             .order_by(desc(BacktestSummaryRecord.generated_at), desc(BacktestSummaryRecord.id))

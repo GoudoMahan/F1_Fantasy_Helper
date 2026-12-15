@@ -115,6 +115,52 @@ def test_generate_forecast_persists_and_reuses_versioned_run() -> None:
     assert second.json()["reused"] is True
 
 
+def test_reconstructed_backtest_uses_prior_finals_without_polluting_strict_history() -> None:
+    factory = _history_factory(through_round=3, with_round_points=True)
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+    url = "/api/forecasts/backtest"
+    assert client.get(url).status_code == 404
+    replay = client.get(url + "?mode=reconstructed")
+    assert replay.status_code == 200
+    data = replay.json()
+    assert data["mode"] == "reconstructed"
+    assert data["targetRounds"] == [2, 3]
+    assert data["observationCount"] == 66
+    assert data["roundDetails"][0]["topMisses"][0]["expected"] == 1
+    assert data["roundDetails"][0]["topMisses"][0]["actual"] == 2
+    assert client.get(url + "?mode=reconstructed").json() == data
+    assert client.get(url).status_code == 404
+    assert client.get("/api/forecasts/reviews").json()["backtestRounds"] == []
+    assert client.get(url + "?mode=unknown").status_code == 422
+
+
+def test_public_archive_excludes_late_evidence_and_old_seats() -> None:
+    from app.services import backtest_cases
+
+    locks = {e.round_number: e.lock_at for e in load_event_calendar().events}
+    assert not backtest_cases.archive_history(locks[11], 11)
+    prior = backtest_cases.archive_history(locks[14], 14)
+    assert len(prior[13]) == 33
+    assert prior[13]["L. Lawson"].points == 25
+    assert "I. Hadjar" not in prior[13]
+    assert 14 not in prior
+    assert 13 not in backtest_cases.archive_history(prior[13]["L. Lawson"].published, 14)
+
+
+def test_archive_uses_external_scores_not_local_fixture_or_placeholder_prices() -> None:
+    factory = _history_factory(through_round=12, with_round_points=True)
+    client = TestClient(create_app(session_factory=factory, clock=_backtest_clock))
+    url = "/api/forecasts/backtest"
+    archive = client.get(url + "?mode=archive").json()
+    assert archive["targetRounds"] == [12]
+    detail = archive["roundDetails"][0]
+    assert detail["priceDirectionAccuracy"] is None
+    assert all(m["predictedPriceDirection"] is None for m in detail["topMisses"])
+    assert any(m["expected"] > 20 for m in detail["topMisses"])
+    assert client.get(url).json()["targetRounds"] == [11, 12]
+    assert client.get(url + "?mode=archive").json() == archive
+
+
 def test_backtest_uses_only_pre_lock_inputs() -> None:
     # Arrange
     client = TestClient(

@@ -10,6 +10,7 @@ from app.forecasting.backtest import (
     BacktestPriceResult,
     BacktestSnapshot,
     _predicted_direction,
+    reconstructed_backtest,
     rolling_backtest,
     summarize_rounds,
 )
@@ -74,6 +75,8 @@ def test_rolling_backtest_rejects_target_round_input() -> None:
     # Act and Assert
     with pytest.raises(ValueError, match="before target round"):
         rolling_backtest((case,), ForecastStrategy.BALANCED, seed=2026)
+    with pytest.raises(ValueError, match="before target round"):
+        reconstructed_backtest((case,), ForecastStrategy.BALANCED, seed=2026)
 
 
 @pytest.mark.parametrize(

@@ -7,8 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.forecasting.backtest import (
     BacktestCase,
+    BacktestMode,
     BacktestResult,
     BacktestRoundDetail,
+    reconstructed_backtest,
     rolling_backtest,
     summarize_rounds,
 )
@@ -41,10 +43,15 @@ class BacktestReport:
 
 
 class BacktestQueryService:
-    def __init__(self, session: Session, clock: Callable[[], datetime] | None = None) -> None:
+    def __init__(
+        self, session: Session, clock: Callable[[], datetime] | None = None,
+        mode: BacktestMode = BacktestMode.STRICT,
+    ) -> None:
+        self._mode = mode
+        self._version = MODEL_VERSION if mode == BacktestMode.STRICT else f"{MODEL_VERSION}:{mode}"
         self._session = session
         self._summaries = BacktestSummaryRepository(session)
-        self._cache = BacktestCacheQuery(session)
+        self._cache = BacktestCacheQuery(session, self._version)
         self._signatures = BacktestInputSignatureQuery(session)
         self._clock = clock or (lambda: datetime.now(UTC))
 
@@ -59,7 +66,11 @@ class BacktestQueryService:
             cases = self._cases()
             if not cases:
                 return None
-            result = rolling_backtest(cases, strategy, MODEL_SEED)
+            evaluate = (
+                reconstructed_backtest
+                if self._mode == BacktestMode.RECONSTRUCTED else rolling_backtest
+            )
+            result = evaluate(cases, strategy, MODEL_SEED)
         except Exception:
             if cached.record is None:
                 raise
@@ -79,14 +90,17 @@ class BacktestQueryService:
             stale=False,
             input_fingerprint=signature.fingerprint,
         )
-        self._summaries.upsert(_summary_input(report, strategy))
+        self._summaries.upsert(_summary_input(report, strategy, self._version))
         return report
 
     def _cases(self) -> tuple[BacktestCase, ...]:
-        return BacktestCaseBuilder(self._session).build()
+        builder = BacktestCaseBuilder(self._session)
+        if self._mode == BacktestMode.STRICT:
+            return builder.build()
+        return builder.replay_cases(self._mode)
 
     def _input_signature(self) -> BacktestInputSignature | None:
-        return self._signatures.get()
+        return self._signatures.get(self._mode)
 
 
 def _latest_bias(result: BacktestResult, latest_round: int) -> str:
@@ -99,9 +113,11 @@ def _latest_bias(result: BacktestResult, latest_round: int) -> str:
     return "neutral"
 
 
-def _summary_input(report: BacktestReport, strategy: ForecastStrategy) -> BacktestSummaryInput:
+def _summary_input(
+    report: BacktestReport, strategy: ForecastStrategy, version: str
+) -> BacktestSummaryInput:
     return BacktestSummaryInput(
-        model_version=MODEL_VERSION,
+        model_version=version,
         strategy=strategy.value,
         through_round=report.through_round,
         input_fingerprint=report.input_fingerprint,
